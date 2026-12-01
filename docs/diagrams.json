@@ -1,0 +1,108 @@
+{
+  "diagrams": {
+    "ros2": {
+      "type": "graph",
+      "title": "A small ROS 2 graph",
+      "caption": "Continuous sensor data flows on topics; a goal is sent as an action.",
+      "nodes": [
+        {"id": "sensors", "label": "LiDAR + camera", "kind": "device"},
+        {"id": "perception", "label": "Perception node", "kind": "node"},
+        {"id": "mission", "label": "Mission node", "kind": "node"},
+        {"id": "navigation", "label": "Nav2", "kind": "node"},
+        {"id": "base", "label": "Drive controller", "kind": "device"}
+      ],
+      "edges": [
+        {"from": "sensors", "to": "perception", "label": "topics"},
+        {"from": "perception", "to": "mission", "label": "target estimate"},
+        {"from": "mission", "to": "navigation", "label": "navigate action"},
+        {"from": "navigation", "to": "base", "label": "velocity command"}
+      ],
+      "key": ["Nodes own responsibilities", "Topics stream", "Actions report progress"]
+    },
+    "robot-model": {
+      "type": "robot3d",
+      "title": "One base, two driven wheels, mounted sensors",
+      "caption": "Drag to inspect the simple model. The chassis is green, wheels are orange, sensors are lime.",
+      "key": ["base_link", "left/right wheel joints", "LiDAR + camera frames"]
+    },
+    "frames": {
+      "type": "frames",
+      "title": "The transform chain",
+      "caption": "A camera point moves through its parent frames until it is expressed in the map.",
+      "chain": ["map", "odom", "base_link", "camera_link", "camera_optical_frame"],
+      "axes": [
+        {"axis": "x", "direction": "forward", "color": "#d75848"},
+        {"axis": "y", "direction": "left", "color": "#4b9c68"},
+        {"axis": "z", "direction": "up", "color": "#4e78c5"}
+      ],
+      "key": ["map → odom: global correction", "odom → base_link: smooth local motion", "Fixed transforms: chassis to sensor"]
+    },
+    "drive": {
+      "type": "drive-sim",
+      "title": "Wheel speed changes the path",
+      "caption": "Adjust either wheel. The small simulator integrates ideal differential-drive kinematics.",
+      "wheelRadiusMeters": 0.16,
+      "trackWidthMeters": 0.62,
+      "wheelSpeedLimitRadPerSec": 2,
+      "initialLeftRadPerSec": 1,
+      "initialRightRadPerSec": 1,
+      "key": ["Equal speeds: straight", "Different speeds: curve", "Opposite speeds: turn in place"]
+    },
+    "sensors": {
+      "type": "sensor-chart",
+      "title": "Noisy measurements around a true value",
+      "caption": "Explore how random noise changes a reading. Real sensors also have bias, delay and outliers.",
+      "trueValue": 2.4,
+      "noiseStdDev": 0.18,
+      "sampleCount": 32,
+      "key": ["Green line: true value", "Dots: individual samples", "Noise slider changes spread"]
+    },
+    "navigation": {
+      "type": "occupancy-map",
+      "title": "Map cells become navigation costs",
+      "caption": "Unknown, free and occupied cells form a map; this teaching illustration uses a simple cell-distance halo, while Nav2's configured inflation layer computes the actual costs.",
+      "width": 15,
+      "height": 10,
+      "resolutionMeters": 0.25,
+      "key": ["Light: free", "Dark: occupied", "Grey: unknown", "Amber halo: inflated cost", "Dotted line: planned path"]
+    },
+    "camera": {
+      "type": "camera-project",
+      "title": "Back-project one pixel with depth",
+      "caption": "Move the pixel and depth controls; see the corresponding camera-frame point update.",
+      "imageWidthPixels": 320,
+      "imageHeightPixels": 240,
+      "fxPixels": 280,
+      "fyPixels": 280,
+      "cxPixels": 160,
+      "cyPixels": 120,
+      "initialUPixels": 210,
+      "initialVPixels": 85,
+      "initialDepthMeters": 2.0,
+      "key": ["Intrinsics define the ray", "Depth defines distance", "TF transforms camera point to robot/map"]
+    },
+    "active-inspection": {
+      "type": "viewpoint-score",
+      "title": "Compare feasible views around a target",
+      "caption": "The chosen view balances visibility, travel distance and collision risk. Scores are illustrative.",
+      "candidates": [
+        {"id": "A", "angleDegrees": 0, "visibility": 0.35, "travelCost": 0.25, "risk": 0.15, "label": "partly occluded"},
+        {"id": "B", "angleDegrees": 120, "visibility": 0.9, "travelCost": 0.45, "risk": 0.1, "label": "clear view"},
+        {"id": "C", "angleDegrees": 240, "visibility": 0.7, "travelCost": 0.2, "risk": 0.75, "label": "near obstacle"}
+      ],
+      "weights": {"visibility": 0.55, "travelCost": 0.25, "risk": 0.2},
+      "key": ["Reject collisions first", "Score remaining candidates", "Re-observe after moving"]
+    },
+    "evaluation": {
+      "type": "metrics",
+      "title": "Turn a mission into measurable outcomes",
+      "metrics": [
+        {"label": "Navigation success", "value": 86, "unit": "%", "direction": "higher"},
+        {"label": "Target recall", "value": 78, "unit": "%", "direction": "higher"},
+        {"label": "Median position error", "value": 0.12, "unit": "m", "direction": "lower"},
+        {"label": "Targets needing another view", "value": 31, "unit": "%", "direction": "lower"}
+      ],
+      "key": ["Example values only", "↑ higher is better", "↓ lower is better", "Repeat trials and compare to a baseline"]
+    }
+  }
+}

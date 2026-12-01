@@ -1,0 +1,340 @@
+{
+  "title": "Sentinel-R Field Guide",
+  "subtitle": "A chapter-wise path from first ROS 2 node to active inspection.",
+  "recommendedStack": "Ubuntu 26.04 · ROS 2 Lyrical Luth · Gazebo Jetty",
+  "stackNote": "This is the current new-user LTS pairing. The ROS core documentation has recently reorganized its tutorial URLs, so this guide links to the maintained official ROS 2 documentation source on GitHub. Read the concepts there, but install and run packages for your chosen distribution. If you already use Ubuntu 24.04, use ROS 2 Jazzy with Gazebo Harmonic and select matching package pages where available.",
+  "projectPackages": [
+    ["sentinel_description", "URDF/Xacro, meshes, wheel joints and sensor frames."],
+    ["sentinel_bringup", "Launch files, shared parameters and RViz setup."],
+    ["sentinel_control", "Differential-drive and pan-tilt controller configuration."],
+    ["sentinel_state_estimation", "Wheel odometry, IMU processing and pose fusion."],
+    ["sentinel_navigation", "Nav2 configuration, maps, planners and costmaps."],
+    ["sentinel_perception", "RGB-D target detection and 3D localization."],
+    ["sentinel_inspection", "Mission state, viewpoint selection and inspection records."]
+  ],
+  "packageNote": "Start with description and bringup. Add the other packages as their responsibilities become clear; you do not need to create the whole architecture on day one.",
+  "chapters": [
+    {
+      "id": "01",
+      "slug": "ros2",
+      "title": "Think in nodes, topics and tasks",
+      "tag": "ROS 2 foundations",
+      "intro": "ROS 2 is the communication layer that lets small programs cooperate as one robot. Learn the message patterns before assembling the robot.",
+      "what": "A node is a running program with one responsibility. Nodes exchange typed messages: topics carry ongoing streams, services handle short request-and-response work, and actions represent longer tasks that need feedback or cancellation. Parameters hold configuration. ROS 2 supplies discovery and transport so nodes can be developed and run separately.",
+      "why": "The camera, mapping, navigation and inspection logic will be separate processes. Clear interfaces let you inspect, record and replace one part without rewriting the whole robot. For example, a detector can publish a target pose while a mission node decides whether to inspect it.",
+      "terms": [
+        ["Node", "A running ROS 2 process or component."],
+        ["Topic", "A named stream of typed messages, commonly sensor or state data."],
+        ["Service", "A short request followed by one response."],
+        ["Action", "A goal that may take time and returns feedback and a result."],
+        ["Message", "A typed data structure exchanged through a ROS interface."]
+      ],
+      "steps": [
+        "Choose one supported pairing and keep the distribution consistent across packages: Lyrical/Jetty on Ubuntu 26.04, or Jazzy/Harmonic on Ubuntu 24.04.",
+        "Complete the official beginner tutorials for nodes, topics, services, actions, parameters and packages.",
+        "Create a workspace and a small C++ publisher/subscriber pair. Use turtlesim to see a command topic move a simulated object.",
+        "Inspect the running graph with ros2 node list, ros2 topic list, ros2 topic echo and ros2 interface show."
+      ],
+      "done": "You can explain which interface you would use for a LiDAR stream, a one-time map-save request and a navigation goal, and you can inspect each in a running graph.",
+      "resources": [
+        ["ROS 2 first steps · official source", "https://github.com/ros2/ros2_documentation/blob/rolling/source/First-Steps.rst"],
+        ["ROS 2 documentation · official source", "https://github.com/ros2/ros2_documentation/tree/rolling/source"],
+        ["Write a C++ publisher and subscriber", "https://github.com/ros2/ros2_documentation/blob/rolling/source/ROS-Framework/client-libraries/Working-with-Client-Libraries/Writing-A-Simple-Cpp-Publisher-And-Subscriber.rst"],
+        ["Lyrical package/tutorial status", "https://github.com/ros/ros_tutorials"]
+      ],
+      "quiz": {
+        "question": "The robot streams a new laser scan ten times per second. Which ROS 2 pattern fits?",
+        "options": ["A topic", "A service", "A parameter"],
+        "answer": 0,
+        "explanation": "A laser scan is recurring sensor data, so a topic's publish/subscribe stream fits. A service is for a bounded request and response."
+      }
+    },
+    {
+      "id": "02",
+      "slug": "robot-model",
+      "title": "Describe the machine before driving it",
+      "tag": "URDF · RViz · Gazebo",
+      "intro": "Give the robot a body, joints and sensors in a model that visualization and simulation tools can understand.",
+      "what": "URDF describes a robot as links connected by joints. A link has visual geometry, collision geometry and inertial properties; a joint defines how two links can move relative to each other. Xacro helps generate reusable URDF. RViz displays robot state and sensor data. Gazebo simulates a world, physics, actuators and sensors.",
+      "why": "Bad geometry or joint axes make every later result confusing: wheels may spin in place, collisions may be missed, and sensor data may come from the wrong location. A staged model gives you a visible object to validate before adding autonomy.",
+      "terms": [
+        ["Link", "A rigid body such as the chassis or a sensor mount."],
+        ["Joint", "A connection that defines relative motion and its axis."],
+        ["Inertia", "How mass is distributed and how strongly a body resists rotation."],
+        ["URDF / Xacro", "Robot structure in XML, optionally generated with macros."],
+        ["RViz / Gazebo", "RViz visualizes ROS data; Gazebo simulates a physical world."]
+      ],
+      "steps": [
+        "Start with a chassis, two driven wheels and a caster. Give links simple shapes and plausible mass and inertia.",
+        "Add a LiDAR link and a fixed camera link at measured offsets from the chassis. Add a pan-tilt joint only after the mobile base works.",
+        "Use robot_state_publisher and RViz to check the model and its joints before launching physics.",
+        "Spawn it in the current Gazebo release paired with your ROS 2 distribution; confirm wheel contact and sensor topics."
+      ],
+      "done": "The robot appears in RViz and Gazebo with the same shape, its wheels rotate around the intended axes, and each sensor frame is placed where you expect.",
+      "resources": [
+        ["URDF tutorials · official source", "https://github.com/ros2/ros2_documentation/tree/rolling/source/Capabilities/Simulation/URDF"],
+        ["Gazebo tutorials", "https://gazebosim.org/docs/jetty/tutorials/"],
+        ["Gazebo and ROS 2", "https://gazebosim.org/docs/latest/ros2_overview/"]
+      ],
+      "quiz": {
+        "question": "Which tool simulates contact, gravity and sensor behavior in a world?",
+        "options": ["RViz", "Gazebo", "A URDF file by itself"],
+        "answer": 1,
+        "explanation": "Gazebo runs the physics and sensor simulation. RViz visualizes ROS data, and URDF describes the robot structure."
+      }
+    },
+    {
+      "id": "03",
+      "slug": "frames",
+      "title": "Give every measurement a frame",
+      "tag": "3D geometry · TF2",
+      "intro": "A position only makes sense relative to a coordinate frame. TF2 connects the chassis, sensors, odometry and map.",
+      "what": "A pose combines position and orientation. A transform describes how coordinates in one frame relate to another; homogeneous matrices make translation and rotation composable. ROS commonly uses x forward, y left and z up for body frames. Camera optical frames use x right, y down and z forward. TF2 stores time-stamped transforms so a point measured by a sensor can be expressed in another frame.",
+      "why": "Perception may locate a pipe in the camera frame, while navigation needs its location in the map. Transforming the point through the sensor mount, robot base, odometry and map prevents frame-mixing errors. REP 105's usual navigation chain is map → odom → base_link → sensor frames.",
+      "equations": [
+        ["p_map = T_map_camera [p_camera; 1]", "The homogeneous point is rotated and translated; the transform direction must match the coordinates you are converting."]
+      ],
+      "terms": [
+        ["Frame", "A named coordinate system with an origin and axes."],
+        ["Pose", "A position and orientation in a stated frame."],
+        ["Transform", "The rotation and translation relating two frames."],
+        ["TF2", "ROS 2 tools and libraries for time-aware frame transforms."],
+        ["map / odom", "map is globally corrected; odom is locally smooth but drifts."]
+      ],
+      "steps": [
+        "Draw the frame tree on paper before writing sensor code.",
+        "Publish the fixed chassis-to-sensor transforms from the robot model.",
+        "Publish odom → base_link from odometry, then map → odom from localization or SLAM.",
+        "Use view_frames and RViz TF displays to inspect axes and query a known point in another frame."
+      ],
+      "done": "You can trace a point from camera optical coordinates to map coordinates and explain why odom can drift while map remains globally corrected.",
+      "resources": [
+        ["TF2 concepts · official source", "https://github.com/ros2/ros2_documentation/blob/rolling/source/ROS-Framework/interfaces/About-Tf2/About-Tf2.rst"],
+        ["REP 103: coordinate conventions", "https://www.ros.org/reps/rep-0103.html"],
+        ["REP 105: mobile robot frames", "https://www.ros.org/reps/rep-0105.html"],
+        ["Modern Robotics", "https://modernrobotics.northwestern.edu/"]
+      ],
+      "quiz": {
+        "question": "A depth camera reports a point. What must accompany its coordinates before another node can interpret them?",
+        "options": ["The frame the point is expressed in", "The robot's battery percentage", "The map resolution"],
+        "answer": 0,
+        "explanation": "Coordinates are meaningful only with a frame and timestamp. TF2 can then transform that point to the frame needed by another node."
+      }
+    },
+    {
+      "id": "04",
+      "slug": "drive",
+      "title": "Turn wheel speeds into robot motion",
+      "tag": "kinematics · control",
+      "intro": "A differential-drive robot has two independently driven wheels. Change their relative speeds and the robot curves.",
+      "what": "For wheel radius r, track width b, and left/right wheel angular speeds ωL and ωR, the ideal body speed is v = r(ωR + ωL)/2 and yaw rate is ω = r(ωR − ωL)/b. Pose evolves as ẋ = v cos θ, ẏ = v sin θ and θ̇ = ω. This is kinematics: it predicts motion from geometry, without explaining the forces that cause it. A PID wheel controller compares measured wheel speed with its target: proportional action reacts to current error, integral action reduces persistent offset, and derivative action reacts to how quickly error changes. Derivative action can amplify sensor noise.",
+      "equations": [
+        ["v = r(ωR + ωL) / 2", "Forward speed is the average of the wheel rim speeds."],
+        ["ω = r(ωR − ωL) / b", "Yaw rate depends on the wheel speed difference and track width."],
+        ["ẋ = v cos θ ·  ẏ = v sin θ ·  θ̇ = ω", "Integrate these rates over time to update the planar robot pose."]
+      ],
+      "why": "These equations connect motor commands to expected pose change. They also give a baseline for checking odometry. Real wheels slip and motors have limits, so measured motion will differ; feedback control reduces the error.",
+      "terms": [
+        ["Wheel radius r", "Distance from the axle to the wheel tread."],
+        ["Track width b", "Distance between the left and right wheel contact centers."],
+        ["Kinematics", "Geometry of motion without modeling the forces that cause it."],
+        ["Dynamics", "How forces, mass, inertia, friction and actuators produce motion."],
+        ["PID", "P reacts to present error; I accumulates persistent error; D reacts to changing error."]
+      ],
+      "steps": [
+        "Write a small pose integrator and test equal wheel speeds, opposite speeds and one stationary wheel.",
+        "Calibrate wheel radius and track width against straight and in-place-turn trials.",
+        "Add wheel velocity control and compare commanded velocity with measured encoder velocity.",
+        "Plot requested and observed pose; tune PID only after units, axes and signs are correct."
+      ],
+      "done": "Equal wheel speeds move straight, opposite wheel speeds turn in place, and the interactive model below follows the same equations.",
+      "resources": [
+        ["Mobile robots, Modern Robotics", "https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-1-wheeled-mobile-robots/"],
+        ["ros2_control documentation", "https://control.ros.org/"]
+      ],
+      "quiz": {
+        "question": "For an ideal differential-drive robot, what happens when the left and right wheels turn at equal speed?",
+        "options": ["It moves straight", "It turns in place", "It cannot move"],
+        "answer": 0,
+        "explanation": "Equal wheel speeds make the difference term zero, so yaw rate is zero. The average wheel speed sets forward velocity."
+      }
+    },
+    {
+      "id": "05",
+      "slug": "sensors",
+      "title": "Treat sensor readings as evidence",
+      "tag": "signals · state estimation",
+      "intro": "Sensors are noisy, delayed and incomplete. Estimation combines their evidence with a motion model.",
+      "what": "Wheel encoders infer motion from wheel rotation but accumulate slip error. An IMU measures angular velocity and acceleration, but small biases accumulate when integrated. LiDAR measures ranges to surfaces. A state-space model names what the robot wants to estimate (state x), what it commands (input u), and what sensors observe (measurement z). In discrete time, a simple model is xₖ₊₁ = f(xₖ,uₖ) + process noise, zₖ = h(xₖ) + measurement noise. A filter uses these models and uncertainty assumptions to combine prediction with measurements; an EKF is one common nonlinear estimator.",
+      "why": "A robot that trusts one imperfect sensor too much can drift, jitter or misclassify an obstacle. Knowing each sensor's limitations tells you what can be fused and how to evaluate the resulting estimate.",
+      "terms": [
+        ["Noise", "Random variation around a measurement."],
+        ["Bias", "A persistent offset that does not average away."],
+        ["Odometry", "A local motion estimate, often derived from wheel encoders."],
+        ["State-space model", "A description of state, control input and measured output over time."],
+        ["State estimation", "Inferring pose or motion from a model and noisy observations."],
+        ["Covariance", "A numerical description of uncertainty and correlation."]
+      ],
+      "steps": [
+        "Record raw encoder, IMU and simulator ground-truth data while driving repeatable paths.",
+        "Plot each signal over time; identify drift, bias, jitter and timing differences.",
+        "Add one simple filter and compare lag and noise before trying sensor fusion.",
+        "Only fuse sources with correct timestamps, frames and understood covariance."
+      ],
+      "done": "You can show one repeatable plot where raw and filtered estimates differ, and explain what information the filter assumes.",
+      "resources": [
+        ["Kalman filter, 5 minutes", "https://www.youtube.com/watch?v=o_HW6GnLqvg"],
+        ["State Estimation for Robotics", "https://www.cambridge.org/core/books/state-estimation-for-robotics/00E53274A2F1E6CC1A55CA5C3D1C9718"],
+        ["ROS 2 documentation source", "https://github.com/ros2/ros2_documentation/tree/rolling/source"]
+      ],
+      "quiz": {
+        "question": "Which sensor issue tends to accumulate when wheel rotation is integrated into position?",
+        "options": ["Wheel slip and scale error", "Camera pixel color", "Map file size"],
+        "answer": 0,
+        "explanation": "Small wheel radius errors and slip alter the inferred travel distance each step, so position error accumulates over time."
+      }
+    },
+    {
+      "id": "06",
+      "slug": "navigation",
+      "title": "Build a map, then navigate in it",
+      "tag": "SLAM · Nav2",
+      "intro": "Mapping, localization and navigation are related jobs with different inputs and outputs. Learn the handoff between them.",
+      "what": "An occupancy grid classifies cells as free, occupied or unknown. SLAM estimates both the robot trajectory and a map. Localization estimates pose in a map that already exists. Nav2 combines a map or costmap, a planner, a controller and recovery behaviors to reach goals while avoiding obstacles.",
+      "why": "Separating these jobs makes failures diagnosable. If a path crosses a wall, inspect the map and costmap. If the robot marker drifts, inspect localization and TF. If the planned path is good but the robot deviates, inspect control and odometry.",
+      "terms": [
+        ["SLAM", "Simultaneous Localization and Mapping."],
+        ["Occupancy grid", "A raster map whose cells represent free, occupied or unknown space."],
+        ["Costmap", "A planning grid with obstacle and traversal costs, often inflated around hazards."],
+        ["Planner / controller", "The planner chooses a route; the controller computes motion to follow it."],
+        ["Recovery", "A behavior used when navigation gets stuck or encounters an error."]
+      ],
+      "steps": [
+        "Start with a small static world and teleoperate while building a 2D LiDAR map.",
+        "Save the map, restart the simulation and localize against that saved map.",
+        "Use Nav2 to send one goal, then inspect the global path, local costmap and velocity commands.",
+        "Repeat with a blocked corridor and observe which layer reports the obstacle."
+      ],
+      "done": "The robot can map once, relocalize after restart and reach goals; you can identify whether a failure came from map, localization, planning or control.",
+      "resources": [
+        ["Nav2 concepts", "https://docs.nav2.org/lyrical/getting_started/navigation_concepts/"],
+        ["Nav2 simulation quickstart", "https://docs.nav2.org/lyrical/getting_started/quickstart/quickstart/"],
+        ["SLAM overview video by Cyrill Stachniss", "https://www.youtube.com/watch?v=0I30M6yTklo"],
+        ["Mobile robotics training", "https://www.ipb.uni-bonn.de/online-training-robotics/index.html"]
+      ],
+      "quiz": {
+        "question": "You already have a saved map and want the robot's current pose in it. Which task is that?",
+        "options": ["Localization", "Mapping", "Object classification"],
+        "answer": 0,
+        "explanation": "Localization estimates the robot pose relative to a known map. Mapping builds the map; SLAM estimates both together."
+      }
+    },
+    {
+      "id": "07",
+      "slug": "camera",
+      "title": "Turn an image pixel into a 3D target",
+      "tag": "RGB-D · camera geometry",
+      "intro": "Object detection gives an image location. Depth and camera calibration let you estimate where the object is in 3D.",
+      "what": "A pinhole camera maps a 3D point (X,Y,Z) to a pixel using focal lengths and principal point: u = fx·X/Z + cx, v = fy·Y/Z + cy. With optical-axis depth Z, invert the equations: X = (u−cx)Z/fx and Y = (v−cy)Z/fy. This point is still in the camera optical frame; TF2 transforms it into base or map coordinates. Check your depth camera's units and whether its depth represents optical-axis Z or radial range.",
+      "equations": [
+        ["Xc = (u − cx)Z / fx", "Horizontal position in the camera optical frame."],
+        ["Yc = (v − cy)Z / fy", "Vertical position in the camera optical frame; image v grows downwards."],
+        ["Zc = depth(u,v)", "Depth supplies distance along the optical axis for this pinhole back-projection."]
+      ],
+      "why": "A bounding box alone cannot guide the robot to an object because it contains no metric distance. RGB-D depth provides range, camera intrinsics provide ray direction, and TF provides the relationship to the moving robot.",
+      "terms": [
+        ["Intrinsics", "Focal lengths and principal point describing projection inside the camera."],
+        ["Extrinsics", "The camera pose relative to another frame."],
+        ["Depth", "Distance from the camera to a visible surface, with sensor-specific conventions."],
+        ["Optical frame", "Camera axes: x right, y down, z forward."],
+        ["Calibration", "Estimating camera parameters and checking their accuracy."]
+      ],
+      "steps": [
+        "Start with a colored object or fiducial marker so detection is predictable.",
+        "Read CameraInfo and aligned depth; verify encoding, units, timestamp and optical frame.",
+        "Back-project a selected pixel to 3D, then transform the point with TF2.",
+        "Publish a visualization marker and compare its position with the simulator's known object pose."
+      ],
+      "done": "A target detected in the image appears at a plausible 3D location in RViz, and its error against simulator ground truth is measured.",
+      "resources": [
+        ["OpenCV camera calibration", "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"],
+        ["Nav2 camera calibration tutorial", "https://docs.nav2.org/lyrical/tutorials/general_tutorials/camera_calibration/camera_calibration/"],
+        ["Gazebo sensors", "https://gazebosim.org/docs/latest/sensors/"]
+      ],
+      "quiz": {
+        "question": "You know a target's image pixel and its depth. What else is needed to recover a metric 3D point?",
+        "options": ["Camera intrinsics", "The robot's route planner", "A map color palette"],
+        "answer": 0,
+        "explanation": "Camera intrinsics convert pixel offsets into viewing-ray angles. Depth supplies distance along that ray."
+      }
+    },
+    {
+      "id": "08",
+      "slug": "active-inspection",
+      "title": "Move to improve the observation",
+      "tag": "active perception · mission logic",
+      "intro": "Sentinel-R's distinctive behavior is to choose a useful observation pose and try again when the evidence is weak.",
+      "what": "A candidate viewpoint is a robot pose from which the target may be visible. Generate feasible candidates, reject collisions, then score remaining options for visibility, camera angle, distance and expected information. Navigate to one, capture another observation and update the target's confidence or uncertainty. For the first version, move the mobile base; a pan-tilt camera can refine the view later.",
+      "why": "A close pose can still be poor if the object is occluded or viewed from an unhelpful angle. Selecting an informative pose makes perception part of the robot's decision loop. Begin with a transparent hand-designed score; learning methods can wait until you have a reliable baseline.",
+      "terms": [
+        ["Viewpoint", "A position and orientation chosen to observe a target."],
+        ["Occlusion", "A surface blocking part or all of the target from the camera."],
+        ["Confidence", "A model score; it is not automatically a calibrated probability."],
+        ["Utility score", "A weighted comparison of benefits and costs for a candidate action."],
+        ["Behavior tree", "A composable structure for sequencing tasks, conditions and recovery."]
+      ],
+      "steps": [
+        "Represent each target with position, type, confidence, uncertainty and inspection status.",
+        "Sample a few poses around the target and reject those outside free space or with blocked sight lines.",
+        "Score candidates with a documented rule, for example visibility + confidence − travel cost − collision risk.",
+        "Navigate to the best candidate, observe again and stop when an inspection criterion is met or ask for help."
+      ],
+      "done": "When a target is occluded or low-confidence, the robot selects another feasible pose, re-observes it and records why it stopped.",
+      "resources": [
+        ["Nav2 behavior trees", "https://docs.nav2.org/behavior_trees/index.html"],
+        ["Nav2 navigation servers", "https://docs.nav2.org/lyrical/getting_started/navigation_concepts/navigation_servers/"],
+        ["Stachniss mobile robotics training", "https://www.ipb.uni-bonn.de/online-training-robotics/index.html"]
+      ],
+      "quiz": {
+        "question": "The target is detected with low confidence because a pipe support blocks half of it. What is a useful next action?",
+        "options": ["Choose a feasible viewpoint with a clearer line of sight", "Report the current view as a confirmed inspection", "Ignore the confidence and drive through the support"],
+        "answer": 0,
+        "explanation": "Active inspection uses the robot's motion to gather better evidence. Check candidate poses for visibility, free space and travel cost."
+      }
+    },
+    {
+      "id": "09",
+      "slug": "evaluation",
+      "title": "Prove what the robot can do",
+      "tag": "experiments · reporting",
+      "intro": "A convincing robotics project measures behavior across repeatable trials, including cases where the robot fails.",
+      "what": "Define metrics that match the mission: target precision and recall, navigation success, collision count, localization error, inspection time and uncertainty. Run a baseline and change one factor at a time, such as sensor noise or controller gains. Store configuration and rosbag data so another person can reproduce a run.",
+      "why": "A single successful video cannot show whether the system is reliable or why it succeeded. Repeated, controlled experiments separate a genuine improvement from a lucky run and reveal the conditions where the robot needs help.",
+      "terms": [
+        ["Precision", "Of reported detections, the fraction that are correct."],
+        ["Recall", "Of true targets, the fraction the robot detected."],
+        ["Localization error", "Difference between estimated and reference pose."],
+        ["Baseline", "A simpler method used as a comparison point."],
+        ["Reproducibility", "Enough recorded setup and data for another run to be compared fairly."]
+      ],
+      "steps": [
+        "Write down a small set of metrics and how each one is computed.",
+        "Run the same scenarios several times and preserve maps, parameters and recorded topics.",
+        "Compare one changed condition against a baseline; include failures and uncertainty.",
+        "Generate a report with target locations, evidence snapshots, confidence, trajectory and inspection status."
+      ],
+      "done": "A reader can reproduce at least one comparison and tell from your report where the robot succeeded, failed and lacked enough evidence.",
+      "resources": [
+        ["ROS 2 recording and playback source", "https://github.com/ros2/ros2_documentation/blob/rolling/source/ROS-Framework/interfaces/Working-with-interfaces/Recording-And-Playing-Back-Data/Recording-And-Playing-Back-Data.rst"],
+        ["Nav2 concepts and metrics context", "https://docs.nav2.org/lyrical/getting_started/navigation_concepts/"],
+        ["Modern Robotics: mobile robots", "https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-1-wheeled-mobile-robots/"]
+      ],
+      "quiz": {
+        "question": "What is the strongest way to claim that a controller change improved navigation?",
+        "options": ["Compare repeated runs against a baseline using the same scenarios", "Show the best looking run", "Increase the number of dashboard colors"],
+        "answer": 0,
+        "explanation": "Repeated trials against a baseline reveal whether the change consistently affects a measured outcome instead of one lucky run."
+      }
+    }
+  ]
+}

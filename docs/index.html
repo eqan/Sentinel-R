@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f3ed" />
+  <meta name="description" content="A visual, chapter-wise learning guide for building the Sentinel-R autonomous inspection robot." />
+  <title>Sentinel-R Field Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the book</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="chapterSidebar">
+      <a class="brand" href="#top" aria-label="Sentinel-R Field Guide home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span>Sentinel-R<small>FIELD GUIDE</small></span>
+      </a>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Chapters complete</span><strong id="progressText">0 / 9</strong></div>
+        <div class="progress-bar" role="progressbar" aria-label="Chapters complete" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><span id="progressBar"></span></div>
+      </div>
+      <nav id="chapterNav" aria-label="Book chapters"></nav>
+      <div class="sidebar-foot"><span class="status-dot"></span> a build-as-you-learn guide<br /><small>Progress is saved in this browser.</small></div>
+    </aside>
+
+    <main class="main-content" id="main">
+      <header class="topbar" id="top">
+        <span class="eyebrow">AUTONOMOUS INSPECTION / LEARNING EDITION</span>
+        <div class="topbar-actions">
+          <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-controls="chapterSidebar" aria-expanded="true" title="Hide chapter sidebar">
+            <span aria-hidden="true">☰</span><span data-toggle-label>Hide chapters</span>
+          </button>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Toggle color theme">◐</button>
+        </div>
+      </header>
+
+      <section class="hero" aria-labelledby="pageTitle">
+        <div class="hero-copy">
+          <p class="kicker">A visual, practical curriculum</p>
+          <h1 id="pageTitle">Teach a robot to <em>look, think,</em> and act.</h1>
+          <p class="lede" id="pageSubtitle">Build Sentinel-R one capability at a time. Learn the idea, see the geometry, then make it run.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#chapter-1">Start the mission <span aria-hidden="true">→</span></a>
+            <button class="text-button" id="resumeButton" type="button">Resume reading</button>
+          </div>
+        </div>
+        <div class="hero-visual" aria-label="Abstract illustration of a robot sensing its surroundings">
+          <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-grid"></div>
+          <div class="hero-sensor" aria-hidden="true">◉</div>
+          <div class="hero-caption"><span>MISSION OBJECTIVE</span><strong>Make perception<br />drive motion.</strong></div>
+        </div>
+      </section>
+
+      <section class="mission-strip" aria-label="Autonomy loop">
+        <div><span class="strip-label">The autonomy loop</span><strong>Sense → estimate → decide → act → inspect</strong></div>
+        <div class="strip-note">Every chapter adds a piece.</div>
+      </section>
+      <div id="projectMap"></div>
+      <div id="loadError" class="load-error" role="alert" hidden></div>
+      <div id="chapters" aria-live="polite"></div>
+      <footer><div><span class="brand-mark" aria-hidden="true">✳</span> Sentinel-R Field Guide</div><span>Study the model. Run an experiment. Keep the evidence.</span></footer>
+    </main>
+  </div>
+  <noscript>This learning guide needs JavaScript enabled to load its chapter and diagram data.</noscript>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

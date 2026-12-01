@@ -1,0 +1,681 @@
+const STORAGE_KEY = 'sentinelFieldGuide';
+const fallbackTheme = 'light';
+let lessons = [];
+let diagramData = {};
+let sceneController = null;
+let activeDrive = null;
+let activeViewpoint = null;
+let svgSequence = 0;
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[char]));
+
+function readState() {
+  try {
+    const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    return {
+      done: Array.isArray(state.done)
+        ? state.done.filter((index) => Number.isInteger(index) && index >= 0 && (!lessons.length || index < lessons.length))
+        : [],
+      last: Number.isInteger(state.last) ? state.last : 0,
+      theme: state.theme === 'dark' ? 'dark' : fallbackTheme,
+      sidebarHidden: state.sidebarHidden === true
+    };
+  } catch {
+    return { done: [], last: 0, theme: fallbackTheme, sidebarHidden: false };
+  }
+}
+
+function saveState(update) {
+  const state = { ...readState(), ...update };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* Storage may be disabled. */ }
+  return state;
+}
+
+function linkMarkup(resources) {
+  return resources.map(([label, url]) =>
+    '<a class="resource" href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' +
+    escapeHTML(label) + ' <span aria-hidden="true">↗</span></a>'
+  ).join('');
+}
+
+function chapterMarkup(chapter, index, diagram) {
+  const terms = chapter.terms.map(([term, description]) =>
+    '<div class="term"><dt>' + escapeHTML(term) + '</dt><dd>' + escapeHTML(description) + '</dd></div>'
+  ).join('');
+  const equations = (chapter.equations || []).map(([formula, description]) =>
+    '<div class="equation"><code>' + escapeHTML(formula) + '</code><span>' + escapeHTML(description) + '</span></div>'
+  ).join('');
+  const steps = chapter.steps.map((step) => '<li>' + escapeHTML(step) + '</li>').join('');
+  const key = (diagram.key || []).map((item) => '<li>' + escapeHTML(item) + '</li>').join('');
+  const controls = diagramControls(diagram, index);
+  const fallbackContent = diagram.type === 'robot3d'
+    ? '<div class="robot-fallback" aria-hidden="true"><div class="fallback-body"><i></i><b></b></div><span>base</span><span>wheels</span><span>sensors</span></div>'
+    : '<div class="diagram-svg" aria-label="' + escapeHTML(diagram.title) + '"></div>';
+  const visual = diagram.type === 'robot3d'
+    ? '<div class="model-viewer"><canvas aria-label="Rotatable 3D model of the inspection robot"></canvas>' + fallbackContent + '<span class="drag-hint">Drag to rotate model</span></div>'
+    : '<div class="diagram-svg"></div>';
+  return '<section class="chapter" id="chapter-' + (index + 1) + '" data-index="' + index + '">' +
+    '<div class="chapter-head"><div class="chapter-index">CHAPTER ' + escapeHTML(chapter.id) +
+    '<span>' + escapeHTML(chapter.tag) + '</span></div><div><h2>' + escapeHTML(chapter.title) +
+    '</h2><p class="chapter-intro">' + escapeHTML(chapter.intro) + '</p></div></div>' +
+    '<div class="chapter-grid"><figure class="visual-card" data-diagram="' + escapeHTML(chapter.slug) + '">' +
+    '<figcaption><span class="card-label">VISUAL EXPLAINER</span><strong>' + escapeHTML(diagram.title) +
+    '</strong><p>' + escapeHTML(diagram.caption) + '</p></figcaption>' + visual +
+    controls + '<ul class="diagram-key">' + key + '</ul></figure>' +
+    '<div class="lesson-stack"><article class="lesson-card"><span class="card-label">THE IDEA</span><h3>What is happening?</h3>' +
+    '<p>' + escapeHTML(chapter.what) + '</p>' + (equations ? '<div class="equation-list">' + equations + '</div>' : '') +
+    '<div class="why-box"><strong>Why this matters</strong><p>' +
+    escapeHTML(chapter.why) + '</p></div></article>' +
+    '<article class="lesson-card"><span class="card-label">BUILD CHECKPOINT</span><h3>Try it in Sentinel-R</h3>' +
+    '<ol class="step-list">' + steps + '</ol><div class="done-box"><strong>Ready to move on when…</strong><p>' +
+    escapeHTML(chapter.done) + '</p></div></article>' +
+    '<details class="terms-card"><summary>Terminology for this chapter <span>＋</span></summary><dl>' + terms + '</dl></details>' +
+    '<div class="resource-list" aria-label="Further learning">' + linkMarkup(chapter.resources) + '</div></div></div>' +
+    '<section class="quiz-card" aria-labelledby="quiz-title-' + index + '"><div><span class="card-label">CHECK YOUR UNDERSTANDING</span>' +
+    '<h3 id="quiz-title-' + index + '">' + escapeHTML(chapter.quiz.question) + '</h3></div><div class="quiz-options">' +
+    chapter.quiz.options.map((option, optionIndex) => '<button type="button" data-answer="' + index + '-' + optionIndex +
+    '">' + escapeHTML(option) + '</button>').join('') + '</div><p class="quiz-result" id="quiz-result-' +
+    index + '" aria-live="polite"></p></section></section>';
+}
+
+function diagramControls(diagram, index) {
+  if (diagram.type === 'drive-sim') {
+    return '<div class="diagram-controls drive-controls" data-drive="' + index + '">' +
+      slider('Left wheel speed', 'left', -diagram.wheelSpeedLimitRadPerSec, diagram.wheelSpeedLimitRadPerSec, 0.1, diagram.initialLeftRadPerSec, 'rad/s') +
+      slider('Right wheel speed', 'right', -diagram.wheelSpeedLimitRadPerSec, diagram.wheelSpeedLimitRadPerSec, 0.1, diagram.initialRightRadPerSec, 'rad/s') +
+      '<div class="motion-readout"><span>linear <b data-readout="linear">—</b> m/s</span><span>yaw <b data-readout="yaw">—</b> rad/s</span></div>' +
+      '<button class="small-button" type="button" data-toggle-drive aria-pressed="true">Pause</button>' +
+      '<button class="small-button" type="button" data-reset-drive>Reset path</button></div>';
+  }
+  if (diagram.type === 'sensor-chart') {
+    return '<div class="diagram-controls">' + slider('Measurement noise', 'noise', 0, 0.8, 0.02, diagram.noiseStdDev, 'σ') + '</div>';
+  }
+  if (diagram.type === 'occupancy-map') {
+    return '<div class="diagram-controls">' + slider('Obstacle inflation', 'inflation', 0, 3, 1, 1, 'cells') + '</div>';
+  }
+  if (diagram.type === 'camera-project') {
+    return '<div class="diagram-controls camera-controls">' +
+      slider('Pixel horizontal u', 'pixel-u', 0, diagram.imageWidthPixels, 1, diagram.initialUPixels, 'px') +
+      slider('Pixel vertical v', 'pixel-v', 0, diagram.imageHeightPixels, 1, diagram.initialVPixels, 'px') +
+      slider('Depth Z', 'depth', 0.4, 4, 0.05, diagram.initialDepthMeters, 'm') +
+      '<div class="point-readout" aria-live="polite">Camera point: <b data-point-output>—</b></div></div>';
+  }
+  if (diagram.type === 'viewpoint-score') {
+    return '<div class="diagram-controls view-controls"><span class="control-title">Choose a candidate view</span>' +
+      diagram.candidates.map((candidate) => '<button class="view-choice" type="button" aria-pressed="false" data-view-choice="' +
+        escapeHTML(candidate.id) + '">View ' + escapeHTML(candidate.id) + '</button>').join('') +
+      '<output class="view-readout" aria-live="polite"></output></div>';
+  }
+  return '';
+}
+
+function slider(label, name, min, max, step, value, unit) {
+  return '<label class="range-control"><span>' + escapeHTML(label) + '</span>' +
+    '<input type="range" data-control="' + escapeHTML(name) + '" min="' + min + '" max="' + max +
+    '" step="' + step + '" value="' + value + '" aria-label="' + escapeHTML(label) + '" />' +
+    '<output data-output="' + escapeHTML(name) + '">' + value + ' ' + escapeHTML(unit) + '</output></label>';
+}
+
+function svgShell(content, label) {
+  const id = ++svgSequence;
+  const localContent = content
+    .replaceAll('url(#arrow)', 'url(#arrow-' + id + ')')
+    .replaceAll('url(#fineGrid)', 'url(#fineGrid-' + id + ')');
+  return '<svg viewBox="0 0 760 360" role="img" aria-label="' + escapeHTML(label) +
+    '" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrow-' + id + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#e8794a"/></marker><pattern id="fineGrid-' + id + '" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#e8ece4" stroke-width="1"/></pattern></defs>' + localContent + '</svg>';
+}
+
+function renderDiagram(slug, data, ...args) {
+  const host = $('.chapter[data-index="' + lessons.findIndex((lesson) => lesson.slug === slug) + '"] .diagram-svg');
+  if (!host || !data) return;
+  const renderers = {
+    graph: graphSVG, frames: framesSVG, 'drive-sim': driveSVG,
+    'sensor-chart': sensorSVG, 'occupancy-map': mapSVG,
+    'camera-project': cameraSVG, 'viewpoint-score': viewpointSVG, metrics: metricsSVG
+  };
+  const render = renderers[data.type];
+  if (render) host.innerHTML = render(data, ...args);
+}
+
+function graphSVG(data) {
+  const xStart = 28, boxW = 124, gap = 25, y = 135, boxH = 74;
+  const nodes = data.nodes;
+  const edges = nodes.slice(0, -1).map((node, i) => {
+    const x1 = xStart + (boxW + gap) * i + boxW;
+    const x2 = xStart + (boxW + gap) * (i + 1) - 6;
+    return '<path d="M' + x1 + ' ' + (y + boxH / 2) + 'H' + x2 + '" class="edge" marker-end="url(#arrow)"/>' +
+      '<text x="' + ((x1 + x2) / 2) + '" y="' + (y - 15) + '" text-anchor="middle" class="edge-label">' +
+      escapeHTML(data.edges[i].label) + '</text>';
+  }).join('');
+  const boxes = nodes.map((node, i) => {
+    const x = xStart + (boxW + gap) * i;
+    return '<g><rect x="' + x + '" y="' + y + '" width="' + boxW + '" height="' + boxH +
+      '" rx="9" class="node ' + escapeHTML(node.kind) + '"/><text x="' + (x + boxW / 2) + '" y="' +
+      (y + 32) + '" text-anchor="middle" class="node-title">' + escapeHTML(node.label) +
+      '</text><text x="' + (x + boxW / 2) + '" y="' + (y + 54) + '" text-anchor="middle" class="node-kind">' +
+      escapeHTML(node.kind === 'device' ? 'hardware interface' : 'ROS 2 node') + '</text></g>';
+  }).join('');
+  return svgShell('<rect width="760" height="360" fill="url(#fineGrid)"/><text x="28" y="62" class="svg-kicker">DATA AND CONTROL MOVE BETWEEN SMALL RESPONSIBILITIES</text>' + edges + boxes +
+    '<text x="28" y="285" class="svg-note">Topics carry data streams · the navigation goal is a long-running action</text>', data.title);
+}
+
+function framesSVG(data) {
+  const labels = data.chain;
+  const x0 = 18, boxW = 125, gap = 24, boxY = 100;
+  const boxes = labels.map((label, i) => {
+    const x = x0 + i * (boxW + gap);
+    return '<g><rect class="frame-box frame-' + i + '" x="' + x + '" y="' + boxY + '" width="' + boxW + '" height="62" rx="8"/>' +
+      '<text class="node-title" text-anchor="middle" x="' + (x + boxW / 2) + '" y="' + (boxY + 36) + '">' +
+      escapeHTML(label) + '</text>' + (i < labels.length - 1 ? '<path class="edge" d="M' + (x + boxW + 3) +
+      ' ' + (boxY + 31) + 'h' + (gap - 8) + '" marker-end="url(#arrow)"/>' : '') + '</g>';
+  }).join('');
+  const axis = data.axes.map((a, i) => '<g transform="translate(' + (260 + i * 100) + ' 250)">' +
+    '<path d="M0 0' + (i === 0 ? 'h58' : i === 1 ? 'l-37 -37' : 'v-55') +
+    '" stroke="' + a.color + '" stroke-width="4"/><circle cx="' + (i === 0 ? 58 : i === 1 ? -37 : 0) +
+    '" cy="' + (i === 1 ? -37 : i === 2 ? -55 : 0) + '" r="5" fill="' + a.color +
+    '"/><text class="axis-label" x="8" y="28">' +
+    escapeHTML(a.axis + ' ' + a.direction) + '</text></g>').join('');
+  return svgShell('<rect width="760" height="360" fill="url(#fineGrid)"/><text x="20" y="48" class="svg-kicker">TRANSFORMS CONNECT EACH PARENT TO ITS CHILD</text>' +
+    boxes + '<text x="20" y="215" class="svg-kicker">BODY FRAME CONVENTION</text>' + axis +
+    '<text x="20" y="326" class="svg-note">Camera optical axes differ: x right · y down · z forward</text>', data.title);
+}
+
+function driveSVG(data, state = { x: 0, y: 0, theta: 0, trail: [] }) {
+  const scale = 46, originX = 350, originY = 180;
+  const points = state.trail.map((p) => (originX + p.x * scale).toFixed(1) + ',' + (originY - p.y * scale).toFixed(1)).join(' ');
+  const x = originX + state.x * scale, y = originY - state.y * scale;
+  const theta = -state.theta * 180 / Math.PI;
+  let grid = '';
+  for (let gx = 0; gx <= 760; gx += 46) grid += '<path d="M' + gx + ' 0v360" class="grid-line"/>';
+  for (let gy = 0; gy <= 360; gy += 46) grid += '<path d="M0 ' + gy + 'h760" class="grid-line"/>';
+  const robot = '<g transform="translate(' + x + ' ' + y + ') rotate(' + theta + ')"><rect x="-25" y="-18" width="50" height="36" rx="9" class="robot-shape"/><path d="M7 -10 20 0 7 10z" class="robot-nose"/><rect x="-13" y="-22" width="26" height="6" rx="3" class="wheel-shape"/><rect x="-13" y="16" width="26" height="6" rx="3" class="wheel-shape"/></g>';
+  return svgShell('<rect width="760" height="360" fill="#fbfcf8"/>' + grid +
+    '<path d="M' + originX + ' 0v360M0 ' + originY + 'h760" class="axis-line"/>' +
+    '<polyline points="' + points + '" class="trail-line"/>' + robot +
+    '<circle cx="' + originX + '" cy="' + originY + '" r="4" class="start-dot"/>' +
+    '<text x="18" y="30" class="svg-kicker">TOP VIEW · X FORWARD, Y LEFT</text>' +
+    '<text x="18" y="340" class="svg-note">Trail shows integrated ideal motion; reset to restart at the origin.</text>', data.title);
+}
+
+function sensorSVG(data, noise = data.noiseStdDev) {
+  const x0 = 72, y0 = 286, chartW = 630, chartH = 195;
+  const range = Math.max(noise * 3.2, 0.1);
+  const trueY = y0 - chartH / 2;
+  const rawSamples = Array.from({ length: data.sampleCount }, (_, i) => {
+    const pseudoNoise = Math.sin((i + 1) * 12.9898) * Math.cos((i + 7) * 4.1414);
+    const pseudoNoise2 = Math.sin((i + 1) * 3.128) * 0.45;
+    return pseudoNoise + pseudoNoise2;
+  });
+  const mean = rawSamples.reduce((sum, value) => sum + value, 0) / rawSamples.length;
+  const spread = Math.sqrt(rawSamples.reduce((sum, value) => sum + (value - mean) ** 2, 0) / rawSamples.length);
+  const dots = rawSamples.map((sample, i) => {
+    const value = spread > 0 ? (sample - mean) * noise / spread : 0;
+    const cx = x0 + (i / (data.sampleCount - 1)) * chartW;
+    const cy = trueY - (value / range) * (chartH * 0.45);
+    return '<circle class="sample-dot" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5"><title>sample ' +
+      (i + 1) + '</title></circle>';
+  }).join('');
+  return svgShell('<rect width="760" height="360" fill="#fbfcf8"/><path d="M' + x0 + ' ' + (y0 - chartH / 2) +
+    'h' + chartW + 'M' + x0 + ' ' + y0 + 'h' + chartW + 'M' + x0 + ' ' + (y0 + chartH / 2) +
+    'h' + chartW + '" class="chart-grid"/><path d="M' + x0 + ' ' + trueY + 'h' + chartW +
+    '" class="truth-line"/>' + dots + '<text x="' + x0 + '" y="48" class="svg-kicker">REPEATED MEASUREMENTS OF ONE STATIONARY VALUE</text>' +
+    '<text x="78" y="' + (trueY - 10) + '" class="svg-note">true value ' + data.trueValue.toFixed(1) + '</text>' +
+    '<text x="72" y="326" class="svg-note">time →</text><text x="570" y="326" class="svg-note">illustrative samples, not a sensor model</text>', data.title);
+}
+
+const occupiedCells = [[3,2],[3,3],[3,4],[7,1],[7,2],[7,3],[10,5],[11,5],[12,5],[5,7],[6,7],[9,8],[10,8]];
+const unknownCells = new Set(['13,0','14,0','13,1','14,1','13,2','14,2']);
+function mapSVG(data, inflation = 1) {
+  const cell = 30, x0 = 150, y0 = 27, occupied = new Set(occupiedCells.map(([x,y]) => x + ',' + y));
+  let cells = '';
+  for (let y = 0; y < data.height; y++) for (let x = 0; x < data.width; x++) {
+    let isOccupied = occupied.has(x + ',' + y);
+    let near = false;
+    for (const [ox, oy] of occupiedCells) if (Math.abs(ox-x) + Math.abs(oy-y) <= inflation && !isOccupied) near = true;
+    const cls = isOccupied ? 'map-occupied' : near ? 'map-inflated' :
+      unknownCells.has(x + ',' + y) ? 'map-unknown' : 'map-free';
+    cells += '<rect x="' + (x0 + x * cell) + '" y="' + (y0 + y * cell) + '" width="' + cell +
+      '" height="' + cell + '" class="' + cls + '"/>';
+  }
+  return svgShell('<rect width="760" height="360" fill="#fbfcf8"/><text x="25" y="48" class="svg-kicker">A COSTMAP ADDS A SAFETY MARGIN AROUND OBSTACLES</text>' +
+    cells + '<path d="M' + (x0 + 28) + ' ' + (y0 + 260) + ' C' + (x0 + 90) + ' ' + (y0 + 230) + ' ' +
+    (x0 + 240) + ' ' + (y0 + 130) + ' ' + (x0 + 395) + ' ' + (y0 + 70) + '" class="planned-path"/>' +
+    '<circle cx="' + (x0 + 28) + '" cy="' + (y0 + 260) + '" r="10" class="start-dot"/>' +
+    '<path d="M' + (x0 + 385) + ' ' + (y0 + 53) + 'l13 13m0 -13 -13 13" class="goal-cross"/>' +
+    '<text x="25" y="340" class="svg-note">Inflation radius: ' + inflation + ' cell(s) · illustrative 2D map</text>', data.title);
+}
+
+function cameraSVG(data, u = data.initialUPixels, v = data.initialVPixels, depth = data.initialDepthMeters) {
+  const px = 470 + (u / data.imageWidthPixels) * 190;
+  const py = 70 + (v / data.imageHeightPixels) * 142;
+  const X = ((u - data.cxPixels) * depth / data.fxPixels);
+  const Y = ((v - data.cyPixels) * depth / data.fyPixels);
+  const endX = 170 + depth * 62;
+  const endY = 189 + X * 42 - Y * 42;
+  return svgShell('<rect width="760" height="360" fill="#fbfcf8"/><text x="25" y="42" class="svg-kicker">OPTICAL FRAME AND DEPTH IMAGE</text>' +
+    '<g><path d="M82 146h55l26 26v34l-26 26H82z" class="camera-body"/><circle cx="159" cy="189" r="11" class="camera-lens"/>' +
+    '<text x="72" y="255" class="svg-note">camera origin</text><path d="M170 189L' + endX.toFixed(1) + ' ' + endY.toFixed(1) +
+    '" class="projection-ray" marker-end="url(#arrow)"/><circle cx="' + endX.toFixed(1) + '" cy="' + endY.toFixed(1) +
+    '" r="7" class="point-marker"/><text x="' + (endX + 12).toFixed(1) + '" y="' + (endY - 11).toFixed(1) +
+    '" class="svg-note">3D point</text><text x="277" y="178" class="svg-note">Zc = ' + depth.toFixed(2) + ' m</text></g>' +
+    '<rect x="470" y="70" width="190" height="142" rx="3" class="image-plane"/><path d="M565 70v142M470 141h190" class="image-crosshair"/>' +
+    '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="8" class="pixel-marker"/>' +
+    '<text x="470" y="236" class="svg-note">depth image pixel (' + Math.round(u) + ', ' + Math.round(v) + ')</text>' +
+    '<path d="M170 189 470 ' + py.toFixed(1) + '" class="projection-guide"/>' +
+    '<text x="42" y="304" class="svg-kicker">BACK-PROJECTED CAMERA POINT (METRES)</text>' +
+    '<text x="42" y="334" class="point-output">Xc ' + X.toFixed(3) + ' · Yc ' + Y.toFixed(3) + ' · Zc ' + depth.toFixed(3) + '</text>', data.title);
+}
+
+function viewpointScores(data) {
+  return data.candidates.map((c) => ({
+    ...c,
+    score: data.weights.visibility * c.visibility -
+      data.weights.travelCost * c.travelCost - data.weights.risk * c.risk
+  }));
+}
+
+function viewpointSVG(data, selected = 'B') {
+  const scored = viewpointScores(data);
+  const cx = 380, cy = 185, r = 125;
+  const points = scored.map((c) => {
+    const angle = c.angleDegrees * Math.PI / 180 - Math.PI / 2;
+    const x = cx + Math.cos(angle) * r, y = cy + Math.sin(angle) * r;
+    const cls = 'candidate-point' + (selected === c.id ? ' chosen' : '');
+    return '<g><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="24" class="' + cls + '"/>' +
+      '<text x="' + x.toFixed(1) + '" y="' + (y + 6).toFixed(1) + '" text-anchor="middle" class="candidate-label">' +
+      escapeHTML(c.id) + '</text><text x="' + x.toFixed(1) + '" y="' + (y + 43).toFixed(1) +
+      '" text-anchor="middle" class="svg-note">' + c.score.toFixed(2) + '</text></g>';
+  }).join('');
+  return svgShell('<rect width="760" height="360" fill="url(#fineGrid)"/><circle cx="' + cx + '" cy="' + cy +
+    '" r="' + r + '" class="view-ring"/><path d="M' + (cx - 23) + ' ' + (cy + 21) + 'v-29q23 -29 46 0v29z" class="target-shape"/>' +
+    '<text x="' + cx + '" y="' + (cy + 42) + '" text-anchor="middle" class="svg-note">inspection target</text>' +
+    '<path d="M' + cx + ' 86v48" class="occlusion-bar"/><circle cx="' + (cx - 150) + '" cy="' + (cy + 75) +
+    '" r="43" class="risk-halo"/><text x="' + (cx + 14) + '" y="112" class="svg-note">pipe support</text>' +
+    '<text x="25" y="38" class="svg-kicker">CANDIDATE SCORE = VISIBILITY − TRAVEL COST − RISK</text>' +
+    points + '<text x="25" y="333" class="svg-note">Scores are examples; tune weights and constraints for the mission.</text>', data.title);
+}
+
+function metricsSVG(data) {
+  const bars = data.metrics.map((metric, index) => {
+    const y = 92 + index * 59;
+    const numeric = metric.unit === 'm' ? metric.value / 0.4 : metric.value / 100;
+    const width = Math.max(12, Math.min(420, numeric * 420));
+    return '<text x="28" y="' + (y + 17) + '" class="metric-label">' + escapeHTML(metric.label) +
+      '</text><rect x="285" y="' + y + '" width="420" height="25" rx="5" class="metric-track"/>' +
+      '<rect x="285" y="' + y + '" width="' + width.toFixed(1) + '" height="25" rx="5" class="metric-bar metric-' +
+      index + '"/><text x="718" y="' + (y + 18) +
+      '" class="metric-value">' + metric.value + ' ' + escapeHTML(metric.unit) + '</text>';
+  }).join('');
+  return svgShell('<rect width="760" height="360" fill="#fbfcf8"/><text x="28" y="45" class="svg-kicker">EXAMPLE DASHBOARD VALUES · REPLACE WITH REPEATED TRIAL DATA</text>' +
+    bars + '<text x="28" y="340" class="svg-note">Higher-is-better and lower-is-better directions are stated in the legend.</text>', data.title);
+}
+
+function mountThreeModel(card, data) {
+  const canvas = $('canvas', card);
+  if (!window.THREE || !canvas) {
+    $('.robot-fallback', card).hidden = false;
+    return;
+  }
+  try {
+    const T = window.THREE;
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(38, 1, 0.1, 100);
+    camera.position.set(4.5, 3.2, 5.5);
+    camera.lookAt(0, 0.55, 0);
+    const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+    renderer.setClearColor(0xfbfaf5, 1);
+    scene.add(new T.HemisphereLight(0xeaf4df, 0x385348, 2.2));
+    const keyLight = new T.DirectionalLight(0xffffff, 2.5);
+    keyLight.position.set(4, 8, 4);
+    scene.add(keyLight);
+    const floor = new T.GridHelper(8, 16, 0xb8c7bb, 0xe2e8df);
+    floor.position.y = 0;
+    scene.add(floor);
+    const robot = new T.Group();
+    scene.add(robot);
+    const green = new T.MeshStandardMaterial({ color: 0x225c4c, roughness: 0.65 });
+    const orange = new T.MeshStandardMaterial({ color: 0xe8794a, roughness: 0.55 });
+    const lime = new T.MeshStandardMaterial({ color: 0xd7ef87, roughness: 0.3 });
+    const chassis = new T.Mesh(new T.BoxGeometry(1.9, 0.42, 1.18), green);
+    chassis.position.y = 0.57;
+    robot.add(chassis);
+    const wheelGeometry = new T.CylinderGeometry(0.31, 0.31, 0.16, 28);
+    for (const side of [-1, 1]) {
+      const wheel = new T.Mesh(wheelGeometry, orange);
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(-0.05, 0.31, side * 0.69);
+      robot.add(wheel);
+    }
+    for (const x of [-0.72, 0.72]) {
+      const caster = new T.Mesh(new T.SphereGeometry(0.12, 14, 10), lime);
+      caster.position.set(x, 0.16, 0);
+      robot.add(caster);
+    }
+    const mast = new T.Mesh(new T.CylinderGeometry(0.075, 0.09, 0.62, 18), orange);
+    mast.position.set(-0.35, 1.03, 0);
+    robot.add(mast);
+    const lidar = new T.Mesh(new T.CylinderGeometry(0.2, 0.2, 0.12, 24), lime);
+    lidar.position.set(-0.35, 1.4, 0);
+    robot.add(lidar);
+    const cameraMount = new T.Mesh(new T.BoxGeometry(0.28, 0.18, 0.22), orange);
+    cameraMount.position.set(0.74, 0.72, 0);
+    robot.add(cameraMount);
+    const lens = new T.Mesh(new T.SphereGeometry(0.09, 16, 12), lime);
+    lens.position.set(0.89, 0.73, 0);
+    robot.add(lens);
+    const nose = new T.Mesh(new T.ConeGeometry(0.13, 0.3, 4), lime);
+    nose.rotation.z = -Math.PI / 2;
+    nose.position.set(1.06, 0.58, 0);
+    robot.add(nose);
+    const resize = () => {
+      const rect = card.getBoundingClientRect();
+      if (!rect.width) return;
+      renderer.setSize(rect.width, 300, false);
+      camera.aspect = rect.width / 300;
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
+    };
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(card);
+    let dragging = false, lastX = 0, lastY = 0;
+    canvas.addEventListener('pointerdown', (event) => {
+      dragging = true;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+    canvas.addEventListener('pointercancel', () => { dragging = false; });
+    canvas.addEventListener('pointermove', (event) => {
+      if (!dragging) return;
+      robot.rotation.y += (event.clientX - lastX) * 0.01;
+      camera.position.y = Math.max(1.1, Math.min(6, camera.position.y + (lastY - event.clientY) * 0.018));
+      lastX = event.clientX;
+      lastY = event.clientY;
+      camera.lookAt(0, 0.55, 0);
+      renderer.render(scene, camera);
+    });
+    canvas.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault();
+      $('.robot-fallback', card).hidden = false;
+    });
+    $('.robot-fallback', card).hidden = true;
+    resize();
+    sceneController = { renderer, scene, camera, resizeObserver, data };
+  } catch (error) {
+    console.warn('3D robot viewer unavailable; keeping the diagram fallback.', error);
+    $('.robot-fallback', card).hidden = false;
+  }
+}
+
+function setSceneTheme(theme) {
+  if (!sceneController) return;
+  sceneController.renderer.setClearColor(theme === 'dark' ? 0x17231d : 0xfbfaf5, 1);
+  sceneController.renderer.render(sceneController.scene, sceneController.camera);
+}
+
+function setProgress() {
+  const state = readState();
+  const complete = Math.min(state.done.length, lessons.length);
+  $('#progressText').textContent = complete + ' / ' + lessons.length;
+  const bar = $('.progress-bar');
+  bar.setAttribute('aria-valuemax', lessons.length);
+  bar.setAttribute('aria-valuenow', complete);
+  $('#progressBar').style.width = (lessons.length ? complete / lessons.length * 100 : 0) + '%';
+  state.done.forEach((index) => {
+    const section = $('.chapter[data-index="' + index + '"]');
+    const link = $('.chapter-link[data-index="' + index + '"]');
+    if (section) section.classList.add('complete');
+    if (link) link.classList.add('complete');
+  });
+}
+
+function renderNav() {
+  $('#chapterNav').innerHTML = lessons.map((chapter, index) =>
+    '<a class="chapter-link" data-index="' + index + '" href="#chapter-' + (index + 1) +
+    '"><span class="num">' + escapeHTML(chapter.id) + '</span><span>' + escapeHTML(chapter.title) + '</span>' +
+    '<span class="nav-check" aria-hidden="true">✓</span></a>'
+  ).join('');
+}
+
+function renderProjectMap(content) {
+  const packages = content.projectPackages.map(([name, description], index) =>
+    '<article class="package-card"><span class="package-number">0' + (index + 1) +
+    '</span><code>' + escapeHTML(name) + '</code><p>' + escapeHTML(description) + '</p></article>'
+  ).join('');
+  $('#projectMap').innerHTML = '<section class="project-map" aria-labelledby="projectMapTitle">' +
+    '<div class="project-map-heading"><span class="card-label">HOW THE CHAPTERS BECOME A CODEBASE</span>' +
+    '<h2 id="projectMapTitle">Sentinel-R package map</h2><p>' + escapeHTML(content.packageNote) +
+    '</p><div class="stack-note"><strong>' + escapeHTML(content.recommendedStack) +
+    '</strong><span>' + escapeHTML(content.stackNote) + '</span></div></div><div class="package-grid">' + packages + '</div></section>';
+}
+
+function bindQuizzes() {
+  $$('.quiz-options button').forEach((button) => button.addEventListener('click', () => {
+    const [chapterIndex, optionIndex] = button.dataset.answer.split('-').map(Number);
+    const quiz = lessons[chapterIndex].quiz;
+    const result = $('#quiz-result-' + chapterIndex);
+    const isCorrect = optionIndex === quiz.answer;
+    result.className = 'quiz-result ' + (isCorrect ? 'correct' : 'incorrect');
+    result.textContent = (isCorrect ? 'Correct. ' : 'Try again. ') + quiz.explanation;
+    if (isCorrect) {
+      const done = new Set(readState().done);
+      done.add(chapterIndex);
+      saveState({ done: [...done] });
+      button.closest('.quiz-options').querySelectorAll('button').forEach((item) => {
+        item.disabled = true;
+        if (item === button) item.classList.add('selected-correct');
+      });
+      setProgress();
+    }
+  }));
+}
+
+function bindControls() {
+  $$('.chapter').forEach((section) => {
+    const index = Number(section.dataset.index);
+    const diagram = diagramData[lessons[index].slug];
+    section.addEventListener('input', (event) => {
+      const input = event.target.closest('input[data-control]');
+      if (!input) return;
+      const value = Number(input.value);
+      const output = $('[data-output="' + input.dataset.control + '"]', section);
+      if (output) output.textContent = value.toFixed(input.dataset.control === 'pixel-u' || input.dataset.control === 'pixel-v' || input.dataset.control === 'inflation' ? 0 : 2) +
+        ' ' + ({ left: 'rad/s', right: 'rad/s', noise: 'σ', inflation: 'cells', 'pixel-u': 'px', 'pixel-v': 'px', depth: 'm' }[input.dataset.control] || '');
+      if (diagram.type === 'drive-sim') updateDrive(index);
+      if (diagram.type === 'sensor-chart') renderDiagram(lessons[index].slug, diagram, value);
+      if (diagram.type === 'occupancy-map') renderDiagram(lessons[index].slug, diagram, value);
+      if (diagram.type === 'camera-project') updateCamera(index, diagram);
+    });
+    const reset = $('[data-reset-drive]', section);
+    if (reset) reset.addEventListener('click', () => {
+      const controls = $('[data-drive]', section);
+      controls.querySelectorAll('input').forEach((input) => input.value = input.dataset.control === 'left'
+        ? diagram.initialLeftRadPerSec : diagram.initialRightRadPerSec);
+      activeDrive = { index, x: 0, y: 0, theta: 0, trail: [], running: true };
+      const toggle = $('[data-toggle-drive]', section);
+      toggle.textContent = 'Pause';
+      toggle.setAttribute('aria-pressed', 'true');
+      updateDrive(index);
+    });
+    const toggle = $('[data-toggle-drive]', section);
+    if (toggle) toggle.addEventListener('click', () => {
+      if (!activeDrive || activeDrive.index !== index) {
+        activeDrive = { index, x: 0, y: 0, theta: 0, trail: [], running: true };
+      }
+      activeDrive.running = !activeDrive.running;
+      toggle.textContent = activeDrive.running ? 'Pause' : 'Resume';
+      toggle.setAttribute('aria-pressed', String(activeDrive.running));
+      if (activeDrive.running) updateMovingDiagram.lastTime = 0;
+    });
+    section.querySelectorAll('[data-view-choice]').forEach((button) => button.addEventListener('click', () => {
+      activeViewpoint = button.dataset.viewChoice;
+      renderDiagram(lessons[index].slug, diagram, activeViewpoint);
+      updateViewReadout(section, diagram, activeViewpoint);
+      section.querySelectorAll('[data-view-choice]').forEach((choice) => {
+        const selected = choice.dataset.viewChoice === activeViewpoint;
+        choice.classList.toggle('active', selected);
+        choice.setAttribute('aria-pressed', String(selected));
+      });
+    }));
+  });
+}
+
+function $$(selector, root = document) { return [...root.querySelectorAll(selector)]; }
+
+function updateDrive(index, dt = 0) {
+  const section = $('.chapter[data-index="' + index + '"]');
+  const diagram = diagramData[lessons[index].slug];
+  const left = Number($('[data-control="left"]', section).value);
+  const right = Number($('[data-control="right"]', section).value);
+  const v = diagram.wheelRadiusMeters * (right + left) / 2;
+  const yaw = diagram.wheelRadiusMeters * (right - left) / diagram.trackWidthMeters;
+  $('[data-readout="linear"]', section).textContent = v.toFixed(2);
+  $('[data-readout="yaw"]', section).textContent = yaw.toFixed(2);
+  if (!activeDrive || activeDrive.index !== index) activeDrive = { index, x: 0, y: 0, theta: 0, trail: [], running: true };
+  if (dt > 0) {
+    const step = Math.min(dt, 0.04);
+    activeDrive.x += v * Math.cos(activeDrive.theta) * step;
+    activeDrive.y += v * Math.sin(activeDrive.theta) * step;
+    activeDrive.theta += yaw * step;
+    activeDrive.trail.push({ x: activeDrive.x, y: activeDrive.y });
+    if (activeDrive.trail.length > 260) activeDrive.trail.shift();
+  }
+  const host = $('.diagram-svg', section);
+  host.innerHTML = driveSVG(diagram, activeDrive);
+}
+
+function updateCamera(index, diagram) {
+  const section = $('.chapter[data-index="' + index + '"]');
+  const u = Number($('[data-control="pixel-u"]', section).value);
+  const v = Number($('[data-control="pixel-v"]', section).value);
+  const depth = Number($('[data-control="depth"]', section).value);
+  const X = (u - diagram.cxPixels) * depth / diagram.fxPixels;
+  const Y = (v - diagram.cyPixels) * depth / diagram.fyPixels;
+  $('[data-point-output]', section).textContent = '(' + X.toFixed(3) + ', ' + Y.toFixed(3) + ', ' + depth.toFixed(3) + ') m';
+  renderDiagram(lessons[index].slug, diagram, u, v, depth);
+}
+
+function updateViewReadout(section, diagram, selected) {
+  const choice = viewpointScores(diagram).find((candidate) => candidate.id === selected);
+  const best = viewpointScores(diagram).sort((a, b) => b.score - a.score)[0];
+  const output = $('.view-readout', section);
+  output.textContent = 'View ' + selected + ': ' + choice.label + ' · score ' + choice.score.toFixed(2) +
+    (selected === best.id ? ' · highest score' : ' · View ' + best.id + ' scores highest');
+}
+
+function bindNavigation() {
+  const state = readState();
+  document.body.classList.toggle('dark', state.theme === 'dark');
+  $('#themeToggle').setAttribute('aria-label', state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  const sidebarToggle = $('#sidebarToggle');
+  const appShell = $('.app-shell');
+  const updateSidebar = (hidden) => {
+    appShell.classList.toggle('sidebar-hidden', hidden);
+    sidebarToggle.setAttribute('aria-expanded', String(!hidden));
+    sidebarToggle.setAttribute('title', hidden ? 'Show chapter sidebar' : 'Hide chapter sidebar');
+    $('[data-toggle-label]', sidebarToggle).textContent = hidden ? 'Show chapters' : 'Hide chapters';
+  };
+  updateSidebar(state.sidebarHidden);
+  sidebarToggle.addEventListener('click', () => {
+    const hidden = !appShell.classList.contains('sidebar-hidden');
+    updateSidebar(hidden);
+    saveState({ sidebarHidden: hidden });
+  });
+  $('#themeToggle').addEventListener('click', () => {
+    const dark = !document.body.classList.contains('dark');
+    document.body.classList.toggle('dark', dark);
+    saveState({ theme: dark ? 'dark' : 'light' });
+    $('#themeToggle').setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    setSceneTheme(dark ? 'dark' : 'light');
+  });
+  $('#resumeButton').addEventListener('click', () => {
+    const last = Math.max(0, Math.min(readState().last, lessons.length - 1));
+    $('#chapter-' + (last + 1)).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const index = Number(entry.target.dataset.index);
+      saveState({ last: index });
+      $$('.chapter-link').forEach((link) => link.classList.toggle('active', Number(link.dataset.index) === index));
+    });
+  }, { rootMargin: '-18% 0px -65% 0px' });
+  $$('.chapter').forEach((chapter) => observer.observe(chapter));
+}
+
+function updateMovingDiagram(timestamp) {
+  if (!activeDrive || activeDrive.running === false) return;
+  const section = $('.chapter[data-index="' + activeDrive.index + '"]');
+  if (!section) return;
+  const rect = section.getBoundingClientRect();
+  const visible = rect.bottom > 0 && rect.top < window.innerHeight;
+  if (!visible || document.hidden) return;
+  if (!updateMovingDiagram.lastTime) updateMovingDiagram.lastTime = timestamp;
+  const dt = Math.min((timestamp - updateMovingDiagram.lastTime) / 1000, 0.04);
+  updateMovingDiagram.lastTime = timestamp;
+  updateDrive(activeDrive.index, dt);
+}
+
+function animate(timestamp) {
+  updateMovingDiagram(timestamp);
+  requestAnimationFrame(animate);
+}
+
+async function startBook() {
+  try {
+    const [contentResponse, diagramsResponse] = await Promise.all([
+      fetch('./content.json'), fetch('./diagrams.json')
+    ]);
+    if (!contentResponse.ok || !diagramsResponse.ok) throw new Error('Could not load the book data files.');
+    const content = await contentResponse.json();
+    const diagramFile = await diagramsResponse.json();
+    lessons = content.chapters;
+    diagramData = diagramFile.diagrams;
+    $('#pageTitle').textContent = 'Teach a robot to look, think, and act.';
+    $('#pageSubtitle').textContent = content.subtitle;
+    document.title = content.title;
+    renderProjectMap(content);
+    renderNav();
+    $('#chapters').innerHTML = lessons.map((chapter, index) =>
+      chapterMarkup(chapter, index, diagramData[chapter.slug])
+    ).join('');
+    lessons.forEach((chapter) => {
+      const diagram = diagramData[chapter.slug];
+      if (diagram.type !== 'robot3d') renderDiagram(chapter.slug, diagram);
+    });
+    const modelIndex = lessons.findIndex((chapter) => diagramData[chapter.slug].type === 'robot3d');
+    if (modelIndex >= 0) mountThreeModel($('.model-viewer', $('.chapter[data-index="' + modelIndex + '"]')), diagramData[lessons[modelIndex].slug]);
+    bindQuizzes();
+    bindControls();
+    bindNavigation();
+    setSceneTheme(readState().theme);
+    setProgress();
+    updateCamera(lessons.findIndex((chapter) => chapter.slug === 'camera'), diagramData.camera);
+    const viewIndex = lessons.findIndex((chapter) => chapter.slug === 'active-inspection');
+    activeViewpoint = viewpointScores(diagramData['active-inspection']).sort((a, b) => b.score - a.score)[0].id;
+    const viewSection = $('.chapter[data-index="' + viewIndex + '"]');
+    renderDiagram('active-inspection', diagramData['active-inspection'], activeViewpoint);
+    updateViewReadout(viewSection, diagramData['active-inspection'], activeViewpoint);
+    viewSection.querySelectorAll('[data-view-choice]').forEach((choice) => {
+      const selected = choice.dataset.viewChoice === activeViewpoint;
+      choice.classList.toggle('active', selected);
+      choice.setAttribute('aria-pressed', String(selected));
+    });
+    $('[data-control="noise"]')?.dispatchEvent(new Event('input', { bubbles: true }));
+    $('[data-control="inflation"]')?.dispatchEvent(new Event('input', { bubbles: true }));
+    updateDrive(lessons.findIndex((chapter) => chapter.slug === 'drive'));
+    requestAnimationFrame(animate);
+  } catch (error) {
+    console.error(error);
+    const errorBox = $('#loadError');
+    errorBox.hidden = false;
+    errorBox.innerHTML = '<strong>The chapter files did not load.</strong> Open this folder through a local web server so the page can read its JSON files. From the Sentinel-R project root, run <code>python3 -m http.server 8000 --directory docs</code>, then visit <code>http://localhost:8000</code>.';
+  }
+}
+
+startBook();
