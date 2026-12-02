@@ -25,6 +25,39 @@ Nav2, SLAM Toolbox and MoveIt 2 are installed in the container. Keep all ROS
 commands inside the container and keep the distribution-specific package names
 consistent with Jazzy.
 
+The verified environment reports `ROS_DISTRO=jazzy`, Gazebo Sim 8.15.0 and
+the built `my_bot` course workspace. Gazebo GUI rendering works through the
+host X11 display under DWM; windows appear on the current DWM tag as normal.
+
+Use a fresh terminal for the cleanest host-to-container transition:
+
+```bash
+distrobox enter sentinel-ros2-jazzy
+gz sim -g -v 4 empty.sdf
+```
+
+The shell setup clears stale host colcon variables and sources the workspace's
+`setup.zsh`. If already inside the container, do not run `distrobox enter`
+again; check `echo "$CONTAINER_ID"` and leave with `exit` when finished.
+
+## Local ROS 2 Lab server
+
+From inside the Jazzy container, connect the local course server with:
+
+```bash
+ros2lab connect
+```
+
+Useful variants are:
+
+```bash
+ros2lab connect --setup-only  # inspect the local server setup
+ros2lab connect --port 7778   # use another local port
+```
+
+The connection is local to this machine and uses the configured
+`ROS_DOMAIN_ID=100` and localhost-only DDS discovery.
+
 ## Field guide
 
 The interactive learning guide is in [`docs/`](docs/). It moves from ROS 2
@@ -52,5 +85,5 @@ evidence and a clear resume point before moving to the next lesson.
 - `sentinel_perception` — RGB-D target detection and 3D localization
 - `sentinel_inspection` — viewpoint selection, mission state and inspection records
 
-The ROS workspace will be added once the Jazzy container installation is
-verified.
+The Jazzy container installation and initial course workspace are verified;
+the next project step is to add the first Sentinel-R package and checkpoint.
