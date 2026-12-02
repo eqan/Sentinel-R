@@ -75,6 +75,11 @@ Then open <http://localhost:8000>.
 Each lesson should finish with a working Sentinel-R checkpoint, recorded
 evidence and a clear resume point before moving to the next lesson.
 
+Each expandable chapter teaches the model before the interface: concept and
+math explanations, companion lectures/videos, a hand-worked exercise, the
+matching ROS2Lab lesson and what it covers, where it fits in a Sentinel-R
+package, a build checkpoint, evidence and the course resume point.
+
 ## Planned package structure
 
 - `sentinel_description` — URDF/Xacro, meshes, joints and sensor frames

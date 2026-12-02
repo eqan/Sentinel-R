@@ -41,6 +41,54 @@ function linkMarkup(resources) {
   ).join('');
 }
 
+function preparationStepMarkup(item, itemIndex) {
+  const mathTopics = (item.mathTopics || []).map((topic) => {
+    const resources = (topic.resources || []).map((resource) =>
+      '<li><a href="' + escapeHTML(resource.url) + '" target="_blank" rel="noopener noreferrer">' +
+      escapeHTML(resource.label) + ' <span aria-hidden="true">↗</span></a>' +
+      '<p>' + escapeHTML(resource.purpose) + '</p></li>'
+    ).join('');
+    return '<article class="math-topic"><h5>' + escapeHTML(topic.name) + '</h5><p>' +
+      escapeHTML(topic.description) + '</p>' + (resources ? '<ul>' + resources + '</ul>' : '') + '</article>';
+  }).join('');
+  const learningResources = (item.learningResources || []).map((resource) =>
+    '<li><span class="resource-kind">' + escapeHTML(resource.kind) + '</span><div><a href="' +
+    escapeHTML(resource.url) + '" target="_blank" rel="noopener noreferrer">' +
+    escapeHTML(resource.label) + ' <span aria-hidden="true">↗</span></a><p>' +
+    escapeHTML(resource.purpose) + '</p></div></li>'
+  ).join('');
+  const implementationReferences = (item.implementationReferences || []).map(([label, url]) =>
+    '<a class="resource" href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' +
+    escapeHTML(label) + ' <span aria-hidden="true">↗</span></a>'
+  ).join('');
+  const course = item.courseUrl
+    ? '<a href="' + escapeHTML(item.courseUrl) + '" target="_blank" rel="noopener noreferrer">' +
+      escapeHTML(item.course) + ' <span aria-hidden="true">↗</span></a>'
+    : '<strong>' + escapeHTML(item.course) + '</strong>';
+
+  return '<li class="prep-step"><div class="prep-step-head"><span class="prep-number">' +
+    String(itemIndex + 1).padStart(2, '0') + '</span><strong>' + escapeHTML(item.topic) + '</strong></div>' +
+    '<div class="prep-step-body">' +
+    '<section class="prep-detail"><span class="prep-detail-title">Why learn this now?</span><p>' +
+    escapeHTML(item.why) + '</p></section>' +
+    '<section class="prep-detail"><span class="prep-detail-title">Build the concept first</span><p>' +
+    escapeHTML(item.concept) + '</p></section>' +
+    '<section class="prep-detail math-detail"><span class="prep-detail-title">Math to understand</span>' +
+    '<div class="math-topic-list">' + mathTopics + '</div></section>' +
+    (learningResources ? '<section class="prep-detail"><span class="prep-detail-title">Watch or read in this order</span>' +
+      '<ul class="prep-learning-resources">' + learningResources + '</ul></section>' : '') +
+    '<aside class="prep-exercise"><span class="prep-detail-title">Work it out before coding</span><p>' +
+    escapeHTML(item.workByHand) + '</p></aside>' +
+    '<section class="prep-detail course-detail"><span class="prep-detail-title">Then connect it to ROS 2</span>' +
+    '<p class="prep-course-line">ROS2Lab assignment: ' + course + '</p><p class="prep-course-coverage"><strong>What the course covers:</strong> ' +
+    escapeHTML(item.courseCoverage) + '</p></section>' +
+    '<section class="prep-project-use"><span class="prep-detail-title">Where it appears in Sentinel-R</span><p>' +
+    escapeHTML(item.projectUse) + '</p></section>' +
+    (implementationReferences ? '<div class="prep-implementation"><span class="prep-detail-title">Implementation references · use after the model makes sense</span>' +
+      '<div class="prep-links">' + implementationReferences + '</div></div>' : '') +
+    '</div></li>';
+}
+
 function chapterMarkup(chapter, index, diagram) {
   const terms = chapter.terms.map(([term, description]) =>
     '<div class="term"><dt>' + escapeHTML(term) + '</dt><dd>' + escapeHTML(description) + '</dd></div>'
@@ -49,6 +97,11 @@ function chapterMarkup(chapter, index, diagram) {
     '<div class="equation"><code>' + escapeHTML(formula) + '</code><span>' + escapeHTML(description) + '</span></div>'
   ).join('');
   const steps = chapter.steps.map((step) => '<li>' + escapeHTML(step) + '</li>').join('');
+  const preparation = (chapter.preparation?.steps || []).map(preparationStepMarkup).join('');
+  const courseResume = chapter.preparation?.resume
+    ? '<p class="prep-resume"><strong>After the build checkpoint:</strong> ' + escapeHTML(chapter.preparation.resume) +
+      ' <a href="' + escapeHTML(chapter.preparation.resumeUrl) + '" target="_blank" rel="noopener noreferrer">Open course lesson map ↗</a></p>'
+    : '';
   const key = (diagram.key || []).map((item) => '<li>' + escapeHTML(item) + '</li>').join('');
   const controls = diagramControls(diagram, index);
   const fallbackContent = diagram.type === 'robot3d'
@@ -57,10 +110,12 @@ function chapterMarkup(chapter, index, diagram) {
   const visual = diagram.type === 'robot3d'
     ? '<div class="model-viewer"><canvas aria-label="Rotatable 3D model of the inspection robot"></canvas>' + fallbackContent + '<span class="drag-hint">Drag to rotate model</span></div>'
     : '<div class="diagram-svg"></div>';
-  return '<section class="chapter" id="chapter-' + (index + 1) + '" data-index="' + index + '">' +
-    '<div class="chapter-head"><div class="chapter-index">CHAPTER ' + escapeHTML(chapter.id) +
+  return '<section class="chapter" id="chapter-' + (index + 1) + '" data-index="' + index + '"><details class="chapter-details">' +
+    '<summary class="chapter-head"><div class="chapter-index">CHAPTER ' + escapeHTML(chapter.id) +
     '<span>' + escapeHTML(chapter.tag) + '</span></div><div><h2>' + escapeHTML(chapter.title) +
-    '</h2><p class="chapter-intro">' + escapeHTML(chapter.intro) + '</p></div></div>' +
+    '</h2><p class="chapter-intro">' + escapeHTML(chapter.intro) + '</p></div>' +
+    '<span class="chapter-disclosure"><span class="closed-label">Open chapter guide</span><span class="open-label">Close guide</span>' +
+    '<b aria-hidden="true">＋</b></span></summary><div class="chapter-content">' +
     '<div class="chapter-grid"><figure class="visual-card" data-diagram="' + escapeHTML(chapter.slug) + '">' +
     '<figcaption><span class="card-label">VISUAL EXPLAINER</span><strong>' + escapeHTML(diagram.title) +
     '</strong><p>' + escapeHTML(diagram.caption) + '</p></figcaption>' + visual +
@@ -69,16 +124,19 @@ function chapterMarkup(chapter, index, diagram) {
     '<p>' + escapeHTML(chapter.what) + '</p>' + (equations ? '<div class="equation-list">' + equations + '</div>' : '') +
     '<div class="why-box"><strong>Why this matters</strong><p>' +
     escapeHTML(chapter.why) + '</p></div></article>' +
+    (preparation ? '<article class="lesson-card prep-card"><span class="card-label">CONCEPTS · MATH · PROJECT</span><h3>Learn the model before the ROS interface</h3>' +
+    '<p class="prep-intro">Follow each numbered path in order: understand the idea, learn the math, use the named lecture/video/article, work an example by hand, then do the ROS2Lab lab and build the matching Sentinel-R component. Before moving on, predict what the robot should do and explain the result; don’t stop at memorizing calls.</p>' +
+    '<ol class="prep-list">' + preparation + '</ol></article>' : '') +
     '<article class="lesson-card"><span class="card-label">BUILD CHECKPOINT</span><h3>Try it in Sentinel-R</h3>' +
     '<ol class="step-list">' + steps + '</ol><div class="done-box"><strong>Ready to move on when…</strong><p>' +
-    escapeHTML(chapter.done) + '</p></div></article>' +
+    escapeHTML(chapter.done) + '</p></div>' + courseResume + '</article>' +
     '<details class="terms-card"><summary>Terminology for this chapter <span>＋</span></summary><dl>' + terms + '</dl></details>' +
     '<div class="resource-list" aria-label="Further learning">' + linkMarkup(chapter.resources) + '</div></div></div>' +
     '<section class="quiz-card" aria-labelledby="quiz-title-' + index + '"><div><span class="card-label">CHECK YOUR UNDERSTANDING</span>' +
     '<h3 id="quiz-title-' + index + '">' + escapeHTML(chapter.quiz.question) + '</h3></div><div class="quiz-options">' +
     chapter.quiz.options.map((option, optionIndex) => '<button type="button" data-answer="' + index + '-' + optionIndex +
     '">' + escapeHTML(option) + '</button>').join('') + '</div><p class="quiz-result" id="quiz-result-' +
-    index + '" aria-live="polite"></p></section></section>';
+    index + '" aria-live="polite"></p></section></div></details></section>';
 }
 
 function diagramControls(diagram, index) {
@@ -570,6 +628,24 @@ function updateViewReadout(section, diagram, selected) {
 
 function bindNavigation() {
   const state = readState();
+  const revealChapter = (index) => {
+    const section = $('#chapter-' + (index + 1));
+    if (!section || index < 0 || index >= lessons.length) return;
+    const target = $('.chapter-details', section);
+    $$('.chapter-details').forEach((details) => { details.open = details === target; });
+    saveState({ last: index });
+  };
+  $$('.chapter-details').forEach((details, index) => details.addEventListener('toggle', () => {
+    if (!details.open) return;
+    $$('.chapter-details').forEach((other) => { if (other !== details) other.open = false; });
+    saveState({ last: index });
+  }));
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#chapter-"]');
+    if (!link) return;
+    const match = link.getAttribute('href').match(/^#chapter-(\d+)$/);
+    if (match) revealChapter(Number(match[1]) - 1);
+  });
   document.body.classList.toggle('dark', state.theme === 'dark');
   $('#themeToggle').setAttribute('aria-label', state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
   const sidebarToggle = $('#sidebarToggle');
@@ -595,6 +671,7 @@ function bindNavigation() {
   });
   $('#resumeButton').addEventListener('click', () => {
     const last = Math.max(0, Math.min(readState().last, lessons.length - 1));
+    revealChapter(last);
     $('#chapter-' + (last + 1)).scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   const observer = new IntersectionObserver((entries) => {
@@ -644,6 +721,9 @@ async function startBook() {
     $('#chapters').innerHTML = lessons.map((chapter, index) =>
       chapterMarkup(chapter, index, diagramData[chapter.slug])
     ).join('');
+    const hashMatch = window.location.hash.match(/^#chapter-(\d+)$/);
+    const linkedChapter = hashMatch ? Number(hashMatch[1]) - 1 : -1;
+    $$('.chapter-details').forEach((details, index) => { details.open = index === linkedChapter; });
     lessons.forEach((chapter) => {
       const diagram = diagramData[chapter.slug];
       if (diagram.type !== 'robot3d') renderDiagram(chapter.slug, diagram);
