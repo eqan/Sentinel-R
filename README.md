@@ -20,7 +20,8 @@ tools. Enter it with:
 distrobox enter sentinel-ros2-jazzy
 ```
 
-ROS installation and simulation setup are still being completed. Keep all ROS
+The ROS 2 Jazzy desktop stack, Gazebo Harmonic integration, `ros2_control`,
+Nav2, SLAM Toolbox and MoveIt 2 are installed in the container. Keep all ROS
 commands inside the container and keep the distribution-specific package names
 consistent with Jazzy.
 
