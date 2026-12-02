@@ -23,6 +23,60 @@ For each milestone, follow this loop:
 Do not try to build every planned package at the beginning. Add a package when
 the roadmap first calls for it. Keep the simulation working at every milestone.
 
+## Foundation refresh path
+
+Use these short refreshes just before the chapter that needs them. Start with
+the chapter's hand exercise: if you can solve it and explain the units and
+assumptions, move on. If you cannot, use the linked Khan Academy practice and
+visual lesson, then solve the exercise again. This keeps the review tied to the
+robot instead of turning it into a repeat of whole university courses.
+
+1. **Vectors, trigonometry and coordinates — Chapters 02–03.** Review vector
+   components, radians, sine/cosine, bases and matrix transformations with
+   [Khan Academy Linear Algebra](https://www.khanacademy.org/math/linear-algebra),
+   [Khan Academy Trigonometry](https://www.khanacademy.org/math/trigonometry)
+   and the [3Blue1Brown linear algebra series](https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab).
+   Use them to derive joint offsets and frame transforms before writing Xacro
+   or relying on TF2.
+2. **Mechanics and rotational motion — Chapters 02 and 04.** Refresh position,
+   velocity, acceleration, forces, friction, torque and rotational inertia in
+   [Khan Academy AP/College Physics 1](https://www.khanacademy.org/science/ap-college-physics-1).
+   Focus on the motion, force and rotational-dynamics units; connect each
+   quantity to the chassis, wheel radius, mass and Gazebo inertia values.
+3. **Rates, integration and differential equations — Chapter 04.** Use
+   [Khan Academy Calculus 1](https://www.khanacademy.org/math/calculus-1) for
+   derivatives and accumulated change, then its
+   [first-order differential equations course](https://www.khanacademy.org/math/differential-equations/first-order-differential-equations)
+   for slope fields and Euler's method. Revisit the
+   [3Blue1Brown calculus series](https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr)
+   for visual intuition. Work from continuous motion equations to one small
+   numerical update before tuning a controller or odometry integration.
+4. **Probability, statistics and uncertainty — Chapters 05, 06 and 09.** Use
+   [Khan Academy Statistics and Probability](https://www.khanacademy.org/math/statistics-probability)
+   to refresh distributions, expected value, variance, conditional
+   probability and confidence intervals. Pair it with the chapter's
+   [Bayes visual lesson](https://www.khanacademy.org/math/probability/probability-and-combinatorics-topic/probability_combinatorics/v/bayes-theorem-visualized)
+   and Cyrill Stachniss's estimation/SLAM lectures. Apply the ideas to noisy
+   sensors, map cells, localization and repeated robot trials.
+5. **Discrete search and data structures — Chapter 06; reuse the graph/state
+   vocabulary in Chapter 08.** Before using
+   a Nav2 planner, work through the interactive
+   [Red Blob Games A* guide](https://www.redblobgames.com/pathfinding/a-star/introduction.html)
+   and its [implementation companion](https://www.redblobgames.com/pathfinding/a-star/implementation.html).
+   Trace the frontier, visited set and parent map; compare a FIFO queue for
+   breadth-first search with a priority queue for Dijkstra/A*.
+6. **ROS communication and timing — Chapter 01.** After the course's graph and
+   interface lessons, use the ROS 2 Jazzy guides to
+   [Quality of Service](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html)
+   and [executors](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Executors.html)
+   to connect reliability, durability and queue depth to sensor streams, and
+   callback scheduling to how nodes process distributed messages.
+
+The chapter cards contain these links beside the exact math topic, a small
+hand exercise, the matching Robots in Motion lesson and the Sentinel-R build
+checkpoint. Use the external resources to understand and practice the model;
+then use the Jazzy course/docs and the project task to connect it to ROS 2.
+
 ## Video library
 
 These videos are assigned below by milestone; the descriptions say what to

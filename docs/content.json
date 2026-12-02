@@ -171,7 +171,16 @@
                 "purpose": "Use the ROS diagrams/labs to visualize nodes and interfaces; redraw the data flow in Sentinel-R terms."
               }
             ],
-            "implementationReferences": []
+            "implementationReferences": [
+              [
+                "ROS 2 Jazzy · Quality of Service settings",
+                "https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html"
+              ],
+              [
+                "ROS 2 Jazzy · Executors and callback scheduling",
+                "https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Executors.html"
+              ]
+            ]
           }
         ],
         "resume": "After this checkpoint, resume at Level 1 lesson 1.18 (Turtle Round-Up); do 1.18–1.21 for the capstone, then 1.22 is an optional project before Level 2.",
@@ -257,11 +266,27 @@
             "mathTopics": [
               {
                 "name": "Vectors and coordinate frames",
-                "description": "A vector has direction and magnitude in a named frame; write the frame and unit beside every dimension."
+                "description": "A vector has direction and magnitude in a named frame; write the frame and unit beside every dimension.",
+                "resources": [
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · Linear algebra: vectors and spaces",
+                    "url": "https://www.khanacademy.org/math/linear-algebra",
+                    "purpose": "Work through vector components, magnitude, unit vectors and coordinate bases. These are the ingredients used to describe a link or sensor offset in a named robot frame."
+                  }
+                ]
               },
               {
                 "name": "Radians and trigonometry",
-                "description": "Radians are arc length divided by radius; 2π radians is a full turn and ROS joint limits use radians."
+                "description": "Radians are arc length divided by radius; 2π radians is a full turn and ROS joint limits use radians.",
+                "resources": [
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · Trigonometry",
+                    "url": "https://www.khanacademy.org/math/trigonometry",
+                    "purpose": "Refresh radians, the unit circle, sine and cosine. Practice converting a joint angle and resolving a length into x/y offsets before editing URDF origins."
+                  }
+                ]
               },
               {
                 "name": "Rigid transforms",
@@ -307,11 +332,27 @@
             "mathTopics": [
               {
                 "name": "Mass and units",
-                "description": "Mass is measured in kg and lengths in m; rotational inertia uses kg·m²."
+                "description": "Mass is measured in kg and lengths in m; rotational inertia uses kg·m².",
+                "resources": [
+                  {
+                    "kind": "WATCH + PRACTICE",
+                    "label": "Khan Academy · AP/College Physics 1",
+                    "url": "https://www.khanacademy.org/science/ap-college-physics-1",
+                    "purpose": "Use Unit 1 for position/velocity/acceleration, Unit 2 for forces and friction, and Unit 5 for torque and rotational motion. Work the lessons with units; these physical quantities affect Gazebo contacts and wheel response."
+                  }
+                ]
               },
               {
                 "name": "Moment of inertia",
-                "description": "For a uniform rectangle I_z=m(L²+W²)/12; I=Σmᵢrᵢ² explains why mass farther from the axis resists turning more."
+                "description": "For a uniform rectangle I_z=m(L²+W²)/12; I=Σmᵢrᵢ² explains why mass farther from the axis resists turning more.",
+                "resources": [
+                  {
+                    "kind": "WATCH + PRACTICE",
+                    "label": "Khan Academy · rotational dynamics and inertia",
+                    "url": "https://www.khanacademy.org/science/ap-college-physics-1",
+                    "purpose": "Focus on Unit 5: rotational kinematics, torque, rotational inertia and τ=Iα. Keep OpenStax beside it for the more detailed moment-of-inertia derivation."
+                  }
+                ]
               },
               {
                 "name": "Collision footprint",
@@ -451,11 +492,27 @@
             "mathTopics": [
               {
                 "name": "Coordinate basis",
-                "description": "The columns of a rotation matrix are the new frame axes expressed in the old basis."
+                "description": "The columns of a rotation matrix are the new frame axes expressed in the old basis.",
+                "resources": [
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · Linear algebra: vectors and spaces",
+                    "url": "https://www.khanacademy.org/math/linear-algebra",
+                    "purpose": "Study vector coordinates, unit vectors and bases; explain why the columns of a rotation matrix are the new axes expressed in the old frame."
+                  }
+                ]
               },
               {
                 "name": "Rotation matrices",
-                "description": "R rotates vector coordinates while preserving lengths and angles; for a valid rotation R⁻¹=Rᵀ."
+                "description": "R rotates vector coordinates while preserving lengths and angles; for a valid rotation R⁻¹=Rᵀ.",
+                "resources": [
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · matrix transformations",
+                    "url": "https://www.khanacademy.org/math/linear-algebra",
+                    "purpose": "Use the Matrix transformations unit to apply a rotation to a vector, compose two transformations and check what the inverse does. Draw each step before multiplying."
+                  }
+                ]
               },
               {
                 "name": "Homogeneous coordinates",
@@ -496,7 +553,15 @@
             "mathTopics": [
               {
                 "name": "Matrix composition",
-                "description": "T_A_C=T_A_B T_B_C composes adjacent frame changes; order follows frame labels and cannot be swapped."
+                "description": "T_A_C=T_A_B T_B_C composes adjacent frame changes; order follows frame labels and cannot be swapped.",
+                "resources": [
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · matrix transformations and composition",
+                    "url": "https://www.khanacademy.org/math/linear-algebra",
+                    "purpose": "Practice matrix-vector products and compositions. Label the input and output frame on every transform so multiplication order has a physical meaning."
+                  }
+                ]
               },
               {
                 "name": "Inverse transforms",
@@ -628,7 +693,15 @@
             "mathTopics": [
               {
                 "name": "Angular-to-linear speed",
-                "description": "Wheel rim speed is v=rω, converting rad/s and metres into m/s."
+                "description": "Wheel rim speed is v=rω, converting rad/s and metres into m/s.",
+                "resources": [
+                  {
+                    "kind": "WATCH + PRACTICE",
+                    "label": "Khan Academy · AP/College Physics 1",
+                    "url": "https://www.khanacademy.org/science/ap-college-physics-1",
+                    "purpose": "In Unit 5, study connecting linear and rotational motion. Derive v=rω with units, then use the wheel radius to interpret encoder angular velocity as rim speed."
+                  }
+                ]
               },
               {
                 "name": "Differential-drive kinematics",
@@ -636,7 +709,15 @@
               },
               {
                 "name": "Planar trigonometry",
-                "description": "At heading θ, body-forward speed resolves into ẋ=v cosθ and ẏ=v sinθ."
+                "description": "At heading θ, body-forward speed resolves into ẋ=v cosθ and ẏ=v sinθ.",
+                "resources": [
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · Trigonometry",
+                    "url": "https://www.khanacademy.org/math/trigonometry",
+                    "purpose": "Practice resolving a speed vector at heading θ into x and y components. Check the signs in all four quadrants before tracing robot motion."
+                  }
+                ]
               }
             ],
             "learningResources": [
@@ -669,11 +750,25 @@
             "concept": "Pose integrates velocity. A controller compares target/measured wheel speed; P, I and D respond to present, accumulated and changing error. ros2_control supplies interfaces/lifecycle around the control problem.",
             "courseCoverage": "3.1 motivates ros2_control; 3.2 adds the tag; 3.3 configures joint_state_broadcaster/diff_drive_controller; 3.4 starts them; 3.5 debugs with the CLI; 3.6 uses the same stack in Gazebo. Arm lessons 3.7–3.9 can wait.",
             "projectUse": "sentinel_control configures controller_manager/diff_drive_controller; compare /cmd_vel, /odom and wheel states with versioned gains.",
-            "workByHand": "Use the previous example over Δt=0.1 s at θ=0 to estimate pose change. With target 5 and measured 4 rad/s, calculate error and say what P/I/D reacts to.",
+            "workByHand": "Use the previous wheel example over Δt=0.1 s at θ=0 to estimate pose change. Then treat x′=v and v′=a: from x₀=0 m, v₀=1 m/s, a=0.2 m/s² and Δt=0.1 s, use forward Euler to calculate x₁ and v₁. Repeat as two half-steps and compare. Finally, with target 5 and measured 4 rad/s, calculate error and say what P/I/D reacts to.",
             "mathTopics": [
               {
                 "name": "Numerical integration",
-                "description": "Pose is updated in short time steps, e.g. xₖ₊₁≈xₖ+v cosθ Δt; this approximates continuous motion."
+                "description": "Pose is updated in short time steps, e.g. xₖ₊₁≈xₖ+v cosθ Δt; this approximates continuous motion.",
+                "resources": [
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · Calculus 1: derivatives and integrals",
+                    "url": "https://www.khanacademy.org/math/calculus-1",
+                    "purpose": "Review derivatives as instantaneous rates and Unit 6 integrals/Riemann sums as accumulated change. Work the motion examples before treating odometry integration as a library call."
+                  },
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · first-order differential equations and Euler method",
+                    "url": "https://www.khanacademy.org/math/differential-equations/first-order-differential-equations",
+                    "purpose": "Study slope fields and Euler’s method. Use x′=v and v′=a to see how a continuous motion model becomes small numerical updates, and how step size changes the approximation."
+                  }
+                ]
               },
               {
                 "name": "Feedback error",
@@ -681,7 +776,15 @@
               },
               {
                 "name": "PID terms",
-                "description": "P uses current error, I accumulates past error, and D responds to its rate; noise and saturation affect tuning."
+                "description": "P uses current error, I accumulates past error, and D responds to its rate; noise and saturation affect tuning.",
+                "resources": [
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · Calculus 1",
+                    "url": "https://www.khanacademy.org/math/calculus-1",
+                    "purpose": "Review derivative and integral units: the derivative describes how fast error changes, while the integral accumulates error over time. Then use Brian Douglas to connect those ideas to PID control."
+                  }
+                ]
               }
             ],
             "learningResources": [
@@ -801,7 +904,15 @@
             "mathTopics": [
               {
                 "name": "Mean and spread",
-                "description": "The mean estimates a sample’s centre; variance and standard deviation describe scatter."
+                "description": "The mean estimates a sample’s centre; variance and standard deviation describe scatter.",
+                "resources": [
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · summarizing quantitative data",
+                    "url": "https://www.khanacademy.org/math/statistics-probability/summarizing-quantitative-data",
+                    "purpose": "Practice mean, variance and standard deviation, including the difference between a population and a sample. Apply them to stationary sensor readings and keep bias separate from random spread."
+                  }
+                ]
               },
               {
                 "name": "Noise versus bias",
@@ -842,15 +953,43 @@
             "concept": "State is what you want to know; controls predict change; sensors observe noisily. Bayesian filtering balances prediction/evidence by uncertainty. Kalman is linear-Gaussian; EKF locally linearizes nonlinear models.",
             "courseCoverage": "Optional 1.G3 records/replays a bag. Level 2 supplies LiDAR and odometry comparison; the course does not derive IMU fusion or EKF design.",
             "projectUse": "sentinel_state_estimation validates wheel odometry and IMU separately, then fuses them into odom→base_link; global corrections stay in localization.",
-            "workByHand": "Prior pose mean 0 m, variance 4; sensor says 2 m, variance 1. Decide which should influence the estimate more, then derive a weighted update from inverse uncertainty.",
+            "workByHand": "First explain P(x|z) ∝ P(z|x)P(x) in words. For a scalar Gaussian update, use prior x=0 m with variance P=4 m² and measurement z=2 m with variance R=1 m². Calculate K=P/(P+R), the updated mean x+K(z−x), and updated variance (1−K)P; explain why the more certain source gets more weight.",
             "mathTopics": [
               {
                 "name": "State and measurement models",
-                "description": "State x is what we estimate, input u predicts its change, and measurement z is noisy evidence."
+                "description": "State x is what we estimate, input u predicts its change, and measurement z is noisy evidence.",
+                "resources": [
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · random variables, expected value and variance",
+                    "url": "https://www.khanacademy.org/math/probability/random-variables-topic",
+                    "purpose": "Review discrete and continuous random variables, distributions, expected value and variance before assigning uncertainty to a predicted state or sensor measurement."
+                  }
+                ]
               },
               {
                 "name": "Bayes and uncertainty",
-                "description": "Bayes’ rule is P(x|z) ∝ P(z|x)P(x): posterior belief combines prior and evidence. Covariance stores uncertainty and correlation."
+                "description": "Bayes’ rule is P(x|z) ∝ P(z|x)P(x): posterior belief combines prior and evidence. Covariance stores uncertainty and correlation.",
+                "resources": [
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · conditional probability and independence",
+                    "url": "https://www.khanacademy.org/math/statistics-probability/probability-library/e",
+                    "purpose": "Work conditional probability and tree-diagram exercises, then state which quantity is prior, likelihood and posterior. This makes a sensor update interpretable instead of formula memorization."
+                  },
+                  {
+                    "kind": "WATCH",
+                    "label": "Khan Academy · Bayes theorem visualized",
+                    "url": "https://www.khanacademy.org/math/probability/probability-and-combinatorics-topic/probability_combinatorics/v/bayes-theorem-visualized",
+                    "purpose": "Watch the short visual derivation after practicing conditional probability. Use the chapter’s sensor example to explain how new evidence changes a prior belief."
+                  },
+                  {
+                    "kind": "WATCH",
+                    "label": "Khan Academy · covariance and the regression line",
+                    "url": "https://www.khanacademy.org/math/statistics-probability/describing-relationships-quantitative-data/regression-library/v/covariance-and-the-regression-line",
+                    "purpose": "Build intuition for positive, negative and near-zero covariance. A Kalman covariance matrix extends this idea to uncertainty and correlation across several state variables."
+                  }
+                ]
               },
               {
                 "name": "Kalman and EKF update",
@@ -990,7 +1129,15 @@
               },
               {
                 "name": "Occupancy probability",
-                "description": "A cell stores uncertain free/occupied evidence, not an unquestionable binary fact."
+                "description": "A cell stores uncertain free/occupied evidence, not an unquestionable binary fact.",
+                "resources": [
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · conditional probability",
+                    "url": "https://www.khanacademy.org/math/statistics-probability/probability-library/e",
+                    "purpose": "Refresh how evidence changes a probability. Imagine successive laser observations as evidence about whether a map cell is free or occupied; a single reading is not certainty."
+                  }
+                ]
               },
               {
                 "name": "Localization and SLAM",
@@ -1033,15 +1180,31 @@
             "concept": "A* ranks candidates with f=g+h. Costmaps penalize areas near obstacles; inflation encodes clearance. A local controller follows the global path within motion limits.",
             "courseCoverage": "No ROS2Lab lesson covers SLAM or Nav2. Learn grid/search/localization theory here, then map it to Nav2 concepts, planners, costmaps and controllers.",
             "projectUse": "sentinel_navigation compares routes after changing footprint, inflation and obstacle weights; save map, parameters and goal for each run.",
-            "workByHand": "On a grid, set move cost 1 and h to Manhattan distance. Calculate f for two frontier cells, inflate an obstacle one cell and compare routes.",
+            "workByHand": "On a grid, set move cost to 1 and h to Manhattan distance. Trace four expansions, recording the frontier, visited set and came-from map; calculate f=g+h for two candidates. Identify why BFS needs a FIFO queue while Dijkstra/A* need a priority queue. Inflate an obstacle one cell and compare routes.",
             "mathTopics": [
               {
                 "name": "Graph search",
-                "description": "A* uses f(n)=g(n)+h(n): cost so far plus an estimate of remaining cost."
+                "description": "A* uses f(n)=g(n)+h(n): cost so far plus an estimate of remaining cost.",
+                "resources": [
+                  {
+                    "kind": "READ + INTERACT",
+                    "label": "Red Blob Games · visual A* introduction",
+                    "url": "https://www.redblobgames.com/pathfinding/a-star/introduction.html",
+                    "purpose": "Explore the interactive BFS, Dijkstra and A* diagrams. Trace the frontier, visited set and came-from links; notice that the data structure changes from a FIFO queue to a priority queue."
+                  }
+                ]
               },
               {
                 "name": "Heuristics",
-                "description": "An admissible h never overestimates remaining cost and preserves shortest-path guarantees."
+                "description": "An admissible h never overestimates remaining cost and preserves shortest-path guarantees.",
+                "resources": [
+                  {
+                    "kind": "READ + CODE",
+                    "label": "Red Blob Games · A* implementation guide",
+                    "url": "https://www.redblobgames.com/pathfinding/a-star/implementation.html",
+                    "purpose": "After the visual explanation, follow the implementation for queues, costs and heuristics. Implement a tiny grid search before configuring a Nav2 planner."
+                  }
+                ]
               },
               {
                 "name": "Costmaps and clearance",
@@ -1600,7 +1763,7 @@
             "concept": "RMSE gives typical error scale and penalizes large misses; success rate is successes/attempts. Mean/std summarize variation; show failures too.",
             "courseCoverage": "Optional project 2.20 compares odometry with truth; optional 3.10 is a controller/debugging challenge. Extend those comparisons with navigation success and target-localization error.",
             "projectUse": "Evaluation scripts report navigation success/time, pose error and target-localization error; store each result with map/configuration.",
-            "workByHand": "For position errors 0.1, 0.1 and 0.2 m, calculate RMSE. For 2/3 successful runs, report fraction and percent; explain one more failure.",
+            "workByHand": "For position errors 0.1, 0.1 and 0.2 m, calculate RMSE. For 2/3 successful runs, report fraction and percent; explain one more failure. Then say what additional repeated trials and an interval would be needed before claiming the success rate generalizes.",
             "mathTopics": [
               {
                 "name": "Euclidean norm",
@@ -1612,7 +1775,15 @@
               },
               {
                 "name": "Mean, spread and success proportion",
-                "description": "Summarize repeated runs, report trial count and retain failures alongside the success proportion."
+                "description": "Summarize repeated runs, report trial count and retain failures alongside the success proportion.",
+                "resources": [
+                  {
+                    "kind": "PRACTICE",
+                    "label": "Khan Academy · confidence intervals",
+                    "url": "https://www.khanacademy.org/math/statistics-probability/estimation-in-statistics/confidence-intervals",
+                    "purpose": "Study intervals for a mean and a proportion. Use this after calculating RMSE and success rate to report uncertainty across repeated trials, and avoid strong conclusions from only a few runs."
+                  }
+                ]
               }
             ],
             "learningResources": [
