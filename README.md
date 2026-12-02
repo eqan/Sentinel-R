@@ -78,7 +78,9 @@ evidence and a clear resume point before moving to the next lesson.
 Each expandable chapter teaches the model before the interface: concept and
 math explanations, companion lectures/videos, a hand-worked exercise, the
 matching ROS2Lab lesson and what it covers, where it fits in a Sentinel-R
-package, a build checkpoint, evidence and the course resume point.
+package, and a build checkpoint. Try each exercise before revealing its worked
+check; every checkpoint also lists evidence to save and first troubleshooting
+checks before the course resume point.
 
 ## Planned package structure
 

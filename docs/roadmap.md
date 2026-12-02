@@ -14,11 +14,17 @@ For each milestone, follow this loop:
    It names the exact ROS2Lab lessons, the math to understand, and the
    supporting lectures, videos and readings.
 2. Work through the chapter's equations by hand and explain each term in your
-   own words. Use the linked lecture visuals before copying any configuration.
-3. Reproduce the small learning exercise in the course workspace.
-4. Build the Sentinel-R checkpoint in the named project package.
-5. Save the listed evidence, mark the checkpoint complete, and continue the
-   Field Guide from the stated resume chapter.
+   own words. Try each exercise before opening its worked check; compare units,
+   signs and assumptions, not only the final answer. Use the linked lecture
+   visuals before copying any configuration.
+3. Reproduce the small learning exercise in the course workspace and explain
+   what the output means.
+4. Build the Sentinel-R checkpoint in the named project package. If behavior
+   differs, open the chapter's first-check troubleshooting list and isolate
+   one cause at a time.
+5. Save the listed evidence, explain the result against the chapter's exit
+   condition, mark the checkpoint complete, and continue the Field Guide from
+   the stated resume chapter.
 
 Do not try to build every planned package at the beginning. Add a package when
 the roadmap first calls for it. Keep the simulation working at every milestone.

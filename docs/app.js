@@ -61,6 +61,10 @@ function preparationStepMarkup(item, itemIndex) {
     '<a class="resource" href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' +
     escapeHTML(label) + ' <span aria-hidden="true">↗</span></a>'
   ).join('');
+  const workedCheck = item.workedCheck?.length
+    ? '<details class="worked-check"><summary>Reveal a worked check after trying it</summary><ol>' +
+      item.workedCheck.map((line) => '<li>' + escapeHTML(line) + '</li>').join('') + '</ol></details>'
+    : '';
   const course = item.courseUrl
     ? '<a href="' + escapeHTML(item.courseUrl) + '" target="_blank" rel="noopener noreferrer">' +
       escapeHTML(item.course) + ' <span aria-hidden="true">↗</span></a>'
@@ -78,7 +82,7 @@ function preparationStepMarkup(item, itemIndex) {
     (learningResources ? '<section class="prep-detail"><span class="prep-detail-title">Watch or read in this order</span>' +
       '<ul class="prep-learning-resources">' + learningResources + '</ul></section>' : '') +
     '<aside class="prep-exercise"><span class="prep-detail-title">Work it out before coding</span><p>' +
-    escapeHTML(item.workByHand) + '</p></aside>' +
+    escapeHTML(item.workByHand) + '</p></aside>' + workedCheck +
     '<section class="prep-detail course-detail"><span class="prep-detail-title">Then connect it to ROS 2</span>' +
     '<p class="prep-course-line">ROS2Lab assignment: ' + course + '</p><p class="prep-course-coverage"><strong>What the course covers:</strong> ' +
     escapeHTML(item.courseCoverage) + '</p></section>' +
@@ -97,6 +101,8 @@ function chapterMarkup(chapter, index, diagram) {
     '<div class="equation"><code>' + escapeHTML(formula) + '</code><span>' + escapeHTML(description) + '</span></div>'
   ).join('');
   const steps = chapter.steps.map((step) => '<li>' + escapeHTML(step) + '</li>').join('');
+  const debugChecks = (chapter.debugChecks || []).map((item) => '<li>' + escapeHTML(item) + '</li>').join('');
+  const evidence = (chapter.evidence || []).map((item) => '<li>' + escapeHTML(item) + '</li>').join('');
   const preparation = (chapter.preparation?.steps || []).map(preparationStepMarkup).join('');
   const courseResume = chapter.preparation?.resume
     ? '<p class="prep-resume"><strong>After the build checkpoint:</strong> ' + escapeHTML(chapter.preparation.resume) +
@@ -125,11 +131,14 @@ function chapterMarkup(chapter, index, diagram) {
     '<div class="why-box"><strong>Why this matters</strong><p>' +
     escapeHTML(chapter.why) + '</p></div></article>' +
     (preparation ? '<article class="lesson-card prep-card"><span class="card-label">CONCEPTS · MATH · PROJECT</span><h3>Learn the model before the ROS interface</h3>' +
-    '<p class="prep-intro">Follow each numbered path in order: understand the idea, learn the math, use the named lecture/video/article, work an example by hand, then do the ROS2Lab lab and build the matching Sentinel-R component. Before moving on, predict what the robot should do and explain the result; don’t stop at memorizing calls.</p>' +
+    '<p class="prep-intro">Follow each numbered path in order: understand the idea, learn the math, use the named lecture/video/article, and try the hand exercise before opening its worked check. Then do the ROS2Lab lab and build the matching Sentinel-R component. Compare units, signs and assumptions—not only the final number.</p>' +
     '<ol class="prep-list">' + preparation + '</ol></article>' : '') +
     '<article class="lesson-card"><span class="card-label">BUILD CHECKPOINT</span><h3>Try it in Sentinel-R</h3>' +
     '<ol class="step-list">' + steps + '</ol><div class="done-box"><strong>Ready to move on when…</strong><p>' +
-    escapeHTML(chapter.done) + '</p></div>' + courseResume + '</article>' +
+    escapeHTML(chapter.done) + '</p></div>' +
+    (evidence ? '<section class="checkpoint-evidence"><strong>Evidence to save</strong><ul>' + evidence + '</ul></section>' : '') +
+    (debugChecks ? '<details class="debug-checks"><summary>First checks when the robot does not behave as expected</summary><ul>' + debugChecks + '</ul></details>' : '') +
+    courseResume + '</article>' +
     '<details class="terms-card"><summary>Terminology for this chapter <span>＋</span></summary><dl>' + terms + '</dl></details>' +
     '<div class="resource-list" aria-label="Further learning">' + linkMarkup(chapter.resources) + '</div></div></div>' +
     '<section class="quiz-card" aria-labelledby="quiz-title-' + index + '"><div><span class="card-label">CHECK YOUR UNDERSTANDING</span>' +

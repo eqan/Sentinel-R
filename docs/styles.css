@@ -163,6 +163,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .math-topic li p, .prep-learning-resources p, .course-detail > p:last-child { margin: 2px 0 0; color: var(--muted); font-size: 9px; line-height: 1.55; }
 .prep-exercise { border-color: color-mix(in srgb,var(--orange) 35%,var(--line)); background: color-mix(in srgb,var(--panel) 88%,#f6e8dc); }
 .prep-exercise .prep-detail-title { color: var(--green); }
+.worked-check, .debug-checks { border: 1px solid var(--line); border-radius: 4px; padding: 9px 11px; background: var(--panel); }
+.worked-check summary, .debug-checks summary { cursor: pointer; color: var(--green); font-size: 10px; font-weight: 700; line-height: 1.5; }
+.worked-check ol, .debug-checks ul { display: grid; gap: 5px; margin: 8px 0 1px; padding-left: 19px; color: var(--muted); font-size: 10px; line-height: 1.65; }
+.worked-check li::marker, .debug-checks li::marker { color: var(--orange); }
+.debug-checks { margin-top: 13px; background: color-mix(in srgb,var(--panel) 90%,var(--orange)); }
 .prep-learning-resources { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .prep-learning-resources li { display: grid; grid-template-columns: 58px minmax(0,1fr); gap: 7px; align-items: start; }
 .resource-kind { padding-top: 2px; color: var(--orange); font: 8px 'DM Mono',monospace; text-transform: uppercase; }
@@ -185,6 +190,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .step-list { display: grid; gap: 9px; margin: 13px 0 0; padding: 0; list-style: none; counter-reset: build; }
 .step-list li { position: relative; padding-left: 27px; color: var(--muted); counter-increment: build; font-size: 11px; line-height: 1.65; }
 .step-list li::before { position: absolute; top: 1px; left: 0; display: grid; width: 18px; height: 18px; place-items: center; border-radius: 50%; background: #f5eee7; color: var(--orange); content: counter(build); font: 9px 'DM Mono', monospace; }
+.checkpoint-evidence { margin-top: 14px; border-left: 3px solid var(--lime); padding: 9px 12px; background: color-mix(in srgb,var(--panel) 86%,var(--lime)); }
+.checkpoint-evidence > strong { color: var(--green); font-size: 10px; }
+.checkpoint-evidence ul { display: grid; gap: 5px; margin: 6px 0 0; padding-left: 17px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.checkpoint-evidence li::marker { color: var(--orange); }
 .resource-list { display: flex; flex-wrap: wrap; gap: 7px; }
 .resource { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 3px; padding: 7px 9px; color: var(--green); font-size: 9px; text-decoration: none; }
 .resource:hover { border-color: var(--green); background: #f4fae4; }

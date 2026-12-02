@@ -24,7 +24,11 @@ the page from fetching its JSON data files when opened directly as file://.
   should explain why the concept comes first, describe its math, give a small
   pencil exercise, state what the ROS2Lab lessons teach, name the Sentinel-R
   package/component that uses it, and explain what each companion resource is
-  for. Keep ROS implementation docs after the theory resources.
+  for. Add a step-by-step `workedCheck` that a reader reveals only after trying
+  the exercise. Keep ROS implementation docs after the theory resources.
+- Give each chapter concrete `evidence` to save and `debugChecks` that start
+  from observable symptoms. Keep both aligned with the chapter's build steps
+  and exit condition.
 - Edit diagram data in diagrams.json. The type field selects a renderer in
   app.js; the rest of that object supplies labels and values to the renderer.
 - Keep each chapter slug in content.json equal to its key in diagrams.json.
@@ -42,9 +46,10 @@ The 3D robot model is intentionally simplified. Three.js is loaded from a
 CDN; if it cannot load or WebGL is unavailable, a simple HTML illustration is
 shown instead.
 
-Each expandable chapter follows concept → math → hand exercise → course lesson
-→ Sentinel-R component → evidence → course resume. The configured project
-stack is ROS 2 Jazzy with Gazebo Harmonic in the
+Each expandable chapter follows concept → math → hand exercise → worked
+self-check → course lesson → Sentinel-R component → saved evidence → course
+resume. Each build checkpoint includes first troubleshooting checks. The
+configured project stack is ROS 2 Jazzy with Gazebo Harmonic in the
 `sentinel-ros2-jazzy` Distrobox. Prefer Jazzy documentation and check video
 commands against that stack; do not mix package names or instructions from
 other ROS distributions.
