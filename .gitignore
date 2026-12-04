@@ -1,0 +1,16 @@
+# ROS 2 / colcon generated workspace artifacts
+build/
+install/
+log/
+.colcon/
+
+# Python local environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local diagnostic and personal files; keep these out of the public repository
+/ros2lab-report-*.zip
+/Transcript.pdf
