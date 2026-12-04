@@ -1,10 +1,15 @@
 const STORAGE_KEY = 'sentinelFieldGuide';
+const PROGRESS_TABLE = 'field_guide_progress';
 const fallbackTheme = 'light';
 let lessons = [];
 let diagramData = {};
 let sceneController = null;
 let activeDrive = null;
 let activeViewpoint = null;
+let syncClient = null;
+let syncUser = null;
+let syncTimer = null;
+let lastSyncedUserId = null;
 let svgSequence = 0;
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -15,51 +20,87 @@ const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
 function readState() {
   try {
     const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const checks = state.checks && typeof state.checks === 'object' && !Array.isArray(state.checks)
+      ? Object.fromEntries(Object.entries(state.checks).filter(([, value]) => typeof value === 'boolean'))
+      : {};
+    const checkTimestamps = state.checkTimestamps && typeof state.checkTimestamps === 'object' && !Array.isArray(state.checkTimestamps)
+      ? Object.fromEntries(Object.entries(state.checkTimestamps).filter(([, value]) => Number.isFinite(value)).map(([key, value]) => [key, Number(value)]))
+      : {};
+    if ((state.progressVersion || 0) < 2 && Array.isArray(state.done)) {
+      state.done.filter((index) => Number.isInteger(index) && index >= 0 && (!lessons.length || index < lessons.length))
+        .forEach((index) => {
+          const id = 'c' + index + '-quiz';
+          checks[id] = true;
+          checkTimestamps[id] = 0;
+        });
+      state.checks = checks;
+      state.checkTimestamps = checkTimestamps;
+      state.progressVersion = 2;
+      delete state.done;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* Storage may be disabled. */ }
+    }
     return {
-      done: Array.isArray(state.done)
-        ? state.done.filter((index) => Number.isInteger(index) && index >= 0 && (!lessons.length || index < lessons.length))
-        : [],
+      checks,
+      checkTimestamps,
+      cloudOwner: typeof state.cloudOwner === 'string' ? state.cloudOwner : '',
       last: Number.isInteger(state.last) ? state.last : 0,
       theme: state.theme === 'dark' ? 'dark' : fallbackTheme,
       sidebarHidden: state.sidebarHidden === true
     };
   } catch {
-    return { done: [], last: 0, theme: fallbackTheme, sidebarHidden: false };
+    return { checks: {}, checkTimestamps: {}, cloudOwner: '', last: 0, theme: fallbackTheme, sidebarHidden: false };
   }
 }
 
 function saveState(update) {
-  const state = { ...readState(), ...update };
+  const state = { ...readState(), ...update, progressVersion: 2 };
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* Storage may be disabled. */ }
   return state;
 }
 
-function linkMarkup(resources) {
-  return resources.map(([label, url]) =>
+function progressInput(id, label, disabled = false) {
+  return '<input type="checkbox" class="progress-check" data-progress-id="' + escapeHTML(id) +
+    '" aria-label="' + escapeHTML(label) + '"' + (disabled ? ' disabled' : '') + ' />';
+}
+
+function progressTask(id, label, options = {}) {
+  return '<label class="progress-task' + (options.className ? ' ' + escapeHTML(options.className) : '') + '">' +
+    progressInput(id, label, options.disabled === true) + '<span>' + escapeHTML(label) + '</span></label>';
+}
+
+function trackedLink(id, label, url, extraClass = '') {
+  return '<span class="tracked-link ' + escapeHTML(extraClass) + '">' + progressInput(id, 'Mark “' + label + '” complete') +
     '<a class="resource" href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' +
-    escapeHTML(label) + ' <span aria-hidden="true">↗</span></a>'
+    escapeHTML(label) + ' <span aria-hidden="true">↗</span></a></span>';
+}
+
+function linkMarkup(resources, chapterIndex) {
+  return resources.map(([label, url], resourceIndex) =>
+    trackedLink('c' + chapterIndex + '-further-' + resourceIndex, label, url)
   ).join('');
 }
 
-function preparationStepMarkup(item, itemIndex) {
-  const mathTopics = (item.mathTopics || []).map((topic) => {
-    const resources = (topic.resources || []).map((resource) =>
-      '<li><a href="' + escapeHTML(resource.url) + '" target="_blank" rel="noopener noreferrer">' +
+function preparationStepMarkup(item, chapterIndex, itemIndex) {
+  const mathTopics = (item.mathTopics || []).map((topic, topicIndex) => {
+    const resources = (topic.resources || []).map((resource, resourceIndex) =>
+      '<li class="tracked-resource">' + progressInput('c' + chapterIndex + '-s' + itemIndex + '-math-' + topicIndex + '-r' + resourceIndex,
+      'Mark “' + resource.label + '” complete') + '<div><a href="' + escapeHTML(resource.url) + '" target="_blank" rel="noopener noreferrer">' +
       escapeHTML(resource.label) + ' <span aria-hidden="true">↗</span></a>' +
-      '<p>' + escapeHTML(resource.purpose) + '</p></li>'
+      '<p>' + escapeHTML(resource.purpose) + '</p></div></li>'
     ).join('');
     return '<article class="math-topic"><h5>' + escapeHTML(topic.name) + '</h5><p>' +
-      escapeHTML(topic.description) + '</p>' + (resources ? '<ul>' + resources + '</ul>' : '') + '</article>';
+      escapeHTML(topic.description) + '</p>' + progressTask('c' + chapterIndex + '-s' + itemIndex + '-math-' + topicIndex,
+      'I understand ' + topic.name) + (resources ? '<ul>' + resources + '</ul>' : '') + '</article>';
   }).join('');
-  const learningResources = (item.learningResources || []).map((resource) =>
-    '<li><span class="resource-kind">' + escapeHTML(resource.kind) + '</span><div><a href="' +
+  const learningResources = (item.learningResources || []).map((resource, resourceIndex) =>
+    '<li class="tracked-learning">' + progressInput('c' + chapterIndex + '-s' + itemIndex + '-learn-' + resourceIndex,
+    'Mark “' + resource.label + '” complete') + '<span class="resource-kind">' + escapeHTML(resource.kind) + '</span><div><a href="' +
     escapeHTML(resource.url) + '" target="_blank" rel="noopener noreferrer">' +
     escapeHTML(resource.label) + ' <span aria-hidden="true">↗</span></a><p>' +
     escapeHTML(resource.purpose) + '</p></div></li>'
   ).join('');
-  const implementationReferences = (item.implementationReferences || []).map(([label, url]) =>
-    '<a class="resource" href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' +
-    escapeHTML(label) + ' <span aria-hidden="true">↗</span></a>'
+  const implementationReferences = (item.implementationReferences || []).map(([label, url], referenceIndex) =>
+    trackedLink('c' + chapterIndex + '-s' + itemIndex + '-impl-' + referenceIndex, label, url)
   ).join('');
   const workedCheck = item.workedCheck?.length
     ? '<details class="worked-check"><summary>Reveal a worked check after trying it</summary><ol>' +
@@ -82,12 +123,15 @@ function preparationStepMarkup(item, itemIndex) {
     (learningResources ? '<section class="prep-detail"><span class="prep-detail-title">Watch or read in this order</span>' +
       '<ul class="prep-learning-resources">' + learningResources + '</ul></section>' : '') +
     '<aside class="prep-exercise"><span class="prep-detail-title">Work it out before coding</span><p>' +
-    escapeHTML(item.workByHand) + '</p></aside>' + workedCheck +
+    escapeHTML(item.workByHand) + '</p>' + progressTask('c' + chapterIndex + '-s' + itemIndex + '-hand', 'I worked this out by hand') + '</aside>' + workedCheck +
     '<section class="prep-detail course-detail"><span class="prep-detail-title">Then connect it to ROS 2</span>' +
-    '<p class="prep-course-line">ROS2Lab assignment: ' + course + '</p><p class="prep-course-coverage"><strong>What the course covers:</strong> ' +
+    '<p class="prep-course-line">ROS2Lab assignment: ' + course + '</p>' +
+    progressTask('c' + chapterIndex + '-s' + itemIndex + '-course', 'I completed this ROS 2 course lesson') +
+    '<p class="prep-course-coverage"><strong>What the course covers:</strong> ' +
     escapeHTML(item.courseCoverage) + '</p></section>' +
     '<section class="prep-project-use"><span class="prep-detail-title">Where it appears in Sentinel-R</span><p>' +
-    escapeHTML(item.projectUse) + '</p></section>' +
+    escapeHTML(item.projectUse) + '</p>' + progressTask('c' + chapterIndex + '-s' + itemIndex + '-understood',
+    'I can explain this concept and where it is used in Sentinel-R') + '</section>' +
     (implementationReferences ? '<div class="prep-implementation"><span class="prep-detail-title">Implementation references · use after the model makes sense</span>' +
       '<div class="prep-links">' + implementationReferences + '</div></div>' : '') +
     '</div></li>';
@@ -100,10 +144,14 @@ function chapterMarkup(chapter, index, diagram) {
   const equations = (chapter.equations || []).map(([formula, description]) =>
     '<div class="equation"><code>' + escapeHTML(formula) + '</code><span>' + escapeHTML(description) + '</span></div>'
   ).join('');
-  const steps = chapter.steps.map((step) => '<li>' + escapeHTML(step) + '</li>').join('');
+  const steps = chapter.steps.map((step, stepIndex) => '<li>' + progressTask('c' + index + '-build-' + stepIndex, step) + '</li>').join('');
   const debugChecks = (chapter.debugChecks || []).map((item) => '<li>' + escapeHTML(item) + '</li>').join('');
-  const evidence = (chapter.evidence || []).map((item) => '<li>' + escapeHTML(item) + '</li>').join('');
-  const preparation = (chapter.preparation?.steps || []).map(preparationStepMarkup).join('');
+  const evidence = (chapter.evidence || []).map((item, itemIndex) =>
+    '<li>' + progressTask('c' + index + '-evidence-' + itemIndex, item) + '</li>'
+  ).join('');
+  const preparation = (chapter.preparation?.steps || []).map((item, itemIndex) =>
+    preparationStepMarkup(item, index, itemIndex)
+  ).join('');
   const courseResume = chapter.preparation?.resume
     ? '<p class="prep-resume"><strong>After the build checkpoint:</strong> ' + escapeHTML(chapter.preparation.resume) +
       ' <a href="' + escapeHTML(chapter.preparation.resumeUrl) + '" target="_blank" rel="noopener noreferrer">Open course lesson map ↗</a></p>'
@@ -135,17 +183,19 @@ function chapterMarkup(chapter, index, diagram) {
     '<ol class="prep-list">' + preparation + '</ol></article>' : '') +
     '<article class="lesson-card"><span class="card-label">BUILD CHECKPOINT</span><h3>Try it in Sentinel-R</h3>' +
     '<ol class="step-list">' + steps + '</ol><div class="done-box"><strong>Ready to move on when…</strong><p>' +
-    escapeHTML(chapter.done) + '</p></div>' +
+    escapeHTML(chapter.done) + '</p>' + progressTask('c' + index + '-checkpoint', 'I completed this chapter checkpoint') + '</div>' +
     (evidence ? '<section class="checkpoint-evidence"><strong>Evidence to save</strong><ul>' + evidence + '</ul></section>' : '') +
     (debugChecks ? '<details class="debug-checks"><summary>First checks when the robot does not behave as expected</summary><ul>' + debugChecks + '</ul></details>' : '') +
     courseResume + '</article>' +
     '<details class="terms-card"><summary>Terminology for this chapter <span>＋</span></summary><dl>' + terms + '</dl></details>' +
-    '<div class="resource-list" aria-label="Further learning">' + linkMarkup(chapter.resources) + '</div></div></div>' +
+    '<div class="resource-list" aria-label="Further learning">' + linkMarkup(chapter.resources, index) + '</div></div></div>' +
     '<section class="quiz-card" aria-labelledby="quiz-title-' + index + '"><div><span class="card-label">CHECK YOUR UNDERSTANDING</span>' +
     '<h3 id="quiz-title-' + index + '">' + escapeHTML(chapter.quiz.question) + '</h3></div><div class="quiz-options">' +
     chapter.quiz.options.map((option, optionIndex) => '<button type="button" data-answer="' + index + '-' + optionIndex +
     '">' + escapeHTML(option) + '</button>').join('') + '</div><p class="quiz-result" id="quiz-result-' +
-    index + '" aria-live="polite"></p></section></div></details></section>';
+    index + '" aria-live="polite"></p><div class="quiz-progress">' +
+    progressTask('c' + index + '-quiz', 'Passed this chapter knowledge check', { disabled: true }) +
+    '</div></section></div></details></section>';
 }
 
 function diagramControls(diagram, index) {
@@ -487,17 +537,222 @@ function setSceneTheme(theme) {
 
 function setProgress() {
   const state = readState();
-  const complete = Math.min(state.done.length, lessons.length);
+  const complete = lessons.reduce((count, _chapter, index) => count + (state.checks['c' + index + '-checkpoint'] === true ? 1 : 0), 0);
   $('#progressText').textContent = complete + ' / ' + lessons.length;
-  const bar = $('.progress-bar');
-  bar.setAttribute('aria-valuemax', lessons.length);
-  bar.setAttribute('aria-valuenow', complete);
+  const chapterBar = $('.progress-wrap > .progress-bar');
+  chapterBar.setAttribute('aria-valuemax', lessons.length);
+  chapterBar.setAttribute('aria-valuenow', complete);
   $('#progressBar').style.width = (lessons.length ? complete / lessons.length * 100 : 0) + '%';
-  state.done.forEach((index) => {
+  const checkboxes = $$('.progress-check');
+  const checked = checkboxes.filter((checkbox) => checkbox.checked).length;
+  $('#studyProgressText').textContent = checked + ' / ' + checkboxes.length;
+  const studyBar = $('.study-progress-bar');
+  studyBar.setAttribute('aria-valuemax', checkboxes.length);
+  studyBar.setAttribute('aria-valuenow', checked);
+  $('#studyProgressBar').style.width = (checkboxes.length ? checked / checkboxes.length * 100 : 0) + '%';
+  lessons.forEach((_chapter, index) => {
     const section = $('.chapter[data-index="' + index + '"]');
     const link = $('.chapter-link[data-index="' + index + '"]');
-    if (section) section.classList.add('complete');
-    if (link) link.classList.add('complete');
+    const isComplete = state.checks['c' + index + '-checkpoint'] === true;
+    if (section) section.classList.toggle('complete', isComplete);
+    if (link) link.classList.toggle('complete', isComplete);
+  });
+}
+
+function setProgressCheck(id, checked) {
+  const state = readState();
+  const timestamp = Math.max(Date.now(), (state.checkTimestamps[id] || 0) + 1);
+  const checks = { ...state.checks, [id]: checked === true };
+  const checkTimestamps = { ...state.checkTimestamps, [id]: timestamp };
+  saveState({ checks, checkTimestamps });
+  $$('.progress-check').forEach((checkbox) => {
+    if (checkbox.dataset.progressId === id) checkbox.checked = checked === true;
+  });
+  setProgress();
+  scheduleCloudSync();
+}
+
+function refreshProgressCheckboxes() {
+  const checks = readState().checks;
+  $$('.progress-check').forEach((checkbox) => {
+    checkbox.checked = checks[checkbox.dataset.progressId] === true;
+  });
+  restorePassedQuizzes();
+  setProgress();
+}
+
+function restorePassedQuizzes() {
+  const checks = readState().checks;
+  lessons.forEach((chapter, chapterIndex) => {
+    if (checks['c' + chapterIndex + '-quiz'] !== true) return;
+    const buttons = $$('.quiz-options button').filter((button) => Number(button.dataset.answer.split('-')[0]) === chapterIndex);
+    buttons.forEach((button) => {
+      button.disabled = true;
+      if (Number(button.dataset.answer.split('-')[1]) === chapter.quiz.answer) button.classList.add('selected-correct');
+    });
+    const result = $('#quiz-result-' + chapterIndex);
+    result.className = 'quiz-result correct';
+    result.textContent = 'Previously passed. ' + chapter.quiz.explanation;
+  });
+}
+
+function bindProgress() {
+  refreshProgressCheckboxes();
+  document.addEventListener('change', (event) => {
+    const checkbox = event.target.closest('.progress-check');
+    if (!checkbox || checkbox.disabled) return;
+    setProgressCheck(checkbox.dataset.progressId, checkbox.checked);
+  });
+}
+
+function setSyncStatus(message) {
+  const status = $('#syncStatus');
+  if (status) status.textContent = message;
+}
+
+function updateSyncControls() {
+  const button = $('#syncButton');
+  const signOut = $('#syncSignOut');
+  if (!button || !signOut) return;
+  if (syncUser) {
+    const name = syncUser.user_metadata?.user_name || syncUser.user_metadata?.preferred_username || syncUser.email || 'your GitHub account';
+    button.textContent = 'Synced as ' + name;
+    button.disabled = true;
+    signOut.hidden = false;
+    setSyncStatus('Progress sync is connected. Changes save locally and sync to your account.');
+  } else if (syncClient) {
+    button.textContent = 'Sign in with GitHub to sync';
+    button.disabled = false;
+    signOut.hidden = true;
+  }
+}
+
+function mergeProgress(local, remote) {
+  const checks = {};
+  const checkTimestamps = {};
+  const keys = new Set([
+    ...Object.keys(local.checks || {}), ...Object.keys(remote.checks || {})
+  ]);
+  keys.forEach((id) => {
+    const hasLocal = Object.hasOwn(local.checks || {}, id);
+    const hasRemote = Object.hasOwn(remote.checks || {}, id);
+    const localTime = Number(local.checkTimestamps?.[id] || 0);
+    const remoteTime = Number(remote.checkTimestamps?.[id] || 0);
+    let useRemote = hasRemote && !hasLocal;
+    if (hasLocal && hasRemote) {
+      useRemote = remoteTime > localTime || (remoteTime === localTime && remote.checks[id] !== local.checks[id] && remote.checks[id] === true);
+    }
+    const source = useRemote ? remote : local;
+    checks[id] = source.checks[id] === true;
+    checkTimestamps[id] = Number(source.checkTimestamps?.[id] || 0);
+  });
+  return { checks, checkTimestamps };
+}
+
+async function writeCloudProgress(user = syncUser) {
+  if (!syncClient || !user) return;
+  const state = readState();
+  setSyncStatus('Saving progress to your account…');
+  try {
+    const { error } = await syncClient.from(PROGRESS_TABLE).upsert({
+      user_id: user.id,
+      checks: state.checks,
+      check_timestamps: state.checkTimestamps,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
+    if (error) throw error;
+    setSyncStatus('Progress synced to your account just now.');
+  } catch (error) {
+    setSyncStatus('Saved on this device; cloud sync failed. Check your connection or sync setup.');
+    console.error('Could not sync field guide progress:', error);
+  }
+}
+
+function scheduleCloudSync() {
+  if (!syncClient || !syncUser) return;
+  window.clearTimeout(syncTimer);
+  setSyncStatus('Progress saved on this device; syncing…');
+  syncTimer = window.setTimeout(() => { void writeCloudProgress(); }, 650);
+}
+
+let syncInProgress = false;
+async function syncProgressFromCloud(user, force = false) {
+  if (!syncClient || !user || syncInProgress || (!force && lastSyncedUserId === user.id)) return;
+  syncInProgress = true;
+  lastSyncedUserId = user.id;
+  setSyncStatus('Loading your saved progress…');
+  try {
+    const { data, error } = await syncClient.from(PROGRESS_TABLE)
+      .select('checks, check_timestamps').eq('user_id', user.id).maybeSingle();
+    if (error) throw error;
+    const current = readState();
+    const sameAccount = !current.cloudOwner || current.cloudOwner === user.id;
+    const localProgress = sameAccount ? current : { checks: {}, checkTimestamps: {} };
+    const remoteProgress = data
+      ? { checks: data.checks || {}, checkTimestamps: data.check_timestamps || {} }
+      : { checks: {}, checkTimestamps: {} };
+    const merged = mergeProgress(localProgress, remoteProgress);
+    saveState({ ...merged, cloudOwner: user.id });
+    syncUser = user;
+    refreshProgressCheckboxes();
+    updateSyncControls();
+    await writeCloudProgress(user);
+  } catch (error) {
+    lastSyncedUserId = null;
+    setSyncStatus('Progress remains saved on this device; cloud sync could not connect.');
+    console.error('Could not load field guide progress:', error);
+  } finally {
+    syncInProgress = false;
+  }
+}
+
+function initializeCloudSync() {
+  const config = window.FIELD_GUIDE_SYNC_CONFIG;
+  const button = $('#syncButton');
+  const signOut = $('#syncSignOut');
+  if (!config?.supabaseUrl || !config?.supabasePublishableKey || !window.supabase?.createClient) {
+    button.disabled = true;
+    setSyncStatus('Progress saves in this browser. Finish the Supabase setup in docs/README.md to sync across devices.');
+    return;
+  }
+  try {
+    syncClient = window.supabase.createClient(config.supabaseUrl, config.supabasePublishableKey);
+  } catch (error) {
+    button.disabled = true;
+    setSyncStatus('Supabase settings are invalid. Progress is still saved in this browser.');
+    console.error('Could not initialize cloud progress sync:', error);
+    return;
+  }
+  button.disabled = false;
+  updateSyncControls();
+  button.addEventListener('click', async () => {
+    const { error } = await syncClient.auth.signInWithOAuth({
+      provider: 'github',
+      options: { redirectTo: window.location.href.split('#')[0] }
+    });
+    if (error) setSyncStatus('GitHub sign-in failed: ' + error.message);
+  });
+  signOut.addEventListener('click', async () => {
+    const { error } = await syncClient.auth.signOut();
+    if (error) setSyncStatus('Could not sign out: ' + error.message);
+    else {
+      syncUser = null;
+      lastSyncedUserId = null;
+      updateSyncControls();
+      setSyncStatus('Signed out. Progress remains on this device and in your account.');
+    }
+  });
+  syncClient.auth.onAuthStateChange((_event, session) => {
+    syncUser = session?.user || null;
+    if (!syncUser) lastSyncedUserId = null;
+    updateSyncControls();
+    if (syncUser) window.setTimeout(() => { void syncProgressFromCloud(syncUser); }, 0);
+  });
+  window.addEventListener('focus', () => {
+    if (syncUser) void syncProgressFromCloud(syncUser, true);
+  });
+  window.addEventListener('online', () => {
+    if (syncUser) void syncProgressFromCloud(syncUser, true);
   });
 }
 
@@ -530,14 +785,11 @@ function bindQuizzes() {
     result.className = 'quiz-result ' + (isCorrect ? 'correct' : 'incorrect');
     result.textContent = (isCorrect ? 'Correct. ' : 'Try again. ') + quiz.explanation;
     if (isCorrect) {
-      const done = new Set(readState().done);
-      done.add(chapterIndex);
-      saveState({ done: [...done] });
+      setProgressCheck('c' + chapterIndex + '-quiz', true);
       button.closest('.quiz-options').querySelectorAll('button').forEach((item) => {
         item.disabled = true;
         if (item === button) item.classList.add('selected-correct');
       });
-      setProgress();
     }
   }));
 }
@@ -739,9 +991,11 @@ async function startBook() {
     });
     const modelIndex = lessons.findIndex((chapter) => diagramData[chapter.slug].type === 'robot3d');
     if (modelIndex >= 0) mountThreeModel($('.model-viewer', $('.chapter[data-index="' + modelIndex + '"]')), diagramData[lessons[modelIndex].slug]);
+    bindProgress();
     bindQuizzes();
     bindControls();
     bindNavigation();
+    initializeCloudSync();
     setSceneTheme(readState().theme);
     setProgress();
     updateCamera(lessons.findIndex((chapter) => chapter.slug === 'camera'), diagramData.camera);

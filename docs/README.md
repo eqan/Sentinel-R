@@ -17,6 +17,42 @@ python3 -m http.server 8000 --directory docs
 Open http://localhost:8000. A local server is needed because browsers block
 the page from fetching its JSON data files when opened directly as file://.
 
+## Save progress and sync across devices
+
+The checkboxes save immediately in this browser. To sync them between devices,
+the guide uses Supabase Auth with GitHub sign-in and a per-user Postgres row
+protected by row-level security. The synced record contains checkbox states and
+timestamps, not notes, answers, or uploaded evidence. A plain GitHub Pages site
+cannot safely commit to its own repository from a browser: that would require
+exposing a repository write token to every visitor. The Supabase browser key is
+a publishable key; never put a Supabase secret or service-role key in the website.
+
+To enable cloud sync for this guide:
+
+1. Create a Supabase project and run [`progress-sync.sql`](./progress-sync.sql)
+   in its SQL Editor. The table policies allow each signed-in account to access
+   only its own progress row.
+2. In Supabase Authentication, enable GitHub as a sign-in provider. Create a
+   GitHub OAuth App and use the callback URL shown by Supabase as the OAuth App's
+   **Authorization callback URL**. Enter that OAuth App's client ID and secret
+   in Supabase; keep the secret in Supabase only.
+3. In Supabase Authentication URL configuration, add the guide URL to the
+   allowed redirect URLs. For the published site, use
+   `https://eqanahmad.com/Sentinel-R/`. For local testing, also allow
+   `http://localhost:8000/`.
+4. Copy the Supabase project URL and its **publishable** key into
+   [`sync-config.js`](./sync-config.js), in `supabaseUrl` and
+   `supabasePublishableKey`. Commit and publish that file. Those two values are
+   intended for browser code; do not use a secret/service-role key.
+5. Open the guide on each device and choose **Sign in with GitHub to sync**.
+   Progress updates are saved locally first and then synchronized to the
+   signed-in account. Reopening or returning to the page fetches the latest
+   account progress. Signing out leaves the local copy on that device.
+
+Until these settings are filled in and published, the guide keeps progress in
+the current browser only. Supabase's published-key and row-security model is
+documented in its [database security guide](https://supabase.com/docs/guides/database/secure-data).
+
 ## Edit the book
 
 - Edit chapter explanations, terminology, preparation paths, project steps,

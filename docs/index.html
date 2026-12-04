@@ -20,11 +20,19 @@
         <span>Sentinel-R<small>FIELD GUIDE</small></span>
       </a>
       <div class="progress-wrap">
-        <div class="progress-label"><span>Chapters complete</span><strong id="progressText">0 / 9</strong></div>
-        <div class="progress-bar" role="progressbar" aria-label="Chapters complete" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><span id="progressBar"></span></div>
+        <div class="progress-label"><span>Build checkpoints</span><strong id="progressText">0 / 9</strong></div>
+        <div class="progress-bar" role="progressbar" aria-label="Build checkpoints complete" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><span id="progressBar"></span></div>
+        <div class="progress-label study-progress-label"><span>Learning items</span><strong id="studyProgressText">0 / 0</strong></div>
+        <div class="progress-bar study-progress-bar" role="progressbar" aria-label="Learning items complete" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span id="studyProgressBar"></span></div>
+        <div class="sync-panel">
+          <button class="sync-button" id="syncButton" type="button" disabled>Cloud sync setup needed</button>
+          <button class="sync-button sign-out-button" id="syncSignOut" type="button" hidden>Sign out</button>
+          <p id="syncStatus" aria-live="polite">Progress saves in this browser. Configure account sync to share it across devices.</p>
+          <a class="sync-help" href="https://github.com/eqan/Sentinel-R/blob/main/docs/README.md#save-progress-and-sync-across-devices" target="_blank" rel="noopener noreferrer">Sync setup steps ↗</a>
+        </div>
       </div>
       <nav id="chapterNav" aria-label="Book chapters"></nav>
-      <div class="sidebar-foot"><span class="status-dot"></span> a build-as-you-learn guide<br /><small>Progress is saved in this browser.</small></div>
+      <div class="sidebar-foot"><span class="status-dot"></span> a build-as-you-learn guide<br /><small>Sign in on each device to sync progress.</small></div>
     </aside>
 
     <main class="main-content" id="main">
@@ -67,6 +75,8 @@
   </div>
   <noscript>This learning guide needs JavaScript enabled to load its chapter and diagram data.</noscript>
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./sync-config.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
