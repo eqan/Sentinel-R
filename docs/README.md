@@ -44,7 +44,7 @@ To enable cloud sync for this guide:
    [`sync-config.js`](./sync-config.js), in `supabaseUrl` and
    `supabasePublishableKey`. Commit and publish that file. Those two values are
    intended for browser code; do not use a secret/service-role key.
-5. Open the guide on each device and choose **Sign in with GitHub to sync**.
+5. Open the guide on each device and choose **Sign in** in the top bar.
    Progress updates are saved locally first and then synchronized to the
    signed-in account. Reopening or returning to the page fetches the latest
    account progress. Signing out leaves the local copy on that device.

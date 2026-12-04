@@ -616,14 +616,17 @@ function updateSyncControls() {
   if (!button || !signOut) return;
   if (syncUser) {
     const name = syncUser.user_metadata?.user_name || syncUser.user_metadata?.preferred_username || syncUser.email || 'your GitHub account';
-    button.textContent = 'Synced as ' + name;
+    button.textContent = 'Synced';
+    button.title = 'Progress sync connected as ' + name;
     button.disabled = true;
     signOut.hidden = false;
     setSyncStatus('Progress sync is connected. Changes save locally and sync to your account.');
   } else if (syncClient) {
-    button.textContent = 'Sign in with GitHub to sync';
+    button.textContent = 'Sign in';
+    button.title = 'Sign in with GitHub to sync progress across devices';
     button.disabled = false;
     signOut.hidden = true;
+    setSyncStatus('Sign in with GitHub to sync your progress across devices.');
   }
 }
 
@@ -712,6 +715,8 @@ function initializeCloudSync() {
   const signOut = $('#syncSignOut');
   if (!config?.supabaseUrl || !config?.supabasePublishableKey || !window.supabase?.createClient) {
     button.disabled = true;
+    button.textContent = 'Sync setup needed';
+    button.title = 'Configure Supabase to enable cross-device progress sync';
     setSyncStatus('Progress saves in this browser. Finish the Supabase setup in docs/README.md to sync across devices.');
     return;
   }
@@ -719,6 +724,8 @@ function initializeCloudSync() {
     syncClient = window.supabase.createClient(config.supabaseUrl, config.supabasePublishableKey);
   } catch (error) {
     button.disabled = true;
+    button.textContent = 'Sync setup needed';
+    button.title = 'Check the Supabase settings';
     setSyncStatus('Supabase settings are invalid. Progress is still saved in this browser.');
     console.error('Could not initialize cloud progress sync:', error);
     return;

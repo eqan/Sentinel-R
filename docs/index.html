@@ -24,12 +24,6 @@
         <div class="progress-bar" role="progressbar" aria-label="Build checkpoints complete" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><span id="progressBar"></span></div>
         <div class="progress-label study-progress-label"><span>Learning items</span><strong id="studyProgressText">0 / 0</strong></div>
         <div class="progress-bar study-progress-bar" role="progressbar" aria-label="Learning items complete" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span id="studyProgressBar"></span></div>
-        <div class="sync-panel">
-          <button class="sync-button" id="syncButton" type="button" disabled>Cloud sync setup needed</button>
-          <button class="sync-button sign-out-button" id="syncSignOut" type="button" hidden>Sign out</button>
-          <p id="syncStatus" aria-live="polite">Progress saves in this browser. Configure account sync to share it across devices.</p>
-          <a class="sync-help" href="https://github.com/eqan/Sentinel-R/blob/main/docs/README.md#save-progress-and-sync-across-devices" target="_blank" rel="noopener noreferrer">Sync setup steps ↗</a>
-        </div>
       </div>
       <nav id="chapterNav" aria-label="Book chapters"></nav>
       <div class="sidebar-foot"><span class="status-dot"></span> a build-as-you-learn guide<br /><small>Sign in on each device to sync progress.</small></div>
@@ -39,6 +33,11 @@
       <header class="topbar" id="top">
         <span class="eyebrow">AUTONOMOUS INSPECTION / LEARNING EDITION</span>
         <div class="topbar-actions">
+          <div class="sync-panel">
+            <button class="sync-button" id="syncButton" type="button" disabled title="Sync progress across devices">Sign in</button>
+            <button class="sync-button sign-out-button" id="syncSignOut" type="button" hidden>Sign out</button>
+            <span class="visually-hidden" id="syncStatus" aria-live="polite">Progress saves in this browser until account sync is enabled.</span>
+          </div>
           <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-controls="chapterSidebar" aria-expanded="true" title="Hide chapter sidebar">
             <span aria-hidden="true">☰</span><span data-toggle-label>Hide chapters</span>
           </button>
