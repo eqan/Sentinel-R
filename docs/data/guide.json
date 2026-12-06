@@ -1,0 +1,48 @@
+{
+  "title": "Sentinel-R Field Guide",
+  "subtitle": "Start with a rough sketch, learn the ideas and math behind it, then return to refine your model before building Sentinel-R.",
+  "recommendedStack": "Arch host · Ubuntu 24.04 Distrobox · ROS 2 Jazzy · Gazebo Harmonic",
+  "stackNote": "This field guide and Sentinel-R roadmap target the verified sentinel-ros2-jazzy Distrobox. Use Jazzy package names and Jazzy documentation for commands. Videos are concept support; adapt commands if they target another ROS distribution.",
+  "projectPackages": [
+    [
+      "sentinel_description",
+      "URDF/Xacro, meshes, wheel joints and sensor frames."
+    ],
+    [
+      "sentinel_bringup",
+      "Launch files, shared parameters and RViz setup."
+    ],
+    [
+      "sentinel_control",
+      "Differential-drive and pan-tilt controller configuration."
+    ],
+    [
+      "sentinel_state_estimation",
+      "Wheel odometry, IMU processing and pose fusion."
+    ],
+    [
+      "sentinel_navigation",
+      "Nav2 configuration, maps, planners and costmaps."
+    ],
+    [
+      "sentinel_perception",
+      "RGB-D target detection and 3D localization."
+    ],
+    [
+      "sentinel_inspection",
+      "Mission state, viewpoint selection and inspection records."
+    ]
+  ],
+  "packageNote": "Start with description and bringup. Add the other packages as their responsibilities become clear; you do not need to create the whole architecture on day one.",
+  "chapterFiles": [
+    "chapters/01-ros2.json",
+    "chapters/02-robot-model.json",
+    "chapters/03-frames.json",
+    "chapters/04-drive.json",
+    "chapters/05-sensors.json",
+    "chapters/06-navigation.json",
+    "chapters/07-camera.json",
+    "chapters/08-active-inspection.json",
+    "chapters/09-evaluation.json"
+  ]
+}

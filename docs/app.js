@@ -81,6 +81,9 @@ function linkMarkup(resources, chapterIndex) {
 }
 
 function preparationStepMarkup(item, chapterIndex, itemIndex) {
+  const firstPassQuestions = (item.firstPassQuestions || []).map((question) =>
+    '<li>' + escapeHTML(question) + '</li>'
+  ).join('');
   const mathTopics = (item.mathTopics || []).map((topic, topicIndex) => {
     const resources = (topic.resources || []).map((resource, resourceIndex) =>
       '<li class="tracked-resource">' + progressInput('c' + chapterIndex + '-s' + itemIndex + '-math-' + topicIndex + '-r' + resourceIndex,
@@ -114,6 +117,10 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
   return '<li class="prep-step"><div class="prep-step-head"><span class="prep-number">' +
     String(itemIndex + 1).padStart(2, '0') + '</span><strong>' + escapeHTML(item.topic) + '</strong></div>' +
     '<div class="prep-step-body">' +
+    '<aside class="prep-exercise first-pass"><span class="prep-detail-title">First pass · sketch before studying</span><p>' +
+    escapeHTML(item.firstPass) + '</p><p class="exercise-guidance">If you get stuck, use these questions to explore different angles. They are prompts, not expected answers.</p><ul class="first-pass-questions">' +
+    firstPassQuestions + '</ul><p class="exercise-guidance">Mark your guesses and unknowns, then note questions to investigate in the study material below.</p>' +
+    progressTask('c' + chapterIndex + '-s' + itemIndex + '-first', 'I made a rough first pass and noted my questions') + '</aside>' +
     '<section class="prep-detail"><span class="prep-detail-title">Why learn this now?</span><p>' +
     escapeHTML(item.why) + '</p></section>' +
     '<section class="prep-detail"><span class="prep-detail-title">Build the concept first</span><p>' +
@@ -122,8 +129,6 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     '<div class="math-topic-list">' + mathTopics + '</div></section>' +
     (learningResources ? '<section class="prep-detail"><span class="prep-detail-title">Watch or read in this order</span>' +
       '<ul class="prep-learning-resources">' + learningResources + '</ul></section>' : '') +
-    '<aside class="prep-exercise"><span class="prep-detail-title">Work it out before coding</span><p>' +
-    escapeHTML(item.workByHand) + '</p>' + progressTask('c' + chapterIndex + '-s' + itemIndex + '-hand', 'I worked this out by hand') + '</aside>' + workedCheck +
     '<section class="prep-detail course-detail"><span class="prep-detail-title">Then connect it to ROS 2</span>' +
     '<p class="prep-course-line">ROS2Lab assignment: ' + course + '</p>' +
     progressTask('c' + chapterIndex + '-s' + itemIndex + '-course', 'I completed this ROS 2 course lesson') +
@@ -132,6 +137,8 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     '<section class="prep-project-use"><span class="prep-detail-title">Where it appears in Sentinel-R</span><p>' +
     escapeHTML(item.projectUse) + '</p>' + progressTask('c' + chapterIndex + '-s' + itemIndex + '-understood',
     'I can explain this concept and where it is used in Sentinel-R') + '</section>' +
+    '<aside class="prep-exercise refined-pass"><span class="prep-detail-title">Second pass · return after studying</span><p class="exercise-guidance">Redo the exercise below or revise your first sketch. Use the concepts, math, and ROS lesson to resolve your questions; label any assumptions that remain.</p><p>' +
+    escapeHTML(item.workByHand) + '</p>' + progressTask('c' + chapterIndex + '-s' + itemIndex + '-hand', 'I revisited and completed this exercise after studying') + '</aside>' + workedCheck +
     (implementationReferences ? '<div class="prep-implementation"><span class="prep-detail-title">Implementation references · use after the model makes sense</span>' +
       '<div class="prep-links">' + implementationReferences + '</div></div>' : '') +
     '</div></li>';
@@ -170,6 +177,9 @@ function chapterMarkup(chapter, index, diagram) {
     '</h2><p class="chapter-intro">' + escapeHTML(chapter.intro) + '</p></div>' +
     '<span class="chapter-disclosure"><span class="closed-label">Open chapter guide</span><span class="open-label">Close guide</span>' +
     '<b aria-hidden="true">＋</b></span></summary><div class="chapter-content">' +
+    (preparation ? '<article class="lesson-card prep-card"><span class="card-label">THINK · STUDY · REVISIT</span><h3>Sketch first. Learn the model. Refine before building.</h3>' +
+    '<p class="prep-intro">For each topic, make a rough first attempt before opening the references. Note what you are unsure about, then work through the concept, math, lecture or video, and ROS 2 lesson. Return to the same exercise and solve it carefully before revealing the optional worked check. Then build the matching Sentinel-R capability.</p>' +
+    '<ol class="prep-list">' + preparation + '</ol></article>' : '') +
     '<div class="chapter-grid"><figure class="visual-card" data-diagram="' + escapeHTML(chapter.slug) + '">' +
     '<figcaption><span class="card-label">VISUAL EXPLAINER</span><strong>' + escapeHTML(diagram.title) +
     '</strong><p>' + escapeHTML(diagram.caption) + '</p></figcaption>' + visual +
@@ -178,9 +188,6 @@ function chapterMarkup(chapter, index, diagram) {
     '<p>' + escapeHTML(chapter.what) + '</p>' + (equations ? '<div class="equation-list">' + equations + '</div>' : '') +
     '<div class="why-box"><strong>Why this matters</strong><p>' +
     escapeHTML(chapter.why) + '</p></div></article>' +
-    (preparation ? '<article class="lesson-card prep-card"><span class="card-label">CONCEPTS · MATH · PROJECT</span><h3>Learn the model before the ROS interface</h3>' +
-    '<p class="prep-intro">Follow each numbered path in order: understand the idea, learn the math, use the named lecture/video/article, and try the hand exercise before opening its worked check. Then do the ROS2Lab lab and build the matching Sentinel-R component. Compare units, signs and assumptions—not only the final number.</p>' +
-    '<ol class="prep-list">' + preparation + '</ol></article>' : '') +
     '<article class="lesson-card"><span class="card-label">BUILD CHECKPOINT</span><h3>Try it in Sentinel-R</h3>' +
     '<ol class="step-list">' + steps + '</ol><div class="done-box"><strong>Ready to move on when…</strong><p>' +
     escapeHTML(chapter.done) + '</p>' + progressTask('c' + index + '-checkpoint', 'I completed this chapter checkpoint') + '</div>' +
@@ -974,17 +981,19 @@ function animate(timestamp) {
 async function startBook() {
   try {
     const [contentResponse, diagramsResponse] = await Promise.all([
-      fetch('./content.json'), fetch('./diagrams.json')
+      fetch('./data/guide.json'), fetch('./data/diagrams.json')
     ]);
-    if (!contentResponse.ok || !diagramsResponse.ok) throw new Error('Could not load the book data files.');
-    const content = await contentResponse.json();
+    if (!contentResponse.ok || !diagramsResponse.ok) throw new Error('Could not load the guide manifest or diagram data.');
+    const guide = await contentResponse.json();
     const diagramFile = await diagramsResponse.json();
-    lessons = content.chapters;
+    const chapterResponses = await Promise.all(guide.chapterFiles.map((file) => fetch('./data/' + file)));
+    if (chapterResponses.some((response) => !response.ok)) throw new Error('Could not load one or more chapter data files.');
+    lessons = await Promise.all(chapterResponses.map((response) => response.json()));
     diagramData = diagramFile.diagrams;
     $('#pageTitle').textContent = 'Teach a robot to look, think, and act.';
-    $('#pageSubtitle').textContent = content.subtitle;
-    document.title = content.title;
-    renderProjectMap(content);
+    $('#pageSubtitle').textContent = guide.subtitle;
+    document.title = guide.title;
+    renderProjectMap(guide);
     renderNav();
     $('#chapters').innerHTML = lessons.map((chapter, index) =>
       chapterMarkup(chapter, index, diagramData[chapter.slug])

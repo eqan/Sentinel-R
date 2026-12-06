@@ -176,6 +176,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .math-topic li p, .prep-learning-resources p, .course-detail > p:last-child { margin: 2px 0 0; color: var(--muted); font-size: 9px; line-height: 1.55; }
 .prep-exercise { border-color: color-mix(in srgb,var(--orange) 35%,var(--line)); background: color-mix(in srgb,var(--panel) 88%,#f6e8dc); }
 .prep-exercise .prep-detail-title { color: var(--green); }
+.prep-exercise > p + p { margin-top: 6px; }
+.prep-exercise .exercise-guidance { color: var(--green); }
+.first-pass-questions { display: grid; gap: 4px; margin: 7px 0 0; padding-left: 18px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+.first-pass-questions li::marker { color: var(--green); }
+.first-pass { border-left: 3px solid var(--lime); }
+.refined-pass { border-left: 3px solid var(--orange); }
 .worked-check, .debug-checks { border: 1px solid var(--line); border-radius: 4px; padding: 9px 11px; background: var(--panel); }
 .worked-check summary, .debug-checks summary { cursor: pointer; color: var(--green); font-size: 10px; font-weight: 700; line-height: 1.5; }
 .worked-check ol, .debug-checks ul { display: grid; gap: 5px; margin: 8px 0 1px; padding-left: 19px; color: var(--muted); font-size: 10px; line-height: 1.65; }

@@ -1,0 +1,182 @@
+{
+  "id": "01",
+  "slug": "ros2",
+  "title": "Think in nodes, topics and tasks",
+  "tag": "ROS 2 foundations",
+  "intro": "ROS 2 is the communication layer that lets small programs cooperate as one robot. Learn the message patterns before assembling the robot.",
+  "what": "A node is a running program with one responsibility. Nodes exchange typed messages: topics carry ongoing streams, services handle short request-and-response work, and actions represent longer tasks that need feedback or cancellation. Parameters hold configuration. ROS 2 supplies discovery and transport so nodes can be developed and run separately.",
+  "why": "The camera, mapping, navigation and inspection logic will be separate processes. Clear interfaces let you inspect, record and replace one part without rewriting the whole robot. For example, a detector can publish a target pose while a mission node decides whether to inspect it.",
+  "terms": [
+    [
+      "Node",
+      "A running ROS 2 process or component."
+    ],
+    [
+      "Topic",
+      "A named stream of typed messages, commonly sensor or state data."
+    ],
+    [
+      "Service",
+      "A short request followed by one response."
+    ],
+    [
+      "Action",
+      "A goal that may take time and returns feedback and a result."
+    ],
+    [
+      "Message",
+      "A typed data structure exchanged through a ROS interface."
+    ]
+  ],
+  "steps": [
+    "Use the installed project pairing consistently: ROS 2 Jazzy and Gazebo Harmonic inside the sentinel-ros2-jazzy Distrobox.",
+    "Complete the official beginner tutorials for nodes, topics, services, actions, parameters and packages.",
+    "Create a workspace and a small C++ publisher/subscriber pair. Use turtlesim to see a command topic move a simulated object.",
+    "Inspect the running graph with ros2 node list, ros2 topic list, ros2 topic echo and ros2 interface show."
+  ],
+  "done": "You can explain which interface you would use for a LiDAR stream, a one-time map-save request and a navigation goal, and you can inspect each in a running graph.",
+  "resources": [
+    [
+      "ROS 2 Jazzy tutorials",
+      "https://docs.ros.org/en/jazzy/Tutorials.html"
+    ],
+    [
+      "ROS 2 Jazzy: Zero to MoveIt 2 · lesson map",
+      "https://www.ros2lab.com/zero-to-moveit2.html"
+    ],
+    [
+      "Articulated Robotics mobile robot playlist",
+      "https://www.youtube.com/playlist?list=PLunhqkrRNRhYAffV8JDiFOatQXuU-NnxT"
+    ]
+  ],
+  "quiz": {
+    "question": "The robot streams a new laser scan ten times per second. Which ROS 2 pattern fits?",
+    "options": [
+      "A topic",
+      "A service",
+      "A parameter"
+    ],
+    "answer": 0,
+    "explanation": "A laser scan is recurring sensor data, so a topic's publish/subscribe stream fits. A service is for a bounded request and response."
+  },
+  "preparation": {
+    "steps": [
+      {
+        "topic": "Build a mental model of the ROS graph",
+        "course": "Robots in Motion v2 · Level 1 lessons 1.1–1.7",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "A robot is a cooperating system. Start by understanding what each part knows and exchanges so the design stays explainable as packages grow.",
+        "concept": "Draw small processes with named responsibilities. Distinguish sensor streams, short requests, long tasks with feedback, and configuration; ask who owns each decision.",
+        "courseCoverage": "1.1 What ROS 2 is; 1.2 workspace/sourcing; 1.3 run nodes and inspect rqt_graph; 1.4 inspect interfaces; 1.5 create a package; 1.6 first node; 1.7 node/colcon tools. The goal is to explain a running graph, not memorize commands.",
+        "projectUse": "sentinel_bringup launches the system; later sentinel_perception publishes detections, sentinel_navigation consumes state/sensors, and sentinel_inspection coordinates them.",
+        "workByHand": "Draw camera → detector → target pose → inspection mission. Label arrow direction and data type; mark which arrows repeat.",
+        "mathTopics": [
+          {
+            "name": "Directed graph model",
+            "description": "Treat nodes as vertices and typed communication as directed edges; use this to draw component ownership and data flow."
+          },
+          {
+            "name": "Rates and temporal streams",
+            "description": "A rate such as 10 Hz is messages per second; distinguish repeated measurements from a single request or state change."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · ROS 2 lecture slides",
+            "url": "https://box.ec-nantes.fr/index.php/s/dX339KDG2FSWyft",
+            "purpose": "Use the ROS diagrams/labs to visualize nodes and interfaces; redraw the data flow in Sentinel-R terms."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "ROS 2 Jazzy tutorials",
+            "https://docs.ros.org/en/jazzy/Tutorials.html"
+          ]
+        ],
+        "workedCheck": [
+          "There is no single correct package diagram yet. Draw each continuously running responsibility as its own node and draw arrows from publisher to subscriber.",
+          "One valid chain is: camera driver publishes Image → detector subscribes and publishes detections → mission node subscribes and sends a NavigateToPose action goal to Nav2. Label every arrow with its interface and message type.",
+          "A topic arrow is asynchronous data flow; it does not mean the publisher directly calls a private function inside the subscriber."
+        ],
+        "firstPass": "Before looking up ROS terms, sketch what you think happens from a camera seeing something to the robot deciding where to go. Use any boxes and arrows you like; mark guesses and unknowns.",
+        "firstPassQuestions": [
+          "Which parts need to keep running, and which part makes the decision?",
+          "What information must travel between those responsibilities?",
+          "Which information keeps arriving, and what happens only when a task is requested?"
+        ]
+      },
+      {
+        "topic": "Understand message patterns and application structure",
+        "course": "Level 1 lessons 1.8–1.17: topics, services, interfaces, parameters and launch",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "Choose an interface because its timing and ownership fit the task, not because an API sample happened to use it.",
+        "concept": "Topics are asynchronous streams; services are bounded request/response; actions are long tasks with progress/cancel; parameters configure a node. Launch assembles these responsibilities.",
+        "courseCoverage": "1.8–1.11 publisher/subscriber, remapping and a closed-loop turtlesim example; 1.12–1.14 services; 1.15 custom message/service; 1.16 parameters/YAML; 1.17 launch. Compare each communication contract with the robot task.",
+        "projectUse": "Use topics for /scan, /odom and detections; services for bounded setup; actions for Nav2/inspection goals; parameters for thresholds and frame names.",
+        "workByHand": "Classify /scan, save-map, navigate-to-pose and detector confidence by repetition, response, feedback/cancel and ownership.",
+        "mathTopics": [
+          {
+            "name": "Sampling and message rate",
+            "description": "Relate update frequency and message size to the amount of data moving through a system."
+          },
+          {
+            "name": "Events versus asynchronous streams",
+            "description": "A topic does not wait for one reader; a service returns once; an action represents a task lifecycle with progress and cancellation."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "READ",
+            "label": "Course syllabus and full lesson names",
+            "url": "https://www.ros2lab.com/course/robots-in-motion-v2/missions-v3/syllabus/index.html",
+            "purpose": "Read the lesson names and learning outcome for this level; use them to connect the theory to the hands-on check."
+          },
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · ROS teaching page",
+            "url": "https://pagesperso.ls2n.fr/~kermorgant-o/teaching.html",
+            "purpose": "Open the ROS course section for node/interface diagrams and the linked labs; compare their system boundaries with the Sentinel-R graph."
+          },
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · ROS 2 lab exercises (concept supplement)",
+            "url": "https://github.com/oKermorgant/ecn_ros2_labs",
+            "purpose": "Use the ROS diagrams/labs to visualize nodes and interfaces; redraw the data flow in Sentinel-R terms."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "ROS 2 Jazzy · Quality of Service settings",
+            "https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html"
+          ],
+          [
+            "ROS 2 Jazzy · Executors and callback scheduling",
+            "https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Executors.html"
+          ]
+        ],
+        "workedCheck": [
+          "/scan is a topic because scans repeat. SaveMap is a service because it is a short request with a response. NavigateToPose is an action because it can take time and needs feedback and cancellation.",
+          "Detection confidence belongs in the published detection message. A configurable minimum-confidence threshold belongs in a node parameter.",
+          "Choose the interface from lifetime and interaction: stream, bounded request/response, long-running task, or configuration."
+        ],
+        "firstPass": "Imagine the robot needs live laser readings, to save a map, to drive to a goal, and to adjust a detector threshold. Guess which are continuous, one-shot, or long-running, and who initiates each.",
+        "firstPassQuestions": [
+          "Does this happen once, continuously, or over a period of time?",
+          "Does the requester need a reply, ongoing updates, or a way to cancel?",
+          "Who should own the setting or decision, and who only needs to read it?"
+        ]
+      }
+    ],
+    "resume": "After this checkpoint, resume at Level 1 lesson 1.18 (Turtle Round-Up); do 1.18–1.21 for the capstone, then 1.22 is an optional project before Level 2.",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+  },
+  "debugChecks": [
+    "If a node or topic is missing, first confirm the Jazzy environment is sourced inside the expected Distrobox and both processes use the same ROS_DOMAIN_ID; then check node list, topic list and publisher/subscriber types.",
+    "If a topic exists but no data arrives, verify the publisher is active, the message types match, and QoS settings are compatible. Use service/action introspection for those interface types rather than expecting them in topic echo."
+  ],
+  "evidence": [
+    "Save the node/interface sketch with node names, message types and arrow direction.",
+    "Capture ros2 node list plus ros2 topic info/echo for the publisher/subscriber pair; keep the output showing message type and live publisher/subscriber counts."
+  ]
+}

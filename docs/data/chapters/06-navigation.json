@@ -1,0 +1,250 @@
+{
+  "id": "06",
+  "slug": "navigation",
+  "title": "Build a map, then navigate in it",
+  "tag": "SLAM · Nav2",
+  "intro": "Mapping, localization and navigation are related jobs with different inputs and outputs. Learn the handoff between them.",
+  "what": "An occupancy grid classifies cells as free, occupied or unknown. SLAM estimates both the robot trajectory and a map. Localization estimates pose in a map that already exists. Nav2 combines a map or costmap, a planner, a controller and recovery behaviors to reach goals while avoiding obstacles.",
+  "why": "Separating these jobs makes failures diagnosable. If a path crosses a wall, inspect the map and costmap. If the robot marker drifts, inspect localization and TF. If the planned path is good but the robot deviates, inspect control and odometry.",
+  "terms": [
+    [
+      "SLAM",
+      "Simultaneous Localization and Mapping."
+    ],
+    [
+      "Occupancy grid",
+      "A raster map whose cells represent free, occupied or unknown space."
+    ],
+    [
+      "Costmap",
+      "A planning grid with obstacle and traversal costs, often inflated around hazards."
+    ],
+    [
+      "Planner / controller",
+      "The planner chooses a route; the controller computes motion to follow it."
+    ],
+    [
+      "Recovery",
+      "A behavior used when navigation gets stuck or encounters an error."
+    ]
+  ],
+  "steps": [
+    "Start with a small static world and teleoperate while building a 2D LiDAR map.",
+    "Save the map, restart the simulation and localize against that saved map.",
+    "Use Nav2 to send one goal, then inspect the global path, local costmap and velocity commands.",
+    "Repeat with a blocked corridor and observe which layer reports the obstacle."
+  ],
+  "done": "The robot can map once, relocalize after restart and reach goals; you can identify whether a failure came from map, localization, planning or control.",
+  "resources": [
+    [
+      "Nav2 concepts",
+      "https://docs.nav2.org/getting_started/index.html"
+    ],
+    [
+      "SLAM in ROS2 · beginner Medium explainer",
+      "https://medium.com/@sadhanasharma0026/slam-in-ros2-7a4b5207628f"
+    ],
+    [
+      "Nav2 Jazzy autonomous navigation video",
+      "https://www.youtube.com/watch?v=YzTMROP4qos"
+    ],
+    [
+      "SLAM mapping · Jazzy video",
+      "https://www.youtube.com/watch?v=TL_UyEli0FE"
+    ],
+    [
+      "SLAM overview video by Cyrill Stachniss",
+      "https://www.youtube.com/watch?v=0I30M6yTklo"
+    ],
+    [
+      "Mobile robotics training",
+      "https://www.ipb.uni-bonn.de/online-training-robotics/index.html"
+    ]
+  ],
+  "quiz": {
+    "question": "You already have a saved map and want the robot's current pose in it. Which task is that?",
+    "options": [
+      "Localization",
+      "Mapping",
+      "Object classification"
+    ],
+    "answer": 0,
+    "explanation": "Localization estimates the robot pose relative to a known map. Mapping builds the map; SLAM estimates both together."
+  },
+  "preparation": {
+    "steps": [
+      {
+        "topic": "Understand maps and localization before launching Nav2",
+        "course": "Course prerequisite: Level 2 lessons 2.13–2.16 and project 2.20; the course does not teach SLAM or Nav2",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "Keep map, localization and SLAM distinct before launching a stack: the map describes the world, localization estimates pose, and SLAM estimates map and pose together.",
+        "concept": "Occupancy grids discretize space and store uncertain evidence. Odometry predicts motion but drifts. Range observations constrain pose; SLAM estimates trajectory and map together.",
+        "courseCoverage": "2.13–2.16 and optional project 2.20 provide the mobile-base, LiDAR and odometry prerequisites. The course explicitly excludes SLAM and Nav2, so this chapter adds that theory track.",
+        "projectUse": "sentinel_navigation uses slam_toolbox to map, localization for map→odom, then Nav2 to plan/control. Correct sensors, odometry and frames precede tuning.",
+        "workByHand": "Draw a 5×5 grid and a laser beam. Mark free/occupied evidence; shift the robot pose slightly and predict how the scan lands differently.",
+        "mathTopics": [
+          {
+            "name": "Grid discretization",
+            "description": "A continuous map is represented by cells; resolution trades detail against memory and compute."
+          },
+          {
+            "name": "Occupancy probability",
+            "description": "A cell stores uncertain free/occupied evidence, not an unquestionable binary fact.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · conditional probability",
+                "url": "https://www.khanacademy.org/math/statistics-probability/probability-library/e",
+                "purpose": "Refresh how evidence changes a probability. Imagine successive laser observations as evidence about whether a map cell is free or occupied; a single reading is not certainty."
+              }
+            ]
+          },
+          {
+            "name": "Localization and SLAM",
+            "description": "Localization estimates pose against a map; SLAM estimates pose and map together, so their errors interact."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "WATCH",
+            "label": "Cyrill Stachniss · SLAM explained in 5 minutes",
+            "url": "https://www.youtube.com/watch?v=0I30M6yTklo",
+            "purpose": "Watch this five-minute SLAM overview first, then continue with the detailed mapping lectures on the official training page."
+          },
+          {
+            "kind": "READ",
+            "label": "Cyrill Stachniss · online mobile robotics lectures",
+            "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
+            "purpose": "On this page, follow Occupancy Grid (five-minute overview, then lecture) → Bayes Filter → Introduction to SLAM. Draw what each observation changes."
+          },
+          {
+            "kind": "ARTICLE",
+            "label": "Medium · SLAM in ROS 2, beginner overview",
+            "url": "https://medium.com/@sadhanasharma0026/slam-in-ros2-7a4b5207628f",
+            "purpose": "Read this project narrative for the checkpoint; identify the physical/modeling decision being made and why."
+          },
+          {
+            "kind": "WATCH",
+            "label": "3Blue1Brown · Bayes theorem, visually",
+            "url": "https://www.youtube.com/watch?v=HZGCoVF3YvM",
+            "purpose": "Watch the linked Bayes theorem visual; identify prior, evidence and posterior, then connect the update to information gain."
+          }
+        ],
+        "implementationReferences": [],
+        "workedCheck": [
+          "A laser ray marks cells it passes through as free evidence and its valid endpoint as occupied evidence; cells beyond the endpoint remain unknown.",
+          "Move the robot pose and the ray origin/direction change in map coordinates, so a different set of cells receives evidence. The scan is meaningful only with its timestamped sensor-to-map transform.",
+          "There is no unique cell list without a grid resolution, origin, beam angle and range. Your sketch is consistent if it distinguishes free path, occupied endpoint and unknown space."
+        ],
+        "firstPass": "Sketch a robot, a few laser rays, nearby obstacles, and a small map. Predict what changes in the map if the robot’s estimated position shifts slightly.",
+        "firstPassQuestions": [
+          "Which cells does each ray pass through, and where does it end?",
+          "What changes in the map if the robot’s position estimate moves?",
+          "What could make two scans of the same room land in different places?"
+        ]
+      },
+      {
+        "topic": "Read planner costs as an optimization problem",
+        "course": "No ROS2Lab lesson: Nav2 and SLAM are outside this course.",
+        "courseUrl": "",
+        "why": "A planner optimizes over a world representation. Understand search scores and obstacle costs to explain why a route changes.",
+        "concept": "A* ranks candidates with f=g+h. Costmaps penalize areas near obstacles; inflation encodes clearance. A local controller follows the global path within motion limits.",
+        "courseCoverage": "No ROS2Lab lesson covers SLAM or Nav2. Learn grid/search/localization theory here, then map it to Nav2 concepts, planners, costmaps and controllers.",
+        "projectUse": "sentinel_navigation compares routes after changing footprint, inflation and obstacle weights; save map, parameters and goal for each run.",
+        "workByHand": "Use this weighted graph: S→A costs 1, S→B costs 4, A→B costs 1, A→G costs 7 and B→G costs 1. Use h(A)=2, h(B)=1 and h(G)=0; trace A* to G with a frontier and came-from map, then compare with BFS. Next, on a 5×5 grid, inflate one obstacle cell and explain how clearance can change a route.",
+        "mathTopics": [
+          {
+            "name": "Graph search",
+            "description": "A* uses f(n)=g(n)+h(n): cost so far plus an estimate of remaining cost.",
+            "resources": [
+              {
+                "kind": "READ + INTERACT",
+                "label": "Red Blob Games · visual A* introduction",
+                "url": "https://www.redblobgames.com/pathfinding/a-star/introduction.html",
+                "purpose": "Explore the interactive BFS, Dijkstra and A* diagrams. Trace the frontier, visited set and came-from links; notice that the data structure changes from a FIFO queue to a priority queue."
+              }
+            ]
+          },
+          {
+            "name": "Heuristics",
+            "description": "An admissible h never overestimates remaining cost and preserves shortest-path guarantees.",
+            "resources": [
+              {
+                "kind": "READ + CODE",
+                "label": "Red Blob Games · A* implementation guide",
+                "url": "https://www.redblobgames.com/pathfinding/a-star/implementation.html",
+                "purpose": "After the visual explanation, follow the implementation for queues, costs and heuristics. Implement a tiny grid search before configuring a Nav2 planner."
+              }
+            ]
+          },
+          {
+            "name": "Costmaps and clearance",
+            "description": "Obstacle inflation adds a safety penalty; more clearance can make paths longer or infeasible."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "WATCH",
+            "label": "Cyrill Stachniss · A* motion planning lecture",
+            "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
+            "purpose": "Find Robot Motion Planning using A*; trace g, h and f on the same grid as the pencil exercise."
+          },
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · mobile robot localization/planning/control teaching page",
+            "url": "https://pagesperso.ls2n.fr/~kermorgant-o/teaching.html",
+            "purpose": "Open the Mobile Robots section/slides; focus on motion constraints, planning and control diagrams."
+          },
+          {
+            "kind": "WATCH",
+            "label": "Modern Robotics · Chapter 10: Motion Planning",
+            "url": "https://modernrobotics.northwestern.edu/chapters/chapter10/",
+            "purpose": "Optional deeper theory: watch graph search, grid planning and configuration-space obstacles after the A* lesson; relate robot footprint to free configuration space."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "Nav2 concepts and tutorials",
+            "https://docs.nav2.org/"
+          ],
+          [
+            "Nav2 behavior and configuration guides",
+            "https://docs.nav2.org/configuration/index.html"
+          ]
+        ],
+        "workedCheck": [
+          "At S, A has g=1,h=2,f=3 and B has g=4,h=1,f=5, so A is expanded first.",
+          "From A, the route to B improves to g=2,f=3; the route to G through A has g=8,f=8. Expand B next, then reach G with total cost 3 on S→A→B→G.",
+          "Breadth-first search uses a FIFO queue and minimizes edge count when all edges have equal cost. Dijkstra/A* use a priority queue because edge costs differ; A* ranks with f=g+h.",
+          "On the grid, obstacle inflation adds a clearance penalty around occupied cells. A resulting path depends on the grid, footprint and inflation settings, so inspect the costmap before blaming the search formula."
+        ],
+        "firstPass": "Draw two possible routes around an obstacle: one short, one with more clearance. What costs or risks might a planner consider? Mark what you do not know how to quantify.",
+        "firstPassQuestions": [
+          "What makes a route good besides being short?",
+          "How might your choice change if an obstacle moves or a corridor gets narrower?",
+          "Which trade-offs can you describe in words but cannot yet put into numbers?"
+        ]
+      }
+    ],
+    "resume": "Robots in Motion v2 does not cover SLAM or Nav2. Continue with the linked Nav2/SLAM lessons; return to course Level 4 lesson 4.1 only if you add a pan-tilt unit or arm.",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+  },
+  "equations": [
+    [
+      "T_map_base = T_map_odom T_odom_base",
+      "Localization and odometry combine to place the robot in the map."
+    ],
+    [
+      "J(path) = Σᵢ cost(cellᵢ)",
+      "A planner searches for a route with low accumulated cost; obstacle inflation changes those costs."
+    ]
+  ],
+  "debugChecks": [
+    "If Nav2 rejects a goal, check the saved map origin/resolution, localization pose and map→odom→base_link TF chain first.",
+    "If a path exists but the robot will not follow it, inspect footprint, obstacle layers, inflation/costmap, local controller output and action result separately."
+  ],
+  "evidence": [
+    "Keep the map image and YAML, then capture a successful reload/localization after restarting simulation.",
+    "Save one goal run with global path, local costmap and result; also record the blocked-corridor failure and which layer reported it."
+  ]
+}

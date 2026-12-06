@@ -1,0 +1,245 @@
+{
+  "id": "05",
+  "slug": "sensors",
+  "title": "Treat sensor readings as evidence",
+  "tag": "signals · state estimation",
+  "intro": "Sensors are noisy, delayed and incomplete. Estimation combines their evidence with a motion model.",
+  "what": "Wheel encoders infer motion from wheel rotation but accumulate slip error. An IMU measures angular velocity and acceleration, but small biases accumulate when integrated. LiDAR measures ranges to surfaces. A state-space model names what the robot wants to estimate (state x), what it commands (input u), and what sensors observe (measurement z). In discrete time, a simple model is xₖ₊₁ = f(xₖ,uₖ) + process noise, zₖ = h(xₖ) + measurement noise. A filter uses these models and uncertainty assumptions to combine prediction with measurements; an EKF is one common nonlinear estimator.",
+  "why": "A robot that trusts one imperfect sensor too much can drift, jitter or misclassify an obstacle. Knowing each sensor's limitations tells you what can be fused and how to evaluate the resulting estimate.",
+  "terms": [
+    [
+      "Noise",
+      "Random variation around a measurement."
+    ],
+    [
+      "Bias",
+      "A persistent offset that does not average away."
+    ],
+    [
+      "Odometry",
+      "A local motion estimate, often derived from wheel encoders."
+    ],
+    [
+      "State-space model",
+      "A description of state, control input and measured output over time."
+    ],
+    [
+      "State estimation",
+      "Inferring pose or motion from a model and noisy observations."
+    ],
+    [
+      "Covariance",
+      "A numerical description of uncertainty and correlation."
+    ]
+  ],
+  "steps": [
+    "Record raw encoder, IMU and simulator ground-truth data while driving repeatable paths.",
+    "Plot each signal over time; identify drift, bias, jitter and timing differences.",
+    "Add one simple filter and compare lag and noise before trying sensor fusion.",
+    "Only fuse sources with correct timestamps, frames and understood covariance."
+  ],
+  "done": "You can show one repeatable plot where raw and filtered estimates differ, and explain what information the filter assumes.",
+  "resources": [
+    [
+      "Kalman filter, 5 minutes",
+      "https://www.youtube.com/watch?v=o_HW6GnLqvg"
+    ],
+    [
+      "State Estimation for Robotics",
+      "https://www.cambridge.org/core/books/state-estimation-for-robotics/00E53274A2F1E6CC1A55CA5C3D1C9718"
+    ],
+    [
+      "ROS 2 sensor messages · Jazzy",
+      "https://docs.ros.org/en/jazzy/p/sensor_msgs/"
+    ]
+  ],
+  "quiz": {
+    "question": "Which sensor issue tends to accumulate when wheel rotation is integrated into position?",
+    "options": [
+      "Wheel slip and scale error",
+      "Camera pixel color",
+      "Map file size"
+    ],
+    "answer": 0,
+    "explanation": "Small wheel radius errors and slip alter the inferred travel distance each step, so position error accumulates over time."
+  },
+  "preparation": {
+    "steps": [
+      {
+        "topic": "Learn how noise and bias differ",
+        "course": "Level 2 lessons 2.15–2.16: LiDAR data and measured motion; revisit 2.20 project for pose-versus-odometry comparison",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "Sensor values are evidence with limitations. Learn noise and bias so a poor model is not mistaken for a software bug.",
+        "concept": "Noise varies sample to sample; bias shifts readings together. Encoders accumulate scale/slip error, gyros integrate bias, and simulator truth provides a reference.",
+        "courseCoverage": "2.15 introduces LiDAR scans; 2.16 compares commanded open-loop motion with measured motion; optional project 2.20 explicitly compares Gazebo pose and odometry.",
+        "projectUse": "sentinel_state_estimation records encoder, IMU and truth streams with timestamps; plots expose bias, drift and scatter before filtering.",
+        "workByHand": "Record ten stationary readings. Estimate mean/spread, add a constant offset to all, and explain why more samples reduce noise but not bias.",
+        "mathTopics": [
+          {
+            "name": "Mean and spread",
+            "description": "The mean estimates a sample’s centre; variance and standard deviation describe scatter.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · summarizing quantitative data",
+                "url": "https://www.khanacademy.org/math/statistics-probability/summarizing-quantitative-data",
+                "purpose": "Practice mean, variance and standard deviation, including the difference between a population and a sample. Apply them to stationary sensor readings and keep bias separate from random spread."
+              }
+            ]
+          },
+          {
+            "name": "Noise versus bias",
+            "description": "Random noise varies around truth; persistent bias shifts readings and will not disappear by averaging."
+          },
+          {
+            "name": "Residual over time",
+            "description": "measurement−reference plotted against time reveals scatter, constant offset or accumulating drift."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "WATCH",
+            "label": "Cyrill Stachniss · Kalman filter in 5 minutes",
+            "url": "https://www.youtube.com/watch?v=o_HW6GnLqvg",
+            "purpose": "Watch the linked five-minute Kalman overview as a preview. The statistics lesson beside it is the math prerequisite; do the full filter derivation in the next study step."
+          },
+          {
+            "kind": "READ",
+            "label": "Robots in Motion v2 syllabus and learning outcomes",
+            "url": "https://www.ros2lab.com/course/robots-in-motion-v2/missions-v3/syllabus/index.html",
+            "purpose": "Read the lesson names and learning outcome for this level; use them to connect the theory to the hands-on check."
+          },
+          {
+            "kind": "WATCH",
+            "label": "StatQuest · mean, variance and standard deviation",
+            "url": "https://www.youtube.com/watch?v=SzZ6GpcfoQY",
+            "purpose": "Watch the mean/variance explanation, then calculate a small sensor sample by hand."
+          }
+        ],
+        "implementationReferences": [],
+        "workedCheck": [
+          "For a concrete check, use readings 10, 11, 9, 10, 10, 9, 11, 10, 10, 10. Their mean is 10; the squared deviations sum to 4.",
+          "Population variance is 4/10=0.4 and population standard deviation is about 0.632. Sample variance is 4/9≈0.444 and sample standard deviation is about 0.667; state which convention you use.",
+          "Adding +5 to every reading changes the mean to 15 but leaves variance and standard deviation unchanged. That constant shift is bias; more samples do not remove it.",
+          "A stationary sensor with a drifting mean suggests bias or drift; scatter around a stable mean suggests random noise. Compare against a reference before naming the cause."
+        ],
+        "firstPass": "Imagine taking repeated sensor readings while the robot is completely still. Sketch the readings you expect if the sensor is noisy, biased, or both; note what averaging might fix.",
+        "firstPassQuestions": [
+          "If you repeat the same measurement, what variation would you expect?",
+          "Would averaging help if readings scatter around the truth? What if they are all shifted?",
+          "What reference could tell you whether the sensor is consistently wrong?"
+        ]
+      },
+      {
+        "topic": "Build intuition for state estimation",
+        "course": "Optional Level 1 lesson 1.G3: record and replay a bag; use the sensor and odometry skills from Level 2",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "State estimation combines a motion prediction with uncertain measurements. Learn probability first; an EKF API cannot validate its assumptions or frames.",
+        "concept": "State is what you want to know; controls predict change; sensors observe noisily. Bayesian filtering balances prediction/evidence by uncertainty. Kalman is linear-Gaussian; EKF locally linearizes nonlinear models.",
+        "courseCoverage": "Optional 1.G3 records/replays a bag. Level 2 supplies LiDAR and odometry comparison; the course does not derive IMU fusion or EKF design.",
+        "projectUse": "sentinel_state_estimation validates wheel odometry and IMU separately, then fuses them into odom→base_link; global corrections stay in localization.",
+        "workByHand": "First explain P(x|z) ∝ P(z|x)P(x) in words. For a scalar Gaussian update, use prior x=0 m with variance P=4 m² and measurement z=2 m with variance R=1 m². Calculate K=P/(P+R), the updated mean x+K(z−x), and updated variance (1−K)P; explain why the more certain source gets more weight.",
+        "mathTopics": [
+          {
+            "name": "State and measurement models",
+            "description": "State x is what we estimate, input u predicts its change, and measurement z is noisy evidence.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · random variables, expected value and variance",
+                "url": "https://www.khanacademy.org/math/probability/random-variables-topic",
+                "purpose": "Review discrete and continuous random variables, distributions, expected value and variance before assigning uncertainty to a predicted state or sensor measurement."
+              }
+            ]
+          },
+          {
+            "name": "Bayes and uncertainty",
+            "description": "Bayes’ rule is P(x|z) ∝ P(z|x)P(x): posterior belief combines prior and evidence. Covariance stores uncertainty and correlation.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · conditional probability and independence",
+                "url": "https://www.khanacademy.org/math/statistics-probability/probability-library/e",
+                "purpose": "Work conditional probability and tree-diagram exercises, then state which quantity is prior, likelihood and posterior. This makes a sensor update interpretable instead of formula memorization."
+              },
+              {
+                "kind": "WATCH",
+                "label": "Khan Academy · Bayes theorem visualized",
+                "url": "https://www.khanacademy.org/math/probability/probability-and-combinatorics-topic/probability_combinatorics/v/bayes-theorem-visualized",
+                "purpose": "Watch the short visual derivation after practicing conditional probability. Use the chapter’s sensor example to explain how new evidence changes a prior belief."
+              },
+              {
+                "kind": "WATCH",
+                "label": "Khan Academy · covariance and the regression line",
+                "url": "https://www.khanacademy.org/math/statistics-probability/describing-relationships-quantitative-data/regression-library/v/covariance-and-the-regression-line",
+                "purpose": "Build intuition for positive, negative and near-zero covariance. A Kalman covariance matrix extends this idea to uncertainty and correlation across several state variables."
+              }
+            ]
+          },
+          {
+            "name": "Kalman and EKF update",
+            "description": "A filter predicts, compares with a measurement and corrects by confidence; an EKF locally linearizes nonlinear models."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "READ",
+            "label": "Cyrill Stachniss · Kalman filter and EKF lecture",
+            "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
+            "purpose": "On the linked page, follow Probability Primer, Bayes Filter, then Kalman/EKF; derive prediction and correction before filter configuration."
+          },
+          {
+            "kind": "READ",
+            "label": "State Estimation for Robotics · textbook",
+            "url": "https://www.cambridge.org/core/books/state-estimation-for-robotics/00E53274A2F1E6CC1A55CA5C3D1C9718",
+            "purpose": "Use this as a theory companion for state and measurement models; bayes and uncertainty; kalman and ekf update; note the assumptions the Sentinel-R build relies on."
+          },
+          {
+            "kind": "WATCH",
+            "label": "3Blue1Brown · Bayes theorem, visually",
+            "url": "https://www.youtube.com/watch?v=HZGCoVF3YvM",
+            "purpose": "Watch the linked Bayes theorem visual; identify prior, evidence and posterior, then connect the update to information gain."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "ROS 2 sensor message definitions",
+            "https://docs.ros.org/en/jazzy/p/sensor_msgs/"
+          ]
+        ],
+        "workedCheck": [
+          "Bayes says posterior ∝ likelihood × prior: update what you believed using how likely the observation is under each hypothesis.",
+          "For the scalar Gaussian example, K=P/(P+R)=4/(4+1)=0.8.",
+          "Updated mean is x+K(z−x)=0+0.8(2−0)=1.6 m. Updated variance is (1−K)P=0.2×4=0.8 m².",
+          "The measurement gets more weight because its variance is smaller. This is a scalar, linear-Gaussian example; an EKF also linearizes nonlinear motion/measurement functions."
+        ],
+        "firstPass": "A robot has an earlier position estimate and a new sensor measurement that disagree. Sketch how you might combine them, and mark which one you would trust more in two different cases.",
+        "firstPassQuestions": [
+          "What could make the earlier estimate trustworthy or unreliable?",
+          "What could make the new measurement trustworthy or unreliable?",
+          "How should your answer change if one source becomes much less certain?"
+        ]
+      }
+    ],
+    "resume": "The course covers LiDAR in lesson 2.15, but not IMU fusion/EKF. If you have not done it, resume at optional project 2.20; then use the linked state-estimation material for Sentinel-R.",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+  },
+  "equations": [
+    [
+      "s² = (1/(N−1)) Σ(zᵢ−z̄)²",
+      "Sample variance measures spread around the mean; standard deviation is its square root."
+    ],
+    [
+      "P = E[(x−x̄)(x−x̄)ᵀ]",
+      "Covariance represents uncertainty and correlation between components of the estimated state."
+    ]
+  ],
+  "debugChecks": [
+    "If the estimate jumps or diverges, verify frames and timestamps before changing filter gains; compare each raw sensor against simulator truth while stationary and on a repeatable path.",
+    "Check covariance units and whether values describe variance (units squared). Unrealistically tiny measurement noise can make a filter over-trust a sensor; bias will not vanish by averaging."
+  ],
+  "evidence": [
+    "Save a rosbag or CSV with raw encoder, IMU and simulator truth data plus timestamps and frame IDs.",
+    "Keep raw-versus-filtered plots, filter/noise parameters and a short note explaining which signal is biased, noisy or delayed."
+  ]
+}

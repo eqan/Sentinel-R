@@ -1,0 +1,258 @@
+{
+  "id": "04",
+  "slug": "drive",
+  "title": "Turn wheel speeds into robot motion",
+  "tag": "kinematics · control",
+  "intro": "A differential-drive robot has two independently driven wheels. Change their relative speeds and the robot curves.",
+  "what": "For wheel radius r, track width b, and left/right wheel angular speeds ωL and ωR, the ideal body speed is v = r(ωR + ωL)/2 and yaw rate is ω = r(ωR − ωL)/b. Pose evolves as ẋ = v cos θ, ẏ = v sin θ and θ̇ = ω. This is kinematics: it predicts motion from geometry, without explaining the forces that cause it. A PID wheel controller compares measured wheel speed with its target: proportional action reacts to current error, integral action reduces persistent offset, and derivative action reacts to how quickly error changes. Derivative action can amplify sensor noise.",
+  "equations": [
+    [
+      "v = r(ωR + ωL) / 2",
+      "Forward speed is the average of the wheel rim speeds."
+    ],
+    [
+      "ω = r(ωR − ωL) / b",
+      "Yaw rate depends on the wheel speed difference and track width."
+    ],
+    [
+      "ẋ = v cos θ ·  ẏ = v sin θ ·  θ̇ = ω",
+      "Integrate these rates over time to update the planar robot pose."
+    ]
+  ],
+  "why": "These equations connect motor commands to expected pose change. They also give a baseline for checking odometry. Real wheels slip and motors have limits, so measured motion will differ; feedback control reduces the error.",
+  "terms": [
+    [
+      "Wheel radius r",
+      "Distance from the axle to the wheel tread."
+    ],
+    [
+      "Track width b",
+      "Distance between the left and right wheel contact centers."
+    ],
+    [
+      "Kinematics",
+      "Geometry of motion without modeling the forces that cause it."
+    ],
+    [
+      "Dynamics",
+      "How forces, mass, inertia, friction and actuators produce motion."
+    ],
+    [
+      "PID",
+      "P reacts to present error; I accumulates persistent error; D reacts to changing error."
+    ]
+  ],
+  "steps": [
+    "Write a small pose integrator and test equal wheel speeds, opposite speeds and one stationary wheel.",
+    "Calibrate wheel radius and track width against straight and in-place-turn trials.",
+    "Add wheel velocity control and compare commanded velocity with measured encoder velocity.",
+    "Plot requested and observed pose; tune PID only after units, axes and signs are correct."
+  ],
+  "done": "Equal wheel speeds move straight, opposite wheel speeds turn in place, and the interactive model below follows the same equations.",
+  "resources": [
+    [
+      "Mobile robots, Modern Robotics",
+      "https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-1-wheeled-mobile-robots/"
+    ],
+    [
+      "ros2_control documentation · Jazzy",
+      "https://control.ros.org/jazzy/"
+    ],
+    [
+      "ROS 2 Jazzy: Zero to MoveIt 2 · lesson map",
+      "https://www.ros2lab.com/zero-to-moveit2.html"
+    ],
+    [
+      "ros2_control from scratch · Jazzy video",
+      "https://www.youtube.com/watch?v=uaF3Sx1JKzY"
+    ]
+  ],
+  "quiz": {
+    "question": "For an ideal differential-drive robot, what happens when the left and right wheels turn at equal speed?",
+    "options": [
+      "It moves straight",
+      "It turns in place",
+      "It cannot move"
+    ],
+    "answer": 0,
+    "explanation": "Equal wheel speeds make the difference term zero, so yaw rate is zero. The average wheel speed sets forward velocity."
+  },
+  "preparation": {
+    "steps": [
+      {
+        "topic": "Derive differential-drive motion from wheel geometry",
+        "course": "Level 2 lessons 2.13–2.16: DiffDrive, Gazebo worlds, LiDAR and open-loop motion; then Level 3 lesson 3.1 introduces ros2_control",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "Wheel geometry determines which motions the base can make. Derive wheel-to-body motion before tuning or debugging a command topic.",
+        "concept": "Each wheel rim speed is radius × angular speed. The average moves forward; the difference turns. Equal speeds go straight, opposite speeds turn in place, one stopped wheel makes an arc.",
+        "courseCoverage": "2.13 drives my_bot with DiffDrive, bridge and teleop; 2.14 adds a world; 2.15 adds LiDAR; 2.16 drives an open-loop square. Then study 3.1 Why ros2_control before its controller setup.",
+        "projectUse": "sentinel_description supplies wheel radius/separation and axes; sentinel_control configures diff_drive_controller; Gazebo motion is checked against prediction.",
+        "workByHand": "Use r=0.05 m, b=0.30 m, ωL=4 rad/s and ωR=6 rad/s. Calculate rim speeds, forward speed and yaw rate; predict turn direction.",
+        "mathTopics": [
+          {
+            "name": "Angular-to-linear speed",
+            "description": "Wheel rim speed is v=rω, converting rad/s and metres into m/s.",
+            "resources": [
+              {
+                "kind": "WATCH + PRACTICE",
+                "label": "Khan Academy · AP/College Physics 1",
+                "url": "https://www.khanacademy.org/science/ap-college-physics-1",
+                "purpose": "In Unit 5, study connecting linear and rotational motion. Derive v=rω with units, then use the wheel radius to interpret encoder angular velocity as rim speed."
+              }
+            ]
+          },
+          {
+            "name": "Differential-drive kinematics",
+            "description": "The wheel-speed average determines forward motion; the difference divided by track width determines yaw rate."
+          },
+          {
+            "name": "Planar trigonometry",
+            "description": "At heading θ, body-forward speed resolves into ẋ=v cosθ and ẏ=v sinθ.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · Trigonometry",
+                "url": "https://www.khanacademy.org/math/trigonometry",
+                "purpose": "Practice resolving a speed vector at heading θ into x and y components. Check the signs in all four quadrants before tracing robot motion."
+              }
+            ]
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "READ",
+            "label": "Modern Robotics · wheeled mobile robots (video and notes)",
+            "url": "https://modernrobotics.northwestern.edu/chapters/chapter13/",
+            "purpose": "Study Modern Robotics 13.1 on wheeled mobile robots; follow the wheel constraint and odometry derivation before the controller."
+          },
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · mobile robot control/planning slides",
+            "url": "https://box.ec-nantes.fr/index.php/s/bibJomHsJQbd3d6",
+            "purpose": "Open the Mobile Robots section/slides; focus on motion constraints, planning and control diagrams."
+          },
+          {
+            "kind": "WATCH",
+            "label": "3Blue1Brown · vectors and linear algebra intuition",
+            "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+            "purpose": "Watch early Essence of Linear Algebra episodes on vectors, linear combinations, basis and transformations; redraw a Sentinel-R frame change."
+          }
+        ],
+        "implementationReferences": [],
+        "workedCheck": [
+          "Left rim speed is rω_L=0.05×4=0.20 m/s; right rim speed is rω_R=0.05×6=0.30 m/s.",
+          "Forward speed is v=(0.20+0.30)/2=0.25 m/s.",
+          "Yaw rate is ω=0.05(6−4)/0.30=0.333 rad/s. With the stated convention, positive yaw is counter-clockwise, so the faster right wheel turns the robot left.",
+          "Check units: radius times rad/s yields m/s; dividing the wheel-speed difference by track width yields 1/s, equivalent to rad/s."
+        ],
+        "firstPass": "Draw two drive wheels and predict what the robot does when both spin equally, one spins faster, or they spin in opposite directions. Mark your assumed forward direction.",
+        "firstPassQuestions": [
+          "What should happen if both wheels move at the same speed?",
+          "What changes when one wheel moves faster, or when they move in opposite directions?",
+          "How might wheel size or the distance between wheels change the motion?"
+        ]
+      },
+      {
+        "topic": "Connect kinematics to control and ros2_control",
+        "course": "Level 3 lessons 3.1–3.6: why ros2_control, controller tag/YAML, start/debug and Gazebo integration",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "Motion evolves over time and actuators do not respond perfectly. Learn integration and feedback before changing gains.",
+        "concept": "Pose integrates velocity. A controller compares target/measured wheel speed; P, I and D respond to present, accumulated and changing error. ros2_control supplies interfaces/lifecycle around the control problem.",
+        "courseCoverage": "3.1 motivates ros2_control; 3.2 adds the tag; 3.3 configures joint_state_broadcaster/diff_drive_controller; 3.4 starts them; 3.5 debugs with the CLI; 3.6 uses the same stack in Gazebo. Arm lessons 3.7–3.9 can wait.",
+        "projectUse": "sentinel_control configures controller_manager/diff_drive_controller; compare /cmd_vel, /odom and wheel states with versioned gains.",
+        "workByHand": "Use the previous wheel example over Δt=0.1 s at θ=0 to estimate pose change. Then treat x′=v and v′=a: from x₀=0 m, v₀=1 m/s, a=0.2 m/s² and Δt=0.1 s, use forward Euler to calculate x₁ and v₁. Repeat as two half-steps and compare. Finally, with target 5 and measured 4 rad/s, calculate error and say what P/I/D reacts to.",
+        "mathTopics": [
+          {
+            "name": "Numerical integration",
+            "description": "Pose is updated in short time steps, e.g. xₖ₊₁≈xₖ+v cosθ Δt; this approximates continuous motion.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · Calculus 1: derivatives and integrals",
+                "url": "https://www.khanacademy.org/math/calculus-1",
+                "purpose": "Review derivatives as instantaneous rates and Unit 6 integrals/Riemann sums as accumulated change. Work the motion examples before treating odometry integration as a library call."
+              },
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · first-order differential equations and Euler method",
+                "url": "https://www.khanacademy.org/math/differential-equations/first-order-differential-equations",
+                "purpose": "Study slope fields and Euler’s method. Use x′=v and v′=a to see how a continuous motion model becomes small numerical updates, and how step size changes the approximation."
+              }
+            ]
+          },
+          {
+            "name": "Feedback error",
+            "description": "e=target−measured gives the signal a controller is trying to reduce."
+          },
+          {
+            "name": "PID terms",
+            "description": "P uses current error, I accumulates past error, and D responds to its rate; noise and saturation affect tuning.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · Calculus 1",
+                "url": "https://www.khanacademy.org/math/calculus-1",
+                "purpose": "Review derivative and integral units: the derivative describes how fast error changes, while the integral accumulates error over time. Then use Brian Douglas to connect those ideas to PID control."
+              }
+            ]
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "WATCH",
+            "label": "Brian Douglas · PID control video series",
+            "url": "https://www.youtube.com/watch?v=UR0hOmjaHp0",
+            "purpose": "Watch the PID explanation before changing gains; identify target, measurement, error and each term’s role."
+          },
+          {
+            "kind": "READ",
+            "label": "Robots in Motion v2 · course lesson map",
+            "url": "https://www.ros2lab.com/course/robots-in-motion-v2/missions-v3/syllabus/index.html",
+            "purpose": "Open the course syllabus and use the Level 3 lesson names to connect the motion/control model to controller-manager and Gazebo exercises."
+          },
+          {
+            "kind": "WATCH",
+            "label": "3Blue1Brown · calculus: rates and accumulation",
+            "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr",
+            "purpose": "Watch early Essence of Calculus episodes on derivative as rate and integral as accumulation; connect velocity to pose change."
+          },
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · mobile robot control labs (advanced MATLAB/Simulink supplement)",
+            "url": "https://github.com/oKermorgant/mobro_control",
+            "purpose": "Open the Mobile Robots section/slides; focus on motion constraints, planning and control diagrams."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "ros2_control Jazzy documentation",
+            "https://control.ros.org/jazzy/"
+          ]
+        ],
+        "workedCheck": [
+          "From the wheel calculation, v=0.25 m/s and ω=0.333 rad/s. At θ=0 and Δt=0.1 s, the first-order pose step is Δx=vΔt=0.025 m, Δy=0, Δθ=ωΔt≈0.0333 rad.",
+          "For x′=v and v′=a, explicit Euler uses the old velocity for position: v₁=1+0.2×0.1=1.02 m/s and x₁=0+1×0.1=0.10 m.",
+          "Two half-steps give x=0.05 m after the first step, then x=0.05+1.01×0.05=0.1005 m; v ends at 1.02 m/s. The smaller step is closer to the exact x=0.101 m.",
+          "With target 5 and measured 4 rad/s, error is +1 rad/s. The proportional output is Kₚe; I and D magnitudes cannot be found without error history, time step, and gains.",
+          "Reducing the step usually improves this simple Euler approximation but costs more computation; it does not fix a wrong motion model."
+        ],
+        "firstPass": "Sketch how a requested robot velocity could become wheel commands and how measured wheel motion might correct errors. Mark where you think the controller and simulator fit.",
+        "firstPassQuestions": [
+          "What is requested, and what can actually be measured?",
+          "How could the system notice that actual motion differs from requested motion?",
+          "Where might a delay, wrong sign, or unavailable measurement interrupt the loop?"
+        ]
+      }
+    ],
+    "resume": "After the drive checkpoint, do optional Level 2 project 2.20. Level 3 lessons 3.7–3.9 are arm-specific: defer them while building the mobile base, then return for full course completion; 3.10 is an optional controller-debugging project.",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+  },
+  "debugChecks": [
+    "If a positive command turns the wrong way, verify left/right wheel signs and joint axes, then check ω=(v_R−v_L)/b with the chosen convention.",
+    "If straight distance or turn angle is wrong, measure wheel radius and track width separately. Do not tune PID to conceal bad geometry or encoder signs."
+  ],
+  "evidence": [
+    "Keep a table of straight, in-place-turn and arc trials with commanded/measured wheel speeds, wheel radius and track width.",
+    "Save a pose/odometry plot and write down the wheel-sign convention and calibration values used."
+  ]
+}

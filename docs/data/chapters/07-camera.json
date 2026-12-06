@@ -1,0 +1,199 @@
+{
+  "id": "07",
+  "slug": "camera",
+  "title": "Turn an image pixel into a 3D target",
+  "tag": "RGB-D · camera geometry",
+  "intro": "Object detection gives an image location. Depth and camera calibration let you estimate where the object is in 3D.",
+  "what": "A pinhole camera maps a 3D point (X,Y,Z) to a pixel using focal lengths and principal point: u = fx·X/Z + cx, v = fy·Y/Z + cy. With optical-axis depth Z, invert the equations: X = (u−cx)Z/fx and Y = (v−cy)Z/fy. This point is still in the camera optical frame; TF2 transforms it into base or map coordinates. Check your depth camera's units and whether its depth represents optical-axis Z or radial range.",
+  "equations": [
+    [
+      "Xc = (u − cx)Z / fx",
+      "Horizontal position in the camera optical frame."
+    ],
+    [
+      "Yc = (v − cy)Z / fy",
+      "Vertical position in the camera optical frame; image v grows downwards."
+    ],
+    [
+      "Zc = depth(u,v)",
+      "Depth supplies distance along the optical axis for this pinhole back-projection."
+    ]
+  ],
+  "why": "A bounding box alone cannot guide the robot to an object because it contains no metric distance. RGB-D depth provides range, camera intrinsics provide ray direction, and TF provides the relationship to the moving robot.",
+  "terms": [
+    [
+      "Intrinsics",
+      "Focal lengths and principal point describing projection inside the camera."
+    ],
+    [
+      "Extrinsics",
+      "The camera pose relative to another frame."
+    ],
+    [
+      "Depth",
+      "Distance from the camera to a visible surface, with sensor-specific conventions."
+    ],
+    [
+      "Optical frame",
+      "Camera axes: x right, y down, z forward."
+    ],
+    [
+      "Calibration",
+      "Estimating camera parameters and checking their accuracy."
+    ]
+  ],
+  "steps": [
+    "Start with a colored object or fiducial marker so detection is predictable.",
+    "Read CameraInfo and aligned depth; verify encoding, units, timestamp and optical frame.",
+    "Back-project a selected pixel to 3D, then transform the point with TF2.",
+    "Publish a visualization marker and compare its position with the simulator's known object pose."
+  ],
+  "done": "A target detected in the image appears at a plausible 3D location in RViz, and its error against simulator ground truth is measured.",
+  "resources": [
+    [
+      "OpenCV camera calibration",
+      "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+    ],
+    [
+      "Gazebo Harmonic sensors",
+      "https://gazebosim.org/docs/harmonic/sensors/"
+    ]
+  ],
+  "quiz": {
+    "question": "You know a target's image pixel and its depth. What else is needed to recover a metric 3D point?",
+    "options": [
+      "Camera intrinsics",
+      "The robot's route planner",
+      "A map color palette"
+    ],
+    "answer": 0,
+    "explanation": "Camera intrinsics convert pixel offsets into viewing-ray angles. Depth supplies distance along that ray."
+  },
+  "preparation": {
+    "steps": [
+      {
+        "topic": "See the pinhole camera geometry",
+        "course": "Use Level 2 lessons 2.1–2.9 and 2.15 for frames, sensor mounting and Gazebo data; the course does not teach RGB-D projection",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "A pixel gives a direction through the camera, not a 3D location. Understand projection before consuming depth or sending a target to the robot.",
+        "concept": "The pinhole model maps a 3D point to pixels using focal lengths/principal point. Depth turns a pixel ray into a 3D point; calibration estimates camera parameters.",
+        "courseCoverage": "2.1–2.9 provide frame/model setup and 2.10–2.15 add Gazebo integration and LiDAR. This transfers sensor/TF skills; the course does not teach RGB-D or pinhole projection.",
+        "projectUse": "sentinel_perception back-projects into camera_optical_frame, then TF2 converts to base_link/map; axes, calibration and depth units must be explicit.",
+        "workByHand": "Use fx=fy=500 px, (cx,cy)=(320,240), pixel (370,290), Z=2 m. Calculate X=(u−cx)Z/fx and Y=(v−cy)Z/fy; explain the ray.",
+        "mathTopics": [
+          {
+            "name": "Pinhole projection",
+            "description": "Similar triangles give u=fxX/Z+cx and v=fyY/Z+cy: 3D points project to pixels."
+          },
+          {
+            "name": "Camera intrinsics",
+            "description": "fx/fy are focal lengths in pixels; cx/cy locate the principal point."
+          },
+          {
+            "name": "Depth back-projection",
+            "description": "With depth Z, recover X=(u−cx)Z/fx and Y=(v−cy)Z/fy; without depth a pixel only defines a ray."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · Vision for Robotics materials and syllabus",
+            "url": "https://pagesperso.ls2n.fr/~kermorgant-o/teaching.html",
+            "purpose": "Open Vision for Robotics; focus on perspective transforms and calibration, then connect the equations to the camera model."
+          },
+          {
+            "kind": "READ",
+            "label": "Richard Szeliski · Computer Vision: Algorithms and Applications",
+            "url": "https://szeliski.org/Book/",
+            "purpose": "Read the camera-model/calibration section; draw the image plane, ray and principal point before using OpenCV."
+          },
+          {
+            "kind": "WATCH",
+            "label": "3Blue1Brown · vectors and coordinate transformations",
+            "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+            "purpose": "Watch early Essence of Linear Algebra episodes on vectors, linear combinations, basis and transformations; redraw a Sentinel-R frame change."
+          }
+        ],
+        "implementationReferences": [],
+        "workedCheck": [
+          "u−c_x=370−320=50 px and v−c_y=290−240=50 px.",
+          "X=50×2/500=0.20 m and Y=50×2/500=0.20 m, so the optical-frame point is (0.20,0.20,2.0) m.",
+          "Optical-frame x points right, y down and z forward. A positive image y offset therefore gives positive optical Y; a robot body frame uses a different convention.",
+          "The pixel alone defines a ray. Depth supplies scale; intrinsics and depth units must match the image."
+        ],
+        "firstPass": "Draw a camera looking at a target at the image center, then move the target to the right side. Sketch the rays and predict how image position and depth relate to 3D location.",
+        "firstPassQuestions": [
+          "What direction does a pixel represent when viewed from the camera?",
+          "What changes when the target moves sideways in the image?",
+          "What extra information would you need to turn a direction into a 3D location?"
+        ]
+      },
+      {
+        "topic": "Calibrate, back-project and change frames",
+        "course": "Revisit Level 2 lessons 2.1–2.2 for TF and 2.10–2.15 for simulated sensors",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "After deriving a camera point, account for calibration, depth convention and robot transform. Validate each error source separately.",
+        "concept": "Depth can mean optical-axis Z or radial range; image y usually points down. Recover the optical-frame point first, then transform it and compare against simulator truth.",
+        "courseCoverage": "Revisit 2.1–2.2 for TF and 2.10–2.15 for model/sensor integration. Use the lessons to mount and publish a sensor; derive pixel-to-3D geometry from the vision sources.",
+        "projectUse": "sentinel_perception validates known simulated points at multiple pixels/depths before publishing stamped target poses.",
+        "workByHand": "Hold depth fixed and move a target right from image center; predict X. Double depth at the same pixel offset and show how X/Y scale.",
+        "mathTopics": [
+          {
+            "name": "Optical frame conventions",
+            "description": "Camera optical axes are x right, y down, z forward; body axes use a different convention."
+          },
+          {
+            "name": "Rigid transforms",
+            "description": "Convert the back-projected point into base_link/map using the stamped camera transform."
+          },
+          {
+            "name": "Error growth with range",
+            "description": "Because metric X/Y scale with Z, fixed pixel error causes larger positional error at greater depth."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · Vision for Robotics course page",
+            "url": "https://pagesperso.ls2n.fr/~kermorgant-o/teaching.html",
+            "purpose": "Open Vision for Robotics; focus on perspective transforms and calibration, then connect the equations to the camera model."
+          },
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · camera calibration lab templates",
+            "url": "https://github.com/oKermorgant/ecn_calib",
+            "purpose": "Open Vision for Robotics; focus on perspective transforms and calibration, then connect the equations to the camera model."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "OpenCV · camera calibration and projection",
+            "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
+          ]
+        ],
+        "workedCheck": [
+          "At fixed Z and intrinsics, X and Y are proportional to pixel offset from the principal point.",
+          "Moving the pixel right increases u−c_x and therefore X. Moving it down increases v−c_y and therefore optical-frame Y.",
+          "Doubling Z doubles both back-projected X and Y for the same pixel offset: (0.20,0.20,2.0) m becomes (0.40,0.40,4.0) m in this example.",
+          "This proportionality assumes the depth value is optical-axis Z. If the sensor reports radial range, first convert range along the camera ray."
+        ],
+        "firstPass": "Sketch camera, robot, and map frames. Predict what information calibration and TF each provide when converting a depth pixel into a map-frame target position.",
+        "firstPassQuestions": [
+          "What can the pixel tell you, and what does depth add?",
+          "What does camera calibration describe about the image?",
+          "What else must be known to express the point relative to the map, and at what time?"
+        ]
+      }
+    ],
+    "resume": "RGB-D projection is outside the course. Continue with the linked camera geometry references; resume the course at Level 4 lesson 4.1 only for a moving pan-tilt joint or arm.",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+  },
+  "debugChecks": [
+    "If depth is zero or the target jumps in depth, check image/depth alignment, CameraInfo, depth encoding and units, and whether the value is optical Z or radial range.",
+    "If the marker is plausible in camera view but wrong in the world, check timestamped camera-to-base/map transform and compare one known simulator object pose."
+  ],
+  "evidence": [
+    "Save one source image with CameraInfo/depth details and a 3D target marker in the camera and world views.",
+    "Record the back-projected coordinates, frame/timestamp and position error against the known simulator object pose."
+  ]
+}

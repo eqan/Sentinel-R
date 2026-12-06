@@ -1,0 +1,238 @@
+{
+  "id": "02",
+  "slug": "robot-model",
+  "title": "Describe the machine before driving it",
+  "tag": "URDF · RViz · Gazebo",
+  "intro": "Give the robot a body, joints and sensors in a model that visualization and simulation tools can understand.",
+  "what": "URDF describes a robot as links connected by joints. A link has visual geometry, collision geometry and inertial properties; a joint defines how two links can move relative to each other. Xacro helps generate reusable URDF. RViz displays robot state and sensor data. Gazebo simulates a world, physics, actuators and sensors.",
+  "why": "Bad geometry or joint axes make every later result confusing: wheels may spin in place, collisions may be missed, and sensor data may come from the wrong location. A staged model gives you a visible object to validate before adding autonomy.",
+  "terms": [
+    [
+      "Link",
+      "A rigid body such as the chassis or a sensor mount."
+    ],
+    [
+      "Joint",
+      "A connection that defines relative motion and its axis."
+    ],
+    [
+      "Inertia",
+      "How mass is distributed and how strongly a body resists rotation."
+    ],
+    [
+      "URDF / Xacro",
+      "Robot structure in XML, optionally generated with macros."
+    ],
+    [
+      "RViz / Gazebo",
+      "RViz visualizes ROS data; Gazebo simulates a physical world."
+    ]
+  ],
+  "steps": [
+    "Start with a chassis, two driven wheels and a caster. Give links simple shapes and plausible mass and inertia.",
+    "Add a LiDAR link and a fixed camera link at measured offsets from the chassis. Add a pan-tilt joint only after the mobile base works.",
+    "Use robot_state_publisher and RViz to check the model and its joints before launching physics.",
+    "Spawn it in Gazebo Harmonic after the geometry checks; verify wheel contact and joint axes. Add sensor plugins and validate sensor topics in the later sensor checkpoint."
+  ],
+  "done": "The same robot model appears in RViz and Gazebo, its wheels rotate around the intended axes, the sensor frames are placed where measured, and it spawns without visibly sinking or floating.",
+  "resources": [
+    [
+      "ROS 2 Jazzy URDF tutorials",
+      "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/URDF/URDF-Main.html"
+    ],
+    [
+      "Gazebo Harmonic tutorials",
+      "https://gazebosim.org/docs/harmonic/tutorials/"
+    ],
+    [
+      "Jazzy mobile robot build series · Part 1 (Medium)",
+      "https://medium.com/@affan905/building-a-robot-in-ros-2-from-scratch-part-1-the-chassis-the-wheels-and-a-fight-with-gazebo-2c859b03a119"
+    ],
+    [
+      "Jazzy mobile robot in Gazebo video",
+      "https://www.youtube.com/watch?v=campHHAPtyg"
+    ]
+  ],
+  "quiz": {
+    "question": "Which tool simulates contact, gravity and sensor behavior in a world?",
+    "options": [
+      "RViz",
+      "Gazebo",
+      "A URDF file by itself"
+    ],
+    "answer": 1,
+    "explanation": "Gazebo runs the physics and sensor simulation. RViz visualizes ROS data, and URDF describes the robot structure."
+  },
+  "preparation": {
+    "steps": [
+      {
+        "topic": "Sketch the robot as rigid links and joints",
+        "course": "Level 2 lessons 2.1–2.9: TF in RViz, URDF links/joints, Xacro and robot_state_publisher",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "The simulator only answers useful questions when the model describes a meaningful robot. Understand geometry and frames before writing the file format.",
+        "concept": "A link is a rigid body; a joint defines relative motion. A joint origin is a transform. Xacro reuses dimensions; it cannot decide whether the geometry is correct.",
+        "courseCoverage": "2.1–2.2 frames and the TF tree; 2.3–2.6 links, joints and the mobile base; 2.7–2.8 robot_state_publisher/package launch; 2.9 Xacro. The drawing should explain the model before XML does.",
+        "projectUse": "sentinel_description defines chassis, wheels, caster, LiDAR and camera links. Control and perception depend on its dimensions, names and axes.",
+        "workByHand": "Draw chassis top/side views. Mark x-forward/y-left/z-up, origins, wheel axes, sensor offsets, lengths in metres and joint angles in radians.",
+        "mathTopics": [
+          {
+            "name": "Vectors and coordinate frames",
+            "description": "A vector has direction and magnitude in a named frame; write the frame and unit beside every dimension.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · Linear algebra: vectors and spaces",
+                "url": "https://www.khanacademy.org/math/linear-algebra",
+                "purpose": "Work through vector components, magnitude, unit vectors and coordinate bases. These are the ingredients used to describe a link or sensor offset in a named robot frame."
+              }
+            ]
+          },
+          {
+            "name": "Radians and trigonometry",
+            "description": "Radians are arc length divided by radius; 2π radians is a full turn and ROS joint limits use radians.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · Trigonometry",
+                "url": "https://www.khanacademy.org/math/trigonometry",
+                "purpose": "Refresh radians, the unit circle, sine and cosine. Practice converting a joint angle and resolving a length into x/y offsets before editing URDF origins."
+              }
+            ]
+          },
+          {
+            "name": "Rigid transforms",
+            "description": "A joint origin relates child and parent frames by rotation plus translation."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · manipulator geometry slides",
+            "url": "https://box.ec-nantes.fr/index.php/s/dIUhdgOsbYAloFf",
+            "purpose": "Study the direct-geometric-model, link and joint-frame illustrations; redraw the Sentinel-R chain and label transforms."
+          },
+          {
+            "kind": "WATCH",
+            "label": "3Blue1Brown · visual linear algebra playlist",
+            "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+            "purpose": "Watch early Essence of Linear Algebra episodes on vectors, linear combinations, basis and transformations; redraw a Sentinel-R frame change."
+          },
+          {
+            "kind": "READ",
+            "label": "Khan Academy · unit circle and radians",
+            "url": "https://www.khanacademy.org/math/trigonometry/v/unit-circle-definition-of-trig-functions-1",
+            "purpose": "Work through the unit-circle/radian lesson; use sine and cosine to predict direction in the robot frame."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "ROS 2 Jazzy · URDF tutorials",
+            "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/URDF/URDF-Main.html"
+          ]
+        ],
+        "workedCheck": [
+          "There is no unique drawing without Sentinel-R dimensions. Check that every length has metres, every joint angle has radians, and each offset is measured in the named parent frame.",
+          "For the common body convention, x points forward, y left and z up. A wheel spins about its axle; confirm its axis and sign in RViz instead of assuming left and right signs match.",
+          "Check geometry with three separate questions: does the visual look right, does the collision shape match occupied space, and is the inertial origin/mass plausible?"
+        ],
+        "firstPass": "Draw a rough robot from above and the side. Place the body, wheels, camera, and any moving joint where you think they belong; mark axes or dimensions you are unsure about.",
+        "firstPassQuestions": [
+          "Which parts are fixed together, and which parts need to move?",
+          "Where does the robot touch the ground, and where should its sensors look?",
+          "What directions or measurements would someone need to reproduce your drawing?"
+        ]
+      },
+      {
+        "topic": "Give geometry, collision and mass a physical meaning",
+        "course": "Level 2 lessons 2.10–2.12: Gazebo and ROS 2, inertia/collision tags, and spawning the robot",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "After the kinematic shape is right, add physical properties so simulation predicts gravity, contact and rotation. Appearance, collision and inertia serve different purposes.",
+        "concept": "Visual geometry is appearance; collision geometry determines contact; mass/inertia determine response to forces. Simple collision shapes are useful if they preserve the robot footprint.",
+        "courseCoverage": "2.10 Gazebo/RViz and ROS integration; 2.11 inertia/collision tags; 2.12 spawning by hand and launch. Watch what each physical property changes in simulation.",
+        "projectUse": "sentinel_description and sentinel_bringup provide mass, inertia, collision and spawn setup; these affect wheel contact and controller experiments.",
+        "workByHand": "Approximate the chassis as a 5 kg uniform rectangle, 0.40 m × 0.30 m. Calculate I_z=m(L²+W²)/12; explain how moving the battery changes it.",
+        "mathTopics": [
+          {
+            "name": "Mass and units",
+            "description": "Mass is measured in kg and lengths in m; rotational inertia uses kg·m².",
+            "resources": [
+              {
+                "kind": "WATCH + PRACTICE",
+                "label": "Khan Academy · AP/College Physics 1",
+                "url": "https://www.khanacademy.org/science/ap-college-physics-1",
+                "purpose": "Use Unit 1 for position/velocity/acceleration, Unit 2 for forces and friction, and Unit 5 for torque and rotational motion. Work the lessons with units; these physical quantities affect Gazebo contacts and wheel response."
+              }
+            ]
+          },
+          {
+            "name": "Moment of inertia",
+            "description": "For a uniform rectangle I_z=m(L²+W²)/12; I=Σmᵢrᵢ² explains why mass farther from the axis resists turning more.",
+            "resources": [
+              {
+                "kind": "WATCH + PRACTICE",
+                "label": "Khan Academy · rotational dynamics and inertia",
+                "url": "https://www.khanacademy.org/science/ap-college-physics-1",
+                "purpose": "Focus on Unit 5: rotational kinematics, torque, rotational inertia and τ=Iα. Keep OpenStax beside it for the more detailed moment-of-inertia derivation."
+              }
+            ]
+          },
+          {
+            "name": "Collision footprint",
+            "description": "The collision outline approximates occupied space and later becomes a navigation clearance boundary."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "READ",
+            "label": "OpenStax · 10.5 Calculating Moments of Inertia",
+            "url": "https://openstax.org/books/university-physics-volume-1/pages/10-5-calculating-moments-of-inertia",
+            "purpose": "Read the point-mass definition, rectangular-body examples and parallel-axis theorem. Use them to derive why moving the battery changes chassis inertia before approximating it in URDF."
+          },
+          {
+            "kind": "ARTICLE",
+            "label": "Medium · build the chassis and wheels step by step",
+            "url": "https://medium.com/@affan905/building-a-robot-in-ros-2-from-scratch-part-1-the-chassis-the-wheels-and-a-fight-with-gazebo-2c859b03a119",
+            "purpose": "Read this project narrative for the checkpoint; identify the physical/modeling decision being made and why."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "Gazebo Harmonic tutorials",
+            "https://gazebosim.org/docs/harmonic/tutorials/"
+          ]
+        ],
+        "workedCheck": [
+          "I_z = m(L²+W²)/12 = 5(0.40²+0.30²)/12 = 5(0.16+0.09)/12 = 1.25/12 ≈ 0.1042 kg·m².",
+          "The parallel-axis idea is I = Σmᵢrᵢ²: moving battery mass farther from the rotation axis increases its contribution to yaw inertia.",
+          "Do not substitute the visual mesh bounding box blindly; use the actual mass distribution or a justified approximation."
+        ],
+        "firstPass": "Picture the same chassis with its battery moved from the middle to one end. Before calculating, predict how its resistance to turning and behavior might change. Sketch your reasoning.",
+        "firstPassQuestions": [
+          "What changes when the battery moves, and what stays the same?",
+          "Would the robot resist turning more or less if more mass sat farther from its center?",
+          "Which parts of your model are measured, and which are only rough assumptions?"
+        ]
+      }
+    ],
+    "resume": "Complete the Chapter 03 frame checkpoint next, then resume the course at Level 2 lesson 2.13 (DiffDrive and teleoperation).",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+  },
+  "equations": [
+    [
+      "T_parent_child = [[R, t], [0, 1]]",
+      "The joint origin gives the child link pose relative to its parent."
+    ],
+    [
+      "I ≈ Σ mᵢ rᵢ²",
+      "A useful intuition: moving mass farther from the rotation axis increases rotational inertia."
+    ]
+  ],
+  "debugChecks": [
+    "If the model sinks or floats, check spawn height, collision geometry, inertial origin, mass and inertia; a visual mesh does not determine contact physics.",
+    "If a wheel axis is wrong, inspect joint parent/child, origin, axis and limits in RViz before changing Gazebo physics or controller gains."
+  ],
+  "evidence": [
+    "Keep an RViz view with link/joint frames visible and a matching Gazebo spawn screenshot.",
+    "Record the URDF/Xacro check and the wheel-axis/contact checks; note any mass, inertia or geometry assumptions."
+  ]
+}

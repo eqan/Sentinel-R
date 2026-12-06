@@ -1,0 +1,273 @@
+{
+  "id": "08",
+  "slug": "active-inspection",
+  "title": "Move to improve the observation",
+  "tag": "active perception · mission logic",
+  "intro": "Sentinel-R's distinctive behavior is to choose a useful observation pose and try again when the evidence is weak.",
+  "what": "A candidate viewpoint is a robot pose from which the target may be visible. Generate feasible candidates, reject collisions, then score remaining options for visibility, camera angle, distance and expected information. Navigate to one, capture another observation and update the target's confidence or uncertainty. For the first version, move the mobile base; a pan-tilt camera can refine the view later.",
+  "why": "A close pose can still be poor if the object is occluded or viewed from an unhelpful angle. Selecting an informative pose makes perception part of the robot's decision loop. Begin with a transparent hand-designed score; learning methods can wait until you have a reliable baseline.",
+  "terms": [
+    [
+      "Viewpoint",
+      "A position and orientation chosen to observe a target."
+    ],
+    [
+      "Occlusion",
+      "A surface blocking part or all of the target from the camera."
+    ],
+    [
+      "Confidence",
+      "A model score; it is not automatically a calibrated probability."
+    ],
+    [
+      "Utility score",
+      "A weighted comparison of benefits and costs for a candidate action."
+    ],
+    [
+      "Behavior tree",
+      "A composable structure for sequencing tasks, conditions and recovery."
+    ]
+  ],
+  "steps": [
+    "Represent each target with position, type, confidence, uncertainty and inspection status.",
+    "Sample a few poses around the target and reject those outside free space or with blocked sight lines.",
+    "Score candidates with a documented rule, for example visibility + confidence − travel cost − collision risk.",
+    "Navigate to the best candidate, observe again and stop when an inspection criterion is met or ask for help."
+  ],
+  "done": "When a target is occluded or low-confidence, the robot selects another feasible pose, re-observes it and records why it stopped.",
+  "resources": [
+    [
+      "Nav2 behavior trees",
+      "https://docs.nav2.org/behavior_trees/index.html"
+    ],
+    [
+      "MoveIt 2 Setup Assistant · Jazzy video (optional pan-tilt branch)",
+      "https://www.youtube.com/watch?v=eWbAi8HUdE8"
+    ],
+    [
+      "Stachniss mobile robotics training",
+      "https://www.ipb.uni-bonn.de/online-training-robotics/index.html"
+    ]
+  ],
+  "quiz": {
+    "question": "The target is detected with low confidence because a pipe support blocks half of it. What is a useful next action?",
+    "options": [
+      "Choose a feasible viewpoint with a clearer line of sight",
+      "Report the current view as a confirmed inspection",
+      "Ignore the confidence and drive through the support"
+    ],
+    "answer": 0,
+    "explanation": "Active inspection uses the robot's motion to gather better evidence. Check candidate poses for visibility, free space and travel cost."
+  },
+  "preparation": {
+    "steps": [
+      {
+        "topic": "Represent a long-running mission as an action",
+        "course": "Optional Level 1 lessons 1.G1.1–1.G1.2: action goals, feedback and cancellation",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "A mission takes time, can fail and must be observable. Design states/transitions before choosing an action or behavior-tree API.",
+        "concept": "Inspection moves observe→select view→navigate→observe→accept/retry/stop. A state machine makes decisions explicit; an action carries goal, progress, result and cancellation.",
+        "courseCoverage": "Optional 1.G1.1–1.G1.2 teach long-running actions, feedback and cancellation. Level 2 provides the sensors and frames that the mission coordinates; Nav2 behavior trees are separate.",
+        "projectUse": "sentinel_inspection owns mission goal/result, calls Nav2 and perception, and handles timeout, cancellation and recovery explicitly.",
+        "workByHand": "Draw mission states/arrows. Label each trigger and failure path; walk one successful run and one invisible-target retry.",
+        "mathTopics": [
+          {
+            "name": "Finite-state machine",
+            "description": "A finite set of states and event-labelled transitions makes success, retry, failure and stop behavior explicit."
+          },
+          {
+            "name": "Task timing and actions",
+            "description": "An action has a goal, feedback, result and cancellation because inspection takes time; no advanced calculus is required for this model."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "WATCH",
+            "label": "TU Delft · Robot behavior design and state machines",
+            "url": "https://ocw.tudelft.nl/course-lectures/6-1-2-behaviour-design/?course_id=30708",
+            "purpose": "Watch the behavior-design lecture before the ROS action lesson. It explains state machines and how robot capabilities are coordinated into a complete behavior."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "ROS 2 Jazzy · action tutorials",
+            "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Creating-an-Action.html"
+          ],
+          [
+            "Nav2 behavior trees · concepts",
+            "https://docs.nav2.org/behavior_trees/index.html"
+          ]
+        ],
+        "workedCheck": [
+          "One valid state flow is Idle → SelectView → Navigate → Observe → Accept, with Observe → SelectView for a low-confidence target and Navigate → Recover on failure.",
+          "A navigation action reports feedback while running and a result when it ends; cancellation must lead to a safe stop state.",
+          "Set a retry limit and a terminal outcome for no safe view, repeated failure, or operator cancellation. Otherwise a retry loop can run forever.",
+          "There is no single correct diagram; every transition needs a trigger, and every failure path needs a defined outcome."
+        ],
+        "firstPass": "Draw the states you think an inspection mission needs from target discovery through reaching a viewpoint and checking the result. Add one failure or invisible-target path.",
+        "firstPassQuestions": [
+          "What event starts the mission, and what would count as completion?",
+          "What should happen if the target disappears or navigation fails?",
+          "What should the robot report while it is working, and how could an operator stop it?"
+        ]
+      },
+      {
+        "topic": "Score viewpoints with a rule you can explain",
+        "course": "Level 2 lessons 2.13–2.16 as motion/sensor prerequisites; no course lesson on active inspection",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "Viewpoint choice is optimization under uncertainty. A score matters only if each term has physical meaning and weight changes are understandable.",
+        "concept": "Trade visibility/expected information against distance/risk. Information gain is expected uncertainty reduction; a weighted score is an interpretable model, not a universal law.",
+        "courseCoverage": "The course does not teach active inspection. Reuse Level 2 motion (2.13–2.16) and sensor (2.15) exercises; build the information-gain and viewpoint-selection model here.",
+        "projectUse": "sentinel_inspection scores candidate base poses, asks Nav2 to reach one, then uses camera evidence to accept or retry the inspection.",
+        "workByHand": "Use weights (wᵥ,wᵢ,w_d,w_c)=(0.4,0.2,0.2,0.2). Score A=(V=.9,I=.4,d=.1,C=.1), B=(.7,.9,.4,.2), and C=(.8,.7,.4,.1) with S=wᵥV+wᵢI−w_d d−w_c C. Then double only wᵢ and recompute; explain why the winner can change.",
+        "mathTopics": [
+          {
+            "name": "Weighted objectives",
+            "description": "A weighted sum is meaningful only after distance, risk, visibility and information use comparable scales."
+          },
+          {
+            "name": "Entropy and information gain",
+            "description": "Entropy H=−Σp log p measures uncertainty. Expected information gain is H(before)−E[H(after observation)]; it rewards a view expected to resolve ambiguity."
+          },
+          {
+            "name": "Sensitivity to weights",
+            "description": "Changing one weight at a time reveals whether viewpoint choice is robust or arbitrary."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · mobile robot planning/control slides",
+            "url": "https://box.ec-nantes.fr/index.php/s/bibJomHsJQbd3d6",
+            "purpose": "Open the Mobile Robots section/slides; focus on motion constraints, planning and control diagrams."
+          },
+          {
+            "kind": "READ",
+            "label": "Cyrill Stachniss · localization and mobile robotics lectures",
+            "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
+            "purpose": "On the page, focus on Bayes Filter, particle-filter localization and motion-planning lessons; ask how a new viewpoint changes uncertainty."
+          },
+          {
+            "kind": "WATCH",
+            "label": "3Blue1Brown · Bayes theorem and changing beliefs",
+            "url": "https://www.youtube.com/watch?v=HZGCoVF3YvM",
+            "purpose": "Watch the linked Bayes theorem visual; identify prior, evidence and posterior, then connect the update to information gain."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "Nav2 behavior trees · implementation reference",
+            "https://docs.nav2.org/behavior_trees/index.html"
+          ]
+        ],
+        "workedCheck": [
+          "With weights (wᵥ,wᵢ,w_d,w_c)=(0.4,0.2,0.2,0.2), candidate A scores 0.4(0.9)+0.2(0.4)−0.2(0.1)−0.2(0.1)=0.40.",
+          "Candidate B scores 0.4(0.7)+0.2(0.9)−0.2(0.4)−0.2(0.2)=0.34. Candidate C scores 0.4(0.8)+0.2(0.7)−0.2(0.4)−0.2(0.1)=0.36. A wins initially.",
+          "Double only wᵢ to 0.4: A=0.48, B=0.52, C=0.50, so B wins. That change is the expected sensitivity result.",
+          "Normalize visibility, information, distance and collision terms to comparable ranges first. Weights encode priorities; they are not physical constants."
+        ],
+        "firstPass": "Sketch three possible places for the robot to inspect from. Pick one by intuition and write what helped or hurt each choice: visibility, distance, obstruction, or safety.",
+        "firstPassQuestions": [
+          "Can the camera see the target from each location?",
+          "How far, obstructed, or risky is each choice for the robot?",
+          "What new observation would you hope to gain from that viewpoint?"
+        ]
+      },
+      {
+        "topic": "Add MoveIt only for a moving camera joint or arm",
+        "course": "If adding pan-tilt or an arm, study Level 4 lessons 4.1–4.8: FK/IK, collision geometry, Setup Assistant, MoveIt and motion commands",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "MoveIt matters when a camera joint/arm moves under collision constraints. Learn geometric models before using planning setup screens.",
+        "concept": "Forward kinematics maps joint angles to camera/tool pose. Inverse kinematics asks which angles reach a pose; there can be zero, one or many solutions subject to limits/collisions.",
+        "courseCoverage": "Level 4 4.1 introduces MoveIt and FK/IK; 4.2 prepares collision geometry; 4.3–4.4 set up and inspect the generated package; 4.5–4.8 add gripper, bringup and motion commands. Do Level 3 arm-control lessons as needed first.",
+        "projectUse": "sentinel_control exposes pan/tilt joints; sentinel_inspection requests orientation only when useful. Add MoveIt when multi-joint/collision constraints justify it.",
+        "workByHand": "For a pan joint, point to target (x,y) using θ=atan2(y,x). Draw how joint axes change the camera frame before attempting inverse kinematics.",
+        "mathTopics": [
+          {
+            "name": "Forward kinematics",
+            "description": "Forward kinematics composes joint transforms: T_tool(q)=T₀₁(q₁)…Tₙ₋₁ₙ(qₙ). It maps known joint angles q to a camera/tool pose."
+          },
+          {
+            "name": "Inverse kinematics",
+            "description": "Inverse kinematics solves T_tool(q)=T_goal. A target can have zero, one or multiple joint solutions; numerical solvers improve a guess iteratively."
+          },
+          {
+            "name": "Jacobian and constraints",
+            "description": "Locally, Δx≈J(q)Δq relates small joint changes to tool motion. Singularities, joint limits and collision geometry constrain valid solutions."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · manipulator geometry and kinematics slides",
+            "url": "https://box.ec-nantes.fr/index.php/s/dIUhdgOsbYAloFf",
+            "purpose": "Study the direct-geometric-model, link and joint-frame illustrations; redraw the Sentinel-R chain and label transforms."
+          },
+          {
+            "kind": "READ",
+            "label": "Modern Robotics · rigid transforms and forward kinematics",
+            "url": "https://modernrobotics.northwestern.edu/chapters/chapter3/",
+            "purpose": "Study Chapter 3.2 rotation matrices and 3.3 homogeneous transforms; derive a transform and its inverse by hand."
+          },
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · manipulator modeling labs",
+            "url": "https://github.com/oKermorgant/ecn_manip",
+            "purpose": "Study the direct-geometric-model, link and joint-frame illustrations; redraw the Sentinel-R chain and label transforms."
+          },
+          {
+            "kind": "WATCH",
+            "label": "Modern Robotics · Chapter 4: Forward Kinematics",
+            "url": "https://modernrobotics.northwestern.edu/chapters/chapter4/",
+            "purpose": "Watch 4.1.1–4.1.2 and the Forward Kinematics Example. Derive how joint angles compose into a camera/tool pose."
+          },
+          {
+            "kind": "WATCH",
+            "label": "Modern Robotics · Chapter 5: Jacobians",
+            "url": "https://modernrobotics.northwestern.edu/chapters/chapter5/",
+            "purpose": "For the deeper branch, study the Space/Body Jacobian and singularities sections to understand local joint-to-motion sensitivity."
+          },
+          {
+            "kind": "WATCH",
+            "label": "Modern Robotics · Chapter 6: Inverse Kinematics",
+            "url": "https://modernrobotics.northwestern.edu/chapters/chapter6/",
+            "purpose": "Watch Inverse Kinematics of Open Chains and 6.2 Numerical Inverse Kinematics; connect reachability, multiple solutions and iterative solving to MoveIt."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "MoveIt 2 Jazzy tutorials",
+            "https://moveit.picknik.ai/main/doc/tutorials/tutorials.html"
+          ]
+        ],
+        "workedCheck": [
+          "For a planar target at (x,y)=(3,4), pan angle θ=atan2(4,3)≈0.927 rad≈53.13° from +x.",
+          "That solves one ideal revolute pan angle only. A real camera target also needs a frame transform, joint limits, collision checks and possibly tilt.",
+          "Forward kinematics predicts where a chosen joint angle points; inverse kinematics finds joint angles for a desired pose. A pan-only atan2 example is not a general manipulator IK solver."
+        ],
+        "firstPass": "Imagine the camera is on a pan joint. Sketch what changes when the camera rotates versus when the robot base moves. Mark when a simple angle calculation might work and when it might not.",
+        "firstPassQuestions": [
+          "What changes when only the camera joint moves, and what changes when the base moves?",
+          "Which directions can the joint reach, and what might block it?",
+          "When might one angle be enough, and when would several joints interact?"
+        ]
+      }
+    ],
+    "resume": "For a mobile-base-only mission, continue to the evaluation checkpoint. If adding pan-tilt or an arm, return to the Level 3 arm lessons, then take Level 4 lessons 4.1–4.11; project 4.12 is optional.",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+  },
+  "equations": [
+    [
+      "S(q)=wᵥV(q)+wᵢI(q)−w_d d(q)−w_c C(q)",
+      "A transparent score balances visibility and information against travel distance and collision risk."
+    ]
+  ],
+  "debugChecks": [
+    "If the mission retries forever, inspect action result/cancel handling, state-transition triggers and retry limits; give every failure a terminal or recovery path.",
+    "If a selected view cannot be reached, validate the target frame, free-space check and collision/visibility constraints before changing score weights."
+  ],
+  "evidence": [
+    "Save a mission event log showing selected view, navigation result, observation confidence, retry/accept decision and stop reason.",
+    "Include one successful inspection and one failure/retry path so the state transitions can be reviewed."
+  ]
+}

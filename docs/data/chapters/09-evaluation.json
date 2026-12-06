@@ -1,0 +1,205 @@
+{
+  "id": "09",
+  "slug": "evaluation",
+  "title": "Prove what the robot can do",
+  "tag": "experiments · reporting",
+  "intro": "A convincing robotics project measures behavior across repeatable trials, including cases where the robot fails.",
+  "what": "Define metrics that match the mission: target precision and recall, navigation success, collision count, localization error, inspection time and uncertainty. Run a baseline and change one factor at a time, such as sensor noise or controller gains. Store configuration and rosbag data so another person can reproduce a run.",
+  "why": "A single successful video cannot show whether the system is reliable or why it succeeded. Repeated, controlled experiments separate a genuine improvement from a lucky run and reveal the conditions where the robot needs help.",
+  "terms": [
+    [
+      "Precision",
+      "Of reported detections, the fraction that are correct."
+    ],
+    [
+      "Recall",
+      "Of true targets, the fraction the robot detected."
+    ],
+    [
+      "Localization error",
+      "Difference between estimated and reference pose."
+    ],
+    [
+      "Baseline",
+      "A simpler method used as a comparison point."
+    ],
+    [
+      "Reproducibility",
+      "Enough recorded setup and data for another run to be compared fairly."
+    ]
+  ],
+  "steps": [
+    "Write down a small set of metrics and how each one is computed.",
+    "Run the same scenarios several times and preserve maps, parameters and recorded topics.",
+    "Compare one changed condition against a baseline; include failures and uncertainty.",
+    "Generate a report with target locations, evidence snapshots, confidence, trajectory and inspection status."
+  ],
+  "done": "A reader can reproduce at least one comparison and tell from your report where the robot succeeded, failed and lacked enough evidence.",
+  "resources": [
+    [
+      "ROS 2 Jazzy rosbag tutorial",
+      "https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data.html"
+    ],
+    [
+      "Nav2 concepts and metrics context",
+      "https://docs.nav2.org/getting_started/index.html"
+    ],
+    [
+      "Modern Robotics: mobile robots",
+      "https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-1-wheeled-mobile-robots/"
+    ]
+  ],
+  "quiz": {
+    "question": "What is the strongest way to claim that a controller change improved navigation?",
+    "options": [
+      "Compare repeated runs against a baseline using the same scenarios",
+      "Show the best looking run",
+      "Increase the number of dashboard colors"
+    ],
+    "answer": 0,
+    "explanation": "Repeated trials against a baseline reveal whether the change consistently affects a measured outcome instead of one lucky run."
+  },
+  "preparation": {
+    "steps": [
+      {
+        "topic": "Learn to record and replay evidence",
+        "course": "Optional Level 1 lesson 1.G3: bags; optional 1.G5: package and launch tests; Level 2 outcome: compare Gazebo pose with odometry",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "A successful demo is not reliability evidence. Record synchronized inputs/outcomes so behavior can be explained and reproduced.",
+        "concept": "A rosbag records time-stamped messages. A repeatable experiment also needs map, parameters, initial pose, goal and simulator setup.",
+        "courseCoverage": "Optional 1.G3 records/replays bags; 1.G5 adds package/launch tests. Level 2 teaches comparing Gazebo pose and odometry, making a repeatable measurement possible.",
+        "projectUse": "sentinel_bringup provides repeatable launches; record /tf, /odom, /scan, camera and mission results to replay failures.",
+        "workByHand": "Write a run sheet. At matched timestamps subtract estimated pose from Gazebo truth; retain x/y/heading residual signs.",
+        "mathTopics": [
+          {
+            "name": "Residuals",
+            "description": "Subtract a reference from an estimate only when both use the same coordinate frame."
+          },
+          {
+            "name": "Timestamp matching",
+            "description": "Compare values from the same time; stale TF or sensor data creates false error."
+          },
+          {
+            "name": "Experimental controls",
+            "description": "Record initial pose/map/parameters and vary one factor to explain differences."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "READ",
+            "label": "Robots in Motion v2 · full course syllabus",
+            "url": "https://www.ros2lab.com/course/robots-in-motion-v2/missions-v3/syllabus/index.html",
+            "purpose": "Read the lesson names and learning outcome for this level; use them to connect the theory to the hands-on check."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "ROS 2 Jazzy · rosbag record and playback",
+            "https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data.html"
+          ]
+        ],
+        "workedCheck": [
+          "A reproducible run sheet includes software/world version, map, parameters, initial pose, goal, random seed if used, sensor topics and timestamps.",
+          "Compare estimate and simulator truth at matched timestamps and in the same frame. For example, e_x=x_est−x_truth; keep the sign as well as the magnitude.",
+          "Record failed runs too. Without initial conditions and configuration, a rosbag alone may not explain why a run changed."
+        ],
+        "firstPass": "Plan a pretend simulation run. Sketch or list what you would record so you can later compare the robot’s estimated motion with what Gazebo says actually happened.",
+        "firstPassQuestions": [
+          "What settings and starting conditions would someone need to repeat the run?",
+          "Which signals should be recorded so estimated motion can be compared with simulator truth?",
+          "How will you know two measurements refer to the same time and coordinate frame?"
+        ]
+      },
+      {
+        "topic": "Choose metrics that answer a project question",
+        "course": "Level 2 outcome and project 2.20: compare Gazebo pose with odometry; use Level 3 project 3.10 for a system-debugging exercise",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "Metrics turn a claim into a checkable result. Choose one that answers a question, state units/reference and report variation over trials.",
+        "concept": "RMSE gives typical error scale and penalizes large misses; success rate is successes/attempts. Mean/std summarize variation; show failures too.",
+        "courseCoverage": "Optional project 2.20 compares odometry with truth; optional 3.10 is a controller/debugging challenge. Extend those comparisons with navigation success and target-localization error.",
+        "projectUse": "Evaluation scripts report navigation success/time, pose error and target-localization error; store each result with map/configuration.",
+        "workByHand": "For position errors 0.1, 0.1 and 0.2 m, calculate RMSE. For 2/3 successful runs, report fraction and percent; explain one more failure. Then say what additional repeated trials and an interval would be needed before claiming the success rate generalizes.",
+        "mathTopics": [
+          {
+            "name": "Euclidean norm",
+            "description": "The 2D norm combines x/y residuals into distance: ||e||=√(eₓ²+eᵧ²)."
+          },
+          {
+            "name": "RMSE",
+            "description": "RMSE=√[(1/N)Σ||eᵢ||²] gives typical error in metres and emphasizes large misses."
+          },
+          {
+            "name": "Mean, spread and success proportion",
+            "description": "Summarize repeated runs, report trial count and retain failures alongside the success proportion.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · confidence intervals",
+                "url": "https://www.khanacademy.org/math/statistics-probability/estimation-in-statistics/confidence-intervals",
+                "purpose": "Study intervals for a mean and a proportion. Use this after calculating RMSE and success rate to report uncertainty across repeated trials, and avoid strong conclusions from only a few runs."
+              }
+            ]
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "READ",
+            "label": "Modern Robotics · mobile robot kinematics and odometry",
+            "url": "https://modernrobotics.northwestern.edu/chapters/chapter13/",
+            "purpose": "Study Modern Robotics 13.1 on wheeled mobile robots; follow the wheel constraint and odometry derivation before the controller."
+          },
+          {
+            "kind": "READ",
+            "label": "Cyrill Stachniss · mobile robotics and mapping lectures",
+            "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
+            "purpose": "Use the odometry/mapping lectures to understand how wheel motion becomes a trajectory estimate; StatQuest is the separate statistics primer for this chapter."
+          },
+          {
+            "kind": "WATCH",
+            "label": "StatQuest · mean, variance and standard deviation",
+            "url": "https://www.youtube.com/watch?v=SzZ6GpcfoQY",
+            "purpose": "Watch the mean/variance explanation, then calculate a small sensor sample by hand."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "ROS 2 Jazzy · testing tutorials",
+            "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Testing/Testing-Main.html"
+          ]
+        ],
+        "workedCheck": [
+          "RMSE=√((0.1²+0.1²+0.2²)/3)=√0.02≈0.141 m.",
+          "2 successes from 3 attempts is 2/3≈0.667, or 66.7%; report both the count and the percentage.",
+          "Three trials give a very uncertain success-rate estimate. Repeat the same scenario more times and show an interval before making a general reliability claim.",
+          "Keep failures in the denominator and define success before collecting data; otherwise the metric can hide missed goals or collisions."
+        ],
+        "firstPass": "Suppose you need to convince someone the robot navigates reliably. What would you measure, how many runs might you try, and what result would change your mind? Mark the uncertain parts.",
+        "firstPassQuestions": [
+          "What does success mean before the run begins?",
+          "Which failures or errors should be counted, and what would a useful comparison look like?",
+          "How many runs would make you confident, and how uncertain would a small sample leave you?"
+        ]
+      }
+    ],
+    "resume": "For full course completion, return to any deferred Level 3 arm lessons and then Level 4 lessons 4.1–4.11; Level 2 project 2.20, Level 3 project 3.10 and Level 4 project 4.12 are optional.",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+  },
+  "equations": [
+    [
+      "RMSE = √[(1/N) Σᵢ ||pᵢ−pᵢ*||²]",
+      "Root-mean-square position error summarizes distance from ground truth across N samples."
+    ],
+    [
+      "success rate = reached goals / attempted goals",
+      "Keep the numerator and denominator; a percentage alone hides how many trials were run."
+    ]
+  ],
+  "debugChecks": [
+    "If runs cannot be compared, reset the same world, map, initial pose, goal, random seed and parameters; record all attempts including failures.",
+    "If residuals look unexpectedly large, align timestamps and coordinate frames before calculating RMSE or success metrics."
+  ],
+  "evidence": [
+    "Archive the run sheet, map, parameters, simulator setup and rosbag for every attempted trial.",
+    "Publish a short baseline-versus-change report with trial count, success/failure totals, pose/target error, time and uncertainty."
+  ]
+}

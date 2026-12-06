@@ -1,0 +1,236 @@
+{
+  "id": "03",
+  "slug": "frames",
+  "title": "Give every measurement a frame",
+  "tag": "3D geometry · TF2",
+  "intro": "A position only makes sense relative to a coordinate frame. TF2 connects the chassis, sensors, odometry and map.",
+  "what": "A pose combines position and orientation. A transform describes how coordinates in one frame relate to another; homogeneous matrices make translation and rotation composable. ROS commonly uses x forward, y left and z up for body frames. Camera optical frames use x right, y down and z forward. TF2 stores time-stamped transforms so a point measured by a sensor can be expressed in another frame.",
+  "why": "Perception may locate a pipe in the camera frame, while navigation needs its location in the map. Transforming the point through the sensor mount, robot base, odometry and map prevents frame-mixing errors. REP 105's usual navigation chain is map → odom → base_link → sensor frames.",
+  "equations": [
+    [
+      "p_map = T_map_camera [p_camera; 1]",
+      "The homogeneous point is rotated and translated; the transform direction must match the coordinates you are converting."
+    ],
+    [
+      "T_A_C = T_A_B T_B_C",
+      "Compose transforms in order to move coordinates through a frame chain."
+    ],
+    [
+      "T_B_A = (T_A_B)⁻¹",
+      "Reverse a transform to express the same relationship in the opposite direction."
+    ]
+  ],
+  "terms": [
+    [
+      "Frame",
+      "A named coordinate system with an origin and axes."
+    ],
+    [
+      "Pose",
+      "A position and orientation in a stated frame."
+    ],
+    [
+      "Transform",
+      "The rotation and translation relating two frames."
+    ],
+    [
+      "TF2",
+      "ROS 2 tools and libraries for time-aware frame transforms."
+    ],
+    [
+      "map / odom",
+      "map is globally corrected; odom is locally smooth but drifts."
+    ]
+  ],
+  "steps": [
+    "Draw the frame tree on paper before writing sensor code.",
+    "Publish the fixed chassis-to-sensor transforms from the robot model.",
+    "Publish odom → base_link from odometry, then map → odom from localization or SLAM.",
+    "Use view_frames and RViz TF displays to inspect axes and query a known point in another frame."
+  ],
+  "done": "You can trace a point from camera optical coordinates to map coordinates and explain why odom can drift while map remains globally corrected.",
+  "resources": [
+    [
+      "TF2 tutorials · Jazzy",
+      "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Tf2-Main.html"
+    ],
+    [
+      "TF2 frame broadcaster · Jazzy video",
+      "https://www.youtube.com/watch?v=lEsy15oC4rM"
+    ],
+    [
+      "REP 103: coordinate conventions",
+      "https://www.ros.org/reps/rep-0103.html"
+    ],
+    [
+      "REP 105: mobile robot frames",
+      "https://www.ros.org/reps/rep-0105.html"
+    ],
+    [
+      "Modern Robotics",
+      "https://modernrobotics.northwestern.edu/"
+    ]
+  ],
+  "quiz": {
+    "question": "A depth camera reports a point. What must accompany its coordinates before another node can interpret them?",
+    "options": [
+      "The frame the point is expressed in",
+      "The robot's battery percentage",
+      "The map resolution"
+    ],
+    "answer": 0,
+    "explanation": "Coordinates are meaningful only with a frame and timestamp. TF2 can then transform that point to the frame needed by another node."
+  },
+  "preparation": {
+    "steps": [
+      {
+        "topic": "Understand what a frame and a transform mean",
+        "course": "Review Level 2 lessons 2.1–2.2: see TFs in RViz and understand the TF tree",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "Every sensor value is meaningful only from its viewpoint. Derive frame changes before asking TF2 to do them at runtime.",
+        "concept": "A frame is an origin plus oriented axes. The same point has different coordinates in different frames. A rigid transform combines rotation and translation.",
+        "courseCoverage": "2.1 shows frames in RViz and 2.2 explains the TF tree. Revisit 2.4–2.9 for how joint origins and robot_state_publisher create the transforms.",
+        "projectUse": "sentinel_description defines camera_link/optical frame; sentinel_perception transforms detections into base_link or map.",
+        "workByHand": "Take point (1,0) in a camera frame, rotate 90° counter-clockwise, then translate by (2,1). Calculate and draw the parent-frame point.",
+        "mathTopics": [
+          {
+            "name": "Coordinate basis",
+            "description": "The columns of a rotation matrix are the new frame axes expressed in the old basis.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · Linear algebra: vectors and spaces",
+                "url": "https://www.khanacademy.org/math/linear-algebra",
+                "purpose": "Study vector coordinates, unit vectors and bases; explain why the columns of a rotation matrix are the new axes expressed in the old frame."
+              }
+            ]
+          },
+          {
+            "name": "Rotation matrices",
+            "description": "R rotates vector coordinates while preserving lengths and angles; for a valid rotation R⁻¹=Rᵀ.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · matrix transformations",
+                "url": "https://www.khanacademy.org/math/linear-algebra",
+                "purpose": "Use the Matrix transformations unit to apply a rotation to a vector, compose two transformations and check what the inverse does. Draw each step before multiplying."
+              }
+            ]
+          },
+          {
+            "name": "Homogeneous coordinates",
+            "description": "A 4×4 transform combines rotation and translation to move points between rigid frames."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "LECTURE",
+            "label": "Prof. Olivier Kermorgant · manipulator geometry slides",
+            "url": "https://box.ec-nantes.fr/index.php/s/dIUhdgOsbYAloFf",
+            "purpose": "Study the direct-geometric-model, link and joint-frame illustrations; redraw the Sentinel-R chain and label transforms."
+          },
+          {
+            "kind": "READ",
+            "label": "Modern Robotics · Chapter 3 rigid-body motions and videos",
+            "url": "https://modernrobotics.northwestern.edu/chapters/chapter3/",
+            "purpose": "Study Chapter 3.2 rotation matrices and 3.3 homogeneous transforms; derive a transform and its inverse by hand."
+          },
+          {
+            "kind": "WATCH",
+            "label": "3Blue1Brown · vectors and matrices, visual series",
+            "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+            "purpose": "Watch early Essence of Linear Algebra episodes on vectors, linear combinations, basis and transformations; redraw a Sentinel-R frame change."
+          }
+        ],
+        "implementationReferences": [],
+        "workedCheck": [
+          "Rotate (1,0) counter-clockwise by 90°: R(1,0)=(0,1).",
+          "Translate by (2,1): (0,1)+(2,1)=(2,2), so the point in the parent frame is (2,2).",
+          "Changing the frame changes coordinates, not the physical point. State whether your transform maps camera coordinates into parent coordinates."
+        ],
+        "firstPass": "Draw a camera frame and a parent or world frame. Place one point in the camera frame and predict where it lands after the camera is rotated and moved. Mark which direction you consider positive.",
+        "firstPassQuestions": [
+          "Where is each frame’s origin, and which way do its axes point?",
+          "What happens to the point if you rotate the camera but do not translate it?",
+          "If you translate first and rotate second, do you expect the same result? Why?"
+        ]
+      },
+      {
+        "topic": "Compose, invert and check transforms",
+        "course": "Review Level 2 lessons 2.4–2.9: joint origins, robot_state_publisher, package and Xacro",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "why": "Transform direction/order errors cause consistently wrong behavior. Work through a chain by hand, then compare it with the published tree.",
+        "concept": "If p_B is in frame B, T_A_B converts it to A. A camera point moves camera→base_link→odom→map. Direction and timestamp are part of the data’s meaning.",
+        "courseCoverage": "Revisit 2.4–2.6 for joint origins/types, 2.7 for robot_state_publisher, 2.8 package/launch and 2.9 Xacro. These lessons show where the transform values come from.",
+        "projectUse": "sentinel_bringup publishes the model tree; sentinel_perception transforms stamped points; Nav2 receives goals in its configured frame.",
+        "workByHand": "Write T_map_camera=T_map_base×T_base_camera. Multiply a simple rotation/translation pair, invert it, then compose it back and check for identity.",
+        "mathTopics": [
+          {
+            "name": "Matrix composition",
+            "description": "T_A_C=T_A_B T_B_C composes adjacent frame changes; order follows frame labels and cannot be swapped.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · matrix transformations and composition",
+                "url": "https://www.khanacademy.org/math/linear-algebra",
+                "purpose": "Practice matrix-vector products and compositions. Label the input and output frame on every transform so multiplication order has a physical meaning."
+              }
+            ]
+          },
+          {
+            "name": "Inverse transforms",
+            "description": "T_B_A is the inverse relationship, not the element-wise negative of T_A_B."
+          },
+          {
+            "name": "Time alignment",
+            "description": "A sensor point must use the transform at its measurement timestamp or the robot pose is inconsistent."
+          }
+        ],
+        "learningResources": [
+          {
+            "kind": "WATCH/READ",
+            "label": "Modern Robotics · Chapter 3 transforms",
+            "url": "https://modernrobotics.northwestern.edu/chapters/chapter3/",
+            "purpose": "Study Chapter 3.2 rotation matrices and 3.3 homogeneous transforms; derive a transform and its inverse by hand."
+          }
+        ],
+        "implementationReferences": [
+          [
+            "ROS 2 Jazzy · TF2 tutorials",
+            "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Tf2-Main.html"
+          ],
+          [
+            "REP 103 · coordinate conventions",
+            "https://www.ros.org/reps/rep-0103.html"
+          ],
+          [
+            "REP 105 · mobile robot frames",
+            "https://www.ros.org/reps/rep-0105.html"
+          ]
+        ],
+        "workedCheck": [
+          "Use homogeneous transforms with column points. Let T_A_B have a 90° counter-clockwise rotation and translation (1,0); let T_B_C be identity rotation and translation (2,0).",
+          "Composition gives t_A_C = R_A_B(2,0)+(1,0) = (0,2)+(1,0)=(1,2), with the 90° rotation retained. Thus T_A_C = [[0,−1,1],[1,0,2],[0,0,1]].",
+          "For T_A_B, the inverse is [Rᵀ,−Rᵀt], giving T_B_A = [[0,1,0],[−1,0,1],[0,0,1]].",
+          "Multiplying T_B_A T_A_B returns identity. If it does not, check frame direction, multiplication order, and whether you transformed a point or a coordinate description."
+        ],
+        "firstPass": "Sketch a chain from map to robot base to camera. Predict how you would get a camera point into map coordinates, and how you might check or reverse that relationship.",
+        "firstPassQuestions": [
+          "What does each step in the map → base → camera chain describe?",
+          "Which frame are your point’s coordinates written in before and after each step?",
+          "How could you check your result by tracing the relationship back the other way?"
+        ]
+      }
+    ],
+    "resume": "After this frame checkpoint, resume at Level 2 lesson 2.13 (DiffDrive, bridge and teleoperation).",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+  },
+  "debugChecks": [
+    "If a sensor point is mirrored or offset, check frame_id, transform direction, optical-frame convention and measurement timestamp; query one simple point with a known static transform.",
+    "If the tree is disconnected, check that each movable joint has a state source and that map→odom, odom→base_link and fixed sensor transforms have one clear publisher each."
+  ],
+  "evidence": [
+    "Save the generated TF frame graph and one known-point calculation from sensor frame to base/map.",
+    "Record the matching tf2_echo or lookup result with source frame, target frame and timestamp."
+  ]
+}

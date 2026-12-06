@@ -1,10 +1,11 @@
 # Sentinel-R Field Guide
 
-This is a small, static learning site. Chapter copy, preparation steps, course
-lesson IDs, math notes and references, and build checkpoints are in content.json;
-diagram labels, values and simulation settings are in
-diagrams.json. app.js contains the renderers and interactions, while
-styles.css controls the presentation.
+This is a small, static learning site. The source is split by role: index.html
+contains the page structure, styles.css controls presentation, and app.js
+renders the guide and handles its interactions. Lesson content is split into
+one JSON file per chapter under data/chapters; data/guide.json contains the
+site-wide details and chapter order, while data/diagrams.json contains visual
+labels, values and simulation settings.
 
 ## Run locally
 
@@ -55,19 +56,21 @@ documented in its [database security guide](https://supabase.com/docs/guides/dat
 
 ## Edit the book
 
-- Edit chapter explanations, terminology, preparation paths, project steps,
-  further reading and quizzes in content.json. Each ordered preparation step
-  should explain why the concept comes first, describe its math, give a small
-  pencil exercise, state what the ROS2Lab lessons teach, name the Sentinel-R
-  package/component that uses it, and explain what each companion resource is
-  for. Add a step-by-step `workedCheck` that a reader reveals only after trying
-  the exercise. Keep ROS implementation docs after the theory resources.
+- Edit one chapter at a time in data/chapters/NN-slug.json. Keep the `id` and
+  `slug` aligned with the chapter's filename. Each preparation step follows:
+  first-pass sketch and questions → concept/math/resources and ROS 2 lesson →
+  refined exercise → optional `workedCheck`. Keep implementation references
+  after the model is understood. Keep `firstPassQuestions` exploratory and
+  understandable before the learner has studied the topic; they should guide
+  reasoning without giving away the worked answer.
+- Edit site title, subtitle, recommended stack, package map, and chapter order
+  in data/guide.json. Add each new chapter file to its `chapterFiles` array.
 - Give each chapter concrete `evidence` to save and `debugChecks` that start
   from observable symptoms. Keep both aligned with the chapter's build steps
   and exit condition.
-- Edit diagram data in diagrams.json. The type field selects a renderer in
+- Edit diagram data in data/diagrams.json. The type field selects a renderer in
   app.js; the rest of that object supplies labels and values to the renderer.
-- Keep each chapter slug in content.json equal to its key in diagrams.json.
+- Keep each chapter slug equal to its key in data/diagrams.json.
 - Keep quiz answer as the zero-based index of its correct option.
 - Equations are text strings and support Unicode symbols. The site escapes
   content before inserting it into the page.
@@ -82,10 +85,11 @@ The 3D robot model is intentionally simplified. Three.js is loaded from a
 CDN; if it cannot load or WebGL is unavailable, a simple HTML illustration is
 shown instead.
 
-Each expandable chapter follows concept → math → hand exercise → worked
-self-check → course lesson → Sentinel-R component → saved evidence → course
-resume. Each build checkpoint includes first troubleshooting checks. The
-configured project stack is ROS 2 Jazzy with Gazebo Harmonic in the
+Each expandable chapter starts with a rough exercise before its explanations,
+then moves through concept/math/resources and the ROS 2 lesson before returning
+to refine the exercise. It continues with an optional worked self-check,
+Sentinel-R component, saved evidence and course resume. Each build checkpoint
+includes first troubleshooting checks. The configured project stack is ROS 2 Jazzy with Gazebo Harmonic in the
 `sentinel-ros2-jazzy` Distrobox. Prefer Jazzy documentation and check video
 commands against that stack; do not mix package names or instructions from
 other ROS distributions.
