@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f4f3ed" />
   <meta name="description" content="A visual, chapter-wise learning guide for building the Sentinel-R autonomous inspection robot." />
   <title>Sentinel-R Field Guide</title>
+  <link rel="icon" href="./assets/sentinel-mark.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -16,7 +17,7 @@
   <div class="app-shell">
     <aside class="sidebar" id="chapterSidebar">
       <a class="brand" href="#top" aria-label="Sentinel-R Field Guide home">
-        <span class="brand-mark" aria-hidden="true">✳</span>
+        <img class="brand-mark" src="./assets/sentinel-mark.svg" alt="" />
         <span>Sentinel-R<small>FIELD GUIDE</small></span>
       </a>
       <div class="progress-wrap">
@@ -55,9 +56,9 @@
             <button class="text-button" id="resumeButton" type="button">Resume reading</button>
           </div>
         </div>
-        <div class="hero-visual" aria-label="Abstract illustration of a robot sensing its surroundings">
-          <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-grid"></div>
-          <div class="hero-sensor" aria-hidden="true">◉</div>
+        <div class="hero-visual">
+          <div class="hero-orbit orbit-one" aria-hidden="true"></div><div class="hero-orbit orbit-two" aria-hidden="true"></div><div class="hero-grid" aria-hidden="true"></div>
+          <img class="hero-emblem" src="./assets/sentinel-mark.svg" alt="Sentinel-R mobile inspection rover" />
           <div class="hero-caption"><span>MISSION OBJECTIVE</span><strong>Make perception<br />drive motion.</strong></div>
         </div>
       </section>
@@ -69,7 +70,7 @@
       <div id="projectMap"></div>
       <div id="loadError" class="load-error" role="alert" hidden></div>
       <div id="chapters" aria-live="polite"></div>
-      <footer><div><span class="brand-mark" aria-hidden="true">✳</span> Sentinel-R Field Guide</div><span>Study the model. Run an experiment. Keep the evidence.</span></footer>
+      <footer><div><img class="brand-mark" src="./assets/sentinel-mark.svg" alt="" /> Sentinel-R Field Guide</div><span>Study the model. Run an experiment. Keep the evidence.</span></footer>
     </main>
   </div>
   <noscript>This learning guide needs JavaScript enabled to load its chapter and diagram data.</noscript>

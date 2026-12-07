@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Sentinel-R mobile inspection rover</title>
+  <rect width="64" height="64" rx="15" fill="#183e35"/>
+  <path d="M32 23v9" fill="none" stroke="#d7ef87" stroke-linecap="round" stroke-width="4"/>
+  <rect x="20" y="11" width="24" height="15" rx="5" fill="#fffef9"/>
+  <circle cx="32" cy="18.5" r="5" fill="#e8794a"/>
+  <circle cx="32" cy="18.5" r="2" fill="#183e35"/>
+  <rect x="13" y="31" width="38" height="18" rx="6" fill="#d7ef87"/>
+  <rect x="8" y="36" width="7" height="15" rx="3.5" fill="#fffef9"/>
+  <rect x="49" y="36" width="7" height="15" rx="3.5" fill="#fffef9"/>
+  <path d="M21 38h22" fill="none" stroke="#225c4c" stroke-linecap="round" stroke-width="2" opacity=".55"/>
+  <circle cx="24" cy="44" r="2" fill="#e8794a"/>
+  <circle cx="40" cy="44" r="2" fill="#e8794a"/>
+</svg>

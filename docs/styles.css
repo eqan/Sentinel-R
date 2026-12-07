@@ -27,7 +27,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .sidebar { position: sticky; top: 0; display: flex; height: 100vh; flex-direction: column; padding: 30px 23px; border-right: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(14px); z-index: 4; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 17px; font-weight: 800; letter-spacing: -.04em; line-height: 1.2; text-decoration: none; }
 .brand small { display: block; padding-top: 4px; color: var(--muted); font: 9px 'DM Mono', monospace; letter-spacing: .16em; }
-.brand-mark { color: var(--orange); font-size: 26px; }
+.brand-mark { display: block; width: 36px; height: 36px; flex: 0 0 36px; object-fit: contain; }
 .progress-wrap { margin: 54px 0 24px; }
 .progress-label { display: flex; justify-content: space-between; color: var(--muted); font: 10px 'DM Mono', monospace; letter-spacing: .04em; text-transform: uppercase; }
 .progress-label strong { color: var(--green); }
@@ -71,7 +71,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .hero-grid { position: absolute; inset: 0; transform: perspective(400px) rotateX(62deg) scale(1.8) translateY(95px); background: linear-gradient(rgba(215,239,135,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(215,239,135,.13) 1px,transparent 1px); background-size: 36px 36px; opacity: .6; }
 .hero-orbit { position: absolute; top: 46%; left: 50%; width: 350px; height: 145px; transform: translate(-50%,-50%) rotate(-18deg); border: 1px solid rgba(215,239,135,.48); border-radius: 50%; }
 .orbit-two { width: 245px; height: 95px; transform: translate(-50%,-50%) rotate(24deg); border-color: rgba(232,121,74,.7); }
-.hero-sensor { position: absolute; top: 46%; left: 50%; display: grid; width: 88px; height: 88px; transform: translate(-50%,-50%); place-items: center; border-radius: 50%; background: var(--lime); color: var(--green); box-shadow: 0 0 0 15px rgba(215,239,135,.1),0 0 50px rgba(215,239,135,.6); font-size: 36px; }
+.hero-emblem { position: absolute; z-index: 1; top: 46%; left: 50%; display: block; width: 132px; height: 132px; transform: translate(-50%,-50%); filter: drop-shadow(0 0 28px rgba(215,239,135,.3)); }
 .hero-caption { position: absolute; bottom: 25px; left: 27px; color: #fff; }
 .hero-caption span { display: block; margin-bottom: 7px; color: var(--lime); font: 9px 'DM Mono', monospace; letter-spacing: .14em; }
 .hero-caption strong { font-size: 21px; letter-spacing: -.04em; line-height: 1.15; }
@@ -244,7 +244,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .load-error { margin: 30px 0; border: 1px solid #e8c4b6; border-radius: 5px; background: #fff4ed; padding: 18px; color: #773d2a; font-size: 13px; }
 .load-error code { font-size: 11px; }
 footer { display: flex; justify-content: space-between; padding: 38px 0; color: var(--muted); font-size: 10px; }
-footer .brand-mark { color: var(--orange); font-size: 14px; }
+footer > div { display: flex; align-items: center; gap: 8px; }
+footer .brand-mark { width: 24px; height: 24px; flex-basis: 24px; }
 
 .svg-kicker { fill: #68756d; font: 10px 'DM Mono',monospace; letter-spacing: 1.1px; }
 .svg-note { fill: #65716b; font: 10px Manrope, sans-serif; }
@@ -340,7 +341,7 @@ body.dark .load-error { background: #392820; color: #f4c9b5; }
   .app-shell { display: block; }
   .sidebar { position: relative; width: 100%; height: auto; padding: 15px 19px 11px; border-right: 0; border-bottom: 1px solid var(--line); }
   .brand { font-size: 15px; }
-  .brand-mark { font-size: 21px; }
+  .brand-mark { width: 30px; height: 30px; flex-basis: 30px; }
   .progress-wrap { margin: 16px 0 10px; }
   #chapterNav { display: flex; flex: 0 0 auto; min-height: auto; gap: 15px; overflow-x: auto; }
   .chapter-link { display: flex; flex: 0 0 auto; gap: 6px; padding: 8px 0; white-space: nowrap; }

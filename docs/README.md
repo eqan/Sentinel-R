@@ -5,7 +5,8 @@ contains the page structure, styles.css controls presentation, and app.js
 renders the guide and handles its interactions. Lesson content is split into
 one JSON file per chapter under data/chapters; data/guide.json contains the
 site-wide details and chapter order, while data/diagrams.json contains visual
-labels, values and simulation settings.
+labels, values and simulation settings. The reusable Sentinel-R vector mark in
+assets/sentinel-mark.svg is used for the favicon, sidebar/footer brand, and hero.
 
 ## Run locally
 
