@@ -68,7 +68,7 @@
       {
         "topic": "Sketch the robot as rigid links and joints",
         "course": "Level 2 lessons 2.1–2.9: TF in RViz, URDF links/joints, Xacro and robot_state_publisher",
-        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "courseUrl": "https://www.ros2lab.com/course.html",
         "why": "The simulator only answers useful questions when the model describes a meaningful robot. Understand geometry and frames before writing the file format.",
         "concept": "A link is a rigid body; a joint defines relative motion. A joint origin is a transform. Xacro reuses dimensions; it cannot decide whether the geometry is correct.",
         "courseCoverage": "2.1–2.2 frames and the TF tree; 2.3–2.6 links, joints and the mobile base; 2.7–2.8 robot_state_publisher/package launch; 2.9 Xacro. The drawing should explain the model before XML does.",
@@ -145,7 +145,7 @@
       {
         "topic": "Give geometry, collision and mass a physical meaning",
         "course": "Level 2 lessons 2.10–2.12: Gazebo and ROS 2, inertia/collision tags, and spawning the robot",
-        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "courseUrl": "https://www.ros2lab.com/course.html",
         "why": "After the kinematic shape is right, add physical properties so simulation predicts gravity, contact and rotation. Appearance, collision and inertia serve different purposes.",
         "concept": "Visual geometry is appearance; collision geometry determines contact; mass/inertia determine response to forces. Simple collision shapes are useful if they preserve the robot footprint.",
         "courseCoverage": "2.10 Gazebo/RViz and ROS integration; 2.11 inertia/collision tags; 2.12 spawning by hand and launch. Watch what each physical property changes in simulation.",
@@ -215,7 +215,7 @@
       }
     ],
     "resume": "Complete the Chapter 03 frame checkpoint next, then resume the course at Level 2 lesson 2.13 (DiffDrive and teleoperation).",
-    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+    "resumeUrl": "https://www.ros2lab.com/course.html"
   },
   "equations": [
     [

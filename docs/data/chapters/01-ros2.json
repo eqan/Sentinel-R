@@ -42,7 +42,7 @@
     ],
     [
       "ROS 2 Jazzy: Zero to MoveIt 2 · lesson map",
-      "https://www.ros2lab.com/zero-to-moveit2.html"
+      "https://www.ros2lab.com/course.html"
     ],
     [
       "Articulated Robotics mobile robot playlist",
@@ -64,7 +64,7 @@
       {
         "topic": "Build a mental model of the ROS graph",
         "course": "Robots in Motion v2 · Level 1 lessons 1.1–1.7",
-        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "courseUrl": "https://www.ros2lab.com/course.html",
         "why": "A robot is a cooperating system. Start by understanding what each part knows and exchanges so the design stays explainable as packages grow.",
         "concept": "Draw small processes with named responsibilities. Distinguish sensor streams, short requests, long tasks with feedback, and configuration; ask who owns each decision.",
         "courseCoverage": "1.1 What ROS 2 is; 1.2 workspace/sourcing; 1.3 run nodes and inspect rqt_graph; 1.4 inspect interfaces; 1.5 create a package; 1.6 first node; 1.7 node/colcon tools. The goal is to explain a running graph, not memorize commands.",
@@ -109,7 +109,7 @@
       {
         "topic": "Understand message patterns and application structure",
         "course": "Level 1 lessons 1.8–1.17: topics, services, interfaces, parameters and launch",
-        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "courseUrl": "https://www.ros2lab.com/course.html",
         "why": "Choose an interface because its timing and ownership fit the task, not because an API sample happened to use it.",
         "concept": "Topics are asynchronous streams; services are bounded request/response; actions are long tasks with progress/cancel; parameters configure a node. Launch assembles these responsibilities.",
         "courseCoverage": "1.8–1.11 publisher/subscriber, remapping and a closed-loop turtlesim example; 1.12–1.14 services; 1.15 custom message/service; 1.16 parameters/YAML; 1.17 launch. Compare each communication contract with the robot task.",
@@ -129,7 +129,7 @@
           {
             "kind": "READ",
             "label": "Course syllabus and full lesson names",
-            "url": "https://www.ros2lab.com/course/robots-in-motion-v2/missions-v3/syllabus/index.html",
+            "url": "https://www.ros2lab.com/course.html",
             "purpose": "Read the lesson names and learning outcome for this level; use them to connect the theory to the hands-on check."
           },
           {
@@ -169,7 +169,7 @@
       }
     ],
     "resume": "After this checkpoint, resume at Level 1 lesson 1.18 (Turtle Round-Up); do 1.18–1.21 for the capstone, then 1.22 is an optional project before Level 2.",
-    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+    "resumeUrl": "https://www.ros2lab.com/course.html"
   },
   "debugChecks": [
     "If a node or topic is missing, first confirm the Jazzy environment is sourced inside the expected Distrobox and both processes use the same ROS_DOMAIN_ID; then check node list, topic list and publisher/subscriber types.",

@@ -74,7 +74,7 @@
       {
         "topic": "See the pinhole camera geometry",
         "course": "Use Level 2 lessons 2.1–2.9 and 2.15 for frames, sensor mounting and Gazebo data; the course does not teach RGB-D projection",
-        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "courseUrl": "https://www.ros2lab.com/course.html",
         "why": "A pixel gives a direction through the camera, not a 3D location. Understand projection before consuming depth or sending a target to the robot.",
         "concept": "The pinhole model maps a 3D point to pixels using focal lengths/principal point. Depth turns a pixel ray into a 3D point; calibration estimates camera parameters.",
         "courseCoverage": "2.1–2.9 provide frame/model setup and 2.10–2.15 add Gazebo integration and LiDAR. This transfers sensor/TF skills; the course does not teach RGB-D or pinhole projection.",
@@ -131,7 +131,7 @@
       {
         "topic": "Calibrate, back-project and change frames",
         "course": "Revisit Level 2 lessons 2.1–2.2 for TF and 2.10–2.15 for simulated sensors",
-        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "courseUrl": "https://www.ros2lab.com/course.html",
         "why": "After deriving a camera point, account for calibration, depth convention and robot transform. Validate each error source separately.",
         "concept": "Depth can mean optical-axis Z or radial range; image y usually points down. Recover the optical-frame point first, then transform it and compare against simulator truth.",
         "courseCoverage": "Revisit 2.1–2.2 for TF and 2.10–2.15 for model/sensor integration. Use the lessons to mount and publish a sensor; derive pixel-to-3D geometry from the vision sources.",
@@ -186,7 +186,7 @@
       }
     ],
     "resume": "RGB-D projection is outside the course. Continue with the linked camera geometry references; resume the course at Level 4 lesson 4.1 only for a moving pan-tilt joint or arm.",
-    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+    "resumeUrl": "https://www.ros2lab.com/course.html"
   },
   "debugChecks": [
     "If depth is zero or the target jumps in depth, check image/depth alignment, CameraInfo, depth encoding and units, and whether the value is optical Z or radial range.",

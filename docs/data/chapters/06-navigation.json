@@ -76,7 +76,7 @@
       {
         "topic": "Understand maps and localization before launching Nav2",
         "course": "Course prerequisite: Level 2 lessons 2.13–2.16 and project 2.20; the course does not teach SLAM or Nav2",
-        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "courseUrl": "https://www.ros2lab.com/course.html",
         "why": "Keep map, localization and SLAM distinct before launching a stack: the map describes the world, localization estimates pose, and SLAM estimates map and pose together.",
         "concept": "Occupancy grids discretize space and store uncertain evidence. Odometry predicts motion but drifts. Range observations constrain pose; SLAM estimates trajectory and map together.",
         "courseCoverage": "2.13–2.16 and optional project 2.20 provide the mobile-base, LiDAR and odometry prerequisites. The course explicitly excludes SLAM and Nav2, so this chapter adds that theory track.",
@@ -227,7 +227,7 @@
       }
     ],
     "resume": "Robots in Motion v2 does not cover SLAM or Nav2. Continue with the linked Nav2/SLAM lessons; return to course Level 4 lesson 4.1 only if you add a pan-tilt unit or arm.",
-    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+    "resumeUrl": "https://www.ros2lab.com/course.html"
   },
   "equations": [
     [

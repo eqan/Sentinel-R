@@ -86,7 +86,7 @@
       {
         "topic": "Understand what a frame and a transform mean",
         "course": "Review Level 2 lessons 2.1–2.2: see TFs in RViz and understand the TF tree",
-        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "courseUrl": "https://www.ros2lab.com/course.html",
         "why": "Every sensor value is meaningful only from its viewpoint. Derive frame changes before asking TF2 to do them at runtime.",
         "concept": "A frame is an origin plus oriented axes. The same point has different coordinates in different frames. A rigid transform combines rotation and translation.",
         "courseCoverage": "2.1 shows frames in RViz and 2.2 explains the TF tree. Revisit 2.4–2.9 for how joint origins and robot_state_publisher create the transforms.",
@@ -158,7 +158,7 @@
       {
         "topic": "Compose, invert and check transforms",
         "course": "Review Level 2 lessons 2.4–2.9: joint origins, robot_state_publisher, package and Xacro",
-        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "courseUrl": "https://www.ros2lab.com/course.html",
         "why": "Transform direction/order errors cause consistently wrong behavior. Work through a chain by hand, then compare it with the published tree.",
         "concept": "If p_B is in frame B, T_A_B converts it to A. A camera point moves camera→base_link→odom→map. Direction and timestamp are part of the data’s meaning.",
         "courseCoverage": "Revisit 2.4–2.6 for joint origins/types, 2.7 for robot_state_publisher, 2.8 package/launch and 2.9 Xacro. These lessons show where the transform values come from.",
@@ -223,7 +223,7 @@
       }
     ],
     "resume": "After this frame checkpoint, resume at Level 2 lesson 2.13 (DiffDrive, bridge and teleoperation).",
-    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+    "resumeUrl": "https://www.ros2lab.com/course.html"
   },
   "debugChecks": [
     "If a sensor point is mirrored or offset, check frame_id, transform direction, optical-frame convention and measurement timestamp; query one simple point with a known static transform.",

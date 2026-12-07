@@ -60,7 +60,7 @@
     ],
     [
       "ROS 2 Jazzy: Zero to MoveIt 2 · lesson map",
-      "https://www.ros2lab.com/zero-to-moveit2.html"
+      "https://www.ros2lab.com/course.html"
     ],
     [
       "ros2_control from scratch · Jazzy video",
@@ -82,7 +82,7 @@
       {
         "topic": "Derive differential-drive motion from wheel geometry",
         "course": "Level 2 lessons 2.13–2.16: DiffDrive, Gazebo worlds, LiDAR and open-loop motion; then Level 3 lesson 3.1 introduces ros2_control",
-        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "courseUrl": "https://www.ros2lab.com/course.html",
         "why": "Wheel geometry determines which motions the base can make. Derive wheel-to-body motion before tuning or debugging a command topic.",
         "concept": "Each wheel rim speed is radius × angular speed. The average moves forward; the difference turns. Equal speeds go straight, opposite speeds turn in place, one stopped wheel makes an arc.",
         "courseCoverage": "2.13 drives my_bot with DiffDrive, bridge and teleop; 2.14 adds a world; 2.15 adds LiDAR; 2.16 drives an open-loop square. Then study 3.1 Why ros2_control before its controller setup.",
@@ -155,7 +155,7 @@
       {
         "topic": "Connect kinematics to control and ros2_control",
         "course": "Level 3 lessons 3.1–3.6: why ros2_control, controller tag/YAML, start/debug and Gazebo integration",
-        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
+        "courseUrl": "https://www.ros2lab.com/course.html",
         "why": "Motion evolves over time and actuators do not respond perfectly. Learn integration and feedback before changing gains.",
         "concept": "Pose integrates velocity. A controller compares target/measured wheel speed; P, I and D respond to present, accumulated and changing error. ros2_control supplies interfaces/lifecycle around the control problem.",
         "courseCoverage": "3.1 motivates ros2_control; 3.2 adds the tag; 3.3 configures joint_state_broadcaster/diff_drive_controller; 3.4 starts them; 3.5 debugs with the CLI; 3.6 uses the same stack in Gazebo. Arm lessons 3.7–3.9 can wait.",
@@ -207,7 +207,7 @@
           {
             "kind": "READ",
             "label": "Robots in Motion v2 · course lesson map",
-            "url": "https://www.ros2lab.com/course/robots-in-motion-v2/missions-v3/syllabus/index.html",
+            "url": "https://www.ros2lab.com/course.html",
             "purpose": "Open the course syllabus and use the Level 3 lesson names to connect the motion/control model to controller-manager and Gazebo exercises."
           },
           {
@@ -245,7 +245,7 @@
       }
     ],
     "resume": "After the drive checkpoint, do optional Level 2 project 2.20. Level 3 lessons 3.7–3.9 are arm-specific: defer them while building the mobile base, then return for full course completion; 3.10 is an optional controller-debugging project.",
-    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
+    "resumeUrl": "https://www.ros2lab.com/course.html"
   },
   "debugChecks": [
     "If a positive command turns the wrong way, verify left/right wheel signs and joint axes, then check ω=(v_R−v_L)/b with the chosen convention.",
