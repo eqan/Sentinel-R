@@ -9,6 +9,14 @@
       "URDF/Xacro, meshes, wheel joints and sensor frames."
     ],
     [
+      "sentinel_simulation",
+      "Gazebo Harmonic worlds, repeatable target scenes and Gazebo-to-ROS topic bridge configuration."
+    ],
+    [
+      "sentinel_interfaces",
+      "Shared target-observation messages and inspection action contracts."
+    ],
+    [
       "sentinel_bringup",
       "Launch files, shared parameters and RViz setup."
     ],
@@ -33,7 +41,7 @@
       "Mission state, viewpoint selection and inspection records."
     ]
   ],
-  "packageNote": "Start with description and bringup. Add the other packages as their responsibilities become clear; you do not need to create the whole architecture on day one.",
+  "packageNote": "Start with sentinel_description, sentinel_simulation and sentinel_bringup. Add shared interfaces, control, estimation and autonomy packages as their responsibilities become clear; you do not need to create the whole architecture on day one.",
   "chapterFiles": [
     "chapters/01-ros2.json",
     "chapters/02-robot-model.json",

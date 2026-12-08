@@ -246,5 +246,16 @@
   "evidence": [
     "Keep the map image and YAML, then capture a successful reload/localization after restarting simulation.",
     "Save one goal run with global path, local costmap and result; also record the blocked-corridor failure and which layer reported it."
+  ],
+  "extraReadings": [
+    {
+      "kind": "Research paper · local motion planning",
+      "title": "The Dynamic Window Approach to Collision Avoidance",
+      "citation": "Dieter Fox, Wolfram Burgard & Sebastian Thrun · IEEE Robotics and Automation Magazine, 1997",
+      "url": "https://publications.ri.cmu.edu/the-dynamic-window-approach-to-collision-avoidance",
+      "why": "It gives a foundational example of choosing safe velocity commands using robot motion limits and nearby obstacles, linking navigation theory to the local controller in the simulation.",
+      "takeaway": "Describe why a local planner evaluates feasible velocity choices, predicts short trajectories and balances progress with collision risk; distinguish this from global route planning.",
+      "readingGuide": "Read the abstract, robot motion model and the core algorithm figures. Trace one candidate velocity through feasibility, predicted motion and obstacle checking. This is a conceptual ancestor, not a claim that Nav2 uses this paper as its exact controller implementation; compare with the chapter’s current Nav2/DWB references."
+    }
   ]
 }

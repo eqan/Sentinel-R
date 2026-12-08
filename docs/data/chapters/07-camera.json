@@ -44,9 +44,9 @@
   ],
   "steps": [
     "Start with a colored object or fiducial marker so detection is predictable.",
-    "Read CameraInfo and aligned depth; verify encoding, units, timestamp and optical frame.",
-    "Back-project a selected pixel to 3D, then transform the point with TF2.",
-    "Publish a visualization marker and compare its position with the simulator's known object pose."
+    "Bridge simulated RGB, aligned depth and CameraInfo into ROS; verify encoding, units, timestamp and optical frame before using the values.",
+    "Before coding the detector, define a TargetObservation contract in sentinel_interfaces: timestamp and frame, target identity, estimated 3D position, confidence and uncertainty.",
+    "Back-project a selected pixel to 3D, transform the point with TF2, publish the typed observation and a visualization marker, then compare its position with simulator truth."
   ],
   "done": "A target detected in the image appears at a plausible 3D location in RViz, and its error against simulator ground truth is measured.",
   "resources": [
@@ -135,7 +135,7 @@
         "why": "After deriving a camera point, account for calibration, depth convention and robot transform. Validate each error source separately.",
         "concept": "Depth can mean optical-axis Z or radial range; image y usually points down. Recover the optical-frame point first, then transform it and compare against simulator truth.",
         "courseCoverage": "Revisit 2.1–2.2 for TF and 2.10–2.15 for model/sensor integration. Use the lessons to mount and publish a sensor; derive pixel-to-3D geometry from the vision sources.",
-        "projectUse": "sentinel_perception validates known simulated points at multiple pixels/depths before publishing stamped target poses.",
+        "projectUse": "sentinel_simulation bridges simulated camera data into ROS; sentinel_perception validates known points at multiple pixels and depths, then publishes stamped target poses in the required frames.",
         "workByHand": "Hold depth fixed and move a target right from image center; predict X. Double depth at the same pixel offset and show how X/Y scale.",
         "mathTopics": [
           {
@@ -195,5 +195,16 @@
   "evidence": [
     "Save one source image with CameraInfo/depth details and a 3D target marker in the camera and world views.",
     "Record the back-projected coordinates, frame/timestamp and position error against the known simulator object pose."
+  ],
+  "extraReadings": [
+    {
+      "kind": "Classic research paper · camera geometry",
+      "title": "A Flexible New Technique for Camera Calibration",
+      "citation": "Zhengyou Zhang · IEEE Transactions on Pattern Analysis and Machine Intelligence, 2000",
+      "url": "https://www.microsoft.com/en-us/research/project/a-flexible-new-technique-for-camera-calibration-2/publications/",
+      "why": "It explains how camera parameters can be estimated from images of a planar checkerboard, connecting calibration to the focal lengths and principal point used in pixel-to-3D geometry.",
+      "takeaway": "Explain why several checkerboard views at different orientations constrain intrinsics, distortion and camera pose, and how calibration error shifts a reconstructed target.",
+      "readingGuide": "Read the abstract, introduction and calibration setup; study the figures showing the planar pattern from multiple views. First understand the input images and estimated quantities. You can leave the nonlinear optimization derivation for a second pass."
+    }
   ]
 }

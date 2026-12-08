@@ -254,5 +254,16 @@
   "evidence": [
     "Keep a table of straight, in-place-turn and arc trials with commanded/measured wheel speeds, wheel radius and track width.",
     "Save a pose/odometry plot and write down the wheel-sign convention and calibration values used."
+  ],
+  "extraReadings": [
+    {
+      "kind": "Classic tutorial · approachable derivation",
+      "title": "A Tutorial and Elementary Trajectory Model for the Differential Steering System",
+      "citation": "G. W. Lucas · online tutorial",
+      "url": "https://rossum.sourceforge.net/papers/DiffSteer/",
+      "why": "It derives how the two wheel speeds create straight, curved and turning motion, which gives physical meaning to the equations before you implement a controller.",
+      "takeaway": "Predict the instantaneous center of rotation and the path from left/right wheel speeds, and state the ideal assumptions behind that prediction.",
+      "readingGuide": "Work through the equal-speed, one-wheel-stopped and opposite-speed cases with a sketch. Re-derive body linear speed and yaw rate from wheel rim speeds. Then compare the ideal trajectory with a simulated run and list sources of mismatch such as slip and actuator limits."
+    }
   ]
 }

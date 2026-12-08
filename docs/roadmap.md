@@ -2,21 +2,21 @@
 
 This roadmap answers two questions at every project milestone: which Field
 Guide chapters to finish first, and which lessons to study before building.
-The project stack is the one already installed on this machine: ROS 2 Jazzy,
-Gazebo Harmonic, `ros2_control`, Nav2 and MoveIt 2 in the
-`sentinel-ros2-jazzy` Distrobox.
+The primary simulation stack is the one already installed on this machine:
+ROS 2 Jazzy, Gazebo Harmonic, `ros2_control` and Nav2 in the
+`sentinel-ros2-jazzy` Distrobox. MoveIt 2 is optional for a later pan/tilt or
+arm branch.
 
 ## How to use the roadmap
 
 For each milestone, follow this loop:
 
-1. Open the chapter and complete its visible **Prepare · Then Build** card.
-   It names the exact ROS2Lab lessons, the math to understand, and the
-   supporting lectures, videos and readings.
-2. Work through the chapter's equations by hand and explain each term in your
-   own words. Try each exercise before opening its worked check; compare units,
-   signs and assumptions, not only the final answer. Use the linked lecture
-   visuals before copying any configuration.
+1. Open the chapter and attempt each first-pass sketch before opening the
+   explanations. Note guesses and questions; use the prompts only when you get
+   stuck.
+2. Study the concepts, math, linked lectures/videos and assigned ROS2Lab lesson.
+   Return to the same exercise, refine it, and only then reveal its worked
+   check. Compare units, signs and assumptions, not only the final answer.
 3. Reproduce the small learning exercise in the course workspace and explain
    what the output means.
 4. Build the Sentinel-R checkpoint in the named project package. If behavior
@@ -28,6 +28,29 @@ For each milestone, follow this loop:
 
 Do not try to build every planned package at the beginning. Add a package when
 the roadmap first calls for it. Keep the simulation working at every milestone.
+
+## Simulated prototype target
+
+The target is a simulation-only mobile inspection prototype in ROS 2 Jazzy and
+Gazebo Harmonic. Its core path is a differential-drive base, 2D LiDAR mapping
+and navigation, RGB-D target localization, and an inspection mission that can
+change viewpoint. A colored object or fiducial is enough for the first target;
+MoveIt and physical hardware are outside the required path.
+
+The end-to-end acceptance scenario should use a repeatable Gazebo world with a
+saved map and one target that is partly occluded from the initial viewpoint but
+visible from at least one reachable alternative. The integrated launch should
+start the world, robot, controllers, Gazebo-to-ROS bridges, localization/Nav2,
+perception and inspection mission. The mission should navigate to another view,
+consume a fresh observation, and record whether it met the inspection criterion
+or why it stopped. It must handle navigation failure, cancellation and a
+bounded retry limit rather than retrying forever.
+
+Choose and document detection thresholds and pose-error tolerance when the
+perception baseline is measured. Keep Gazebo ground truth out of runtime
+decisions; use it only to evaluate estimated pose. The final evaluation should
+replay the same world, map, initial pose, target and configuration for at least
+five trials, save every outcome, then change one factor and compare.
 
 ## Foundation refresh path
 
@@ -166,8 +189,9 @@ Use the [Jazzy URDF tutorial](https://docs.ros.org/en/jazzy/Tutorials/Intermedia
 and [Gazebo Harmonic tutorials](https://gazebosim.org/docs/harmonic/tutorials/).
 
 **Build:** Create `sentinel_description` with a chassis, two driven wheels, a
-caster, LiDAR and camera frames. Create a minimal world and launch the model in
-Gazebo; publish the model to RViz with `robot_state_publisher`.
+caster, LiDAR and camera frames. Create `sentinel_simulation` for the Harmonic
+world files and repeatable scene assets. Launch the model in that world and
+publish it to RViz with `robot_state_publisher`.
 
 **Evidence / exit condition:** The same model appears in Gazebo and RViz;
 collision geometry does not snag the floor; wheel axes and sensor locations
@@ -210,10 +234,14 @@ and the `map → odom → base_link → sensor` transform chain.
 playlist and the [Jazzy TF2 video](https://www.youtube.com/watch?v=lEsy15oC4rM).
 Use the official Jazzy [TF2 tutorials](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Tf2-Main.html)
 and [sensor message definitions](https://docs.ros.org/en/jazzy/p/sensor_msgs/).
+Follow the Gazebo Harmonic [ROS 2 integration guide](https://gazebosim.org/docs/harmonic/ros2_integration/)
+to understand the `ros_gz_bridge` message path.
 
-**Build:** Add simulated LiDAR, IMU and wheel state to `sentinel_description`
-and `sentinel_bringup`. Add `sentinel_state_estimation` for odometry and, once
-raw data is validated, sensor fusion.
+**Build:** Add simulated LiDAR and IMU to `sentinel_description`. Configure
+`ros_gz_bridge` mappings in `sentinel_simulation` so the Gazebo sensor topics
+and timestamps reach ROS; wheel state and odometry come through the simulated
+`ros2_control` setup. Add `sentinel_state_estimation` for odometry validation
+and, once raw data is understood, sensor fusion.
 
 **Evidence / exit condition:** `ros2 topic echo` shows correctly stamped scans,
 IMU and joint states. `view_frames` and RViz show a connected TF tree. Compare
@@ -259,9 +287,13 @@ and use the Gazebo camera sensor tutorial for simulated RGB and depth.
 Use the [Gazebo Harmonic sensor tutorials](https://gazebosim.org/docs/harmonic/sensors/)
 for simulated camera output.
 
-**Build:** Add `sentinel_perception`. Subscribe to image, CameraInfo and depth;
-detect one simple target; convert its pixel and depth into a 3D point; transform
-it into `base_link` and `map`; publish a marker and target message.
+**Build:** Configure the Gazebo-to-ROS camera data path for RGB, aligned depth
+and CameraInfo. Before coding the detector, define the shared
+`TargetObservation` contract in `sentinel_interfaces` (timestamp/frame, target
+identity, estimated 3D position, confidence and uncertainty). Then add
+`sentinel_perception`; detect one simple target, convert its pixel and depth
+into a 3D point, transform it into `base_link` and `map`, and publish a marker
+and typed observation.
 
 **Evidence / exit condition:** The marker overlays the target in RViz and
 matches its known simulated pose within a documented tolerance. Record the
@@ -284,9 +316,11 @@ and official [MoveIt 2 tutorials](https://moveit.picknik.ai/main/doc/tutorials/t
 MoveIt is an optional camera-joint branch; mobile-base viewpoints use Nav2.
 
 **Build:** Add `sentinel_inspection`. Track target pose, class, confidence,
-uncertainty and inspection status. Generate safe candidate viewpoints, score
-them, send a Nav2 goal, request a new observation and decide whether to accept,
-retry or report insufficient evidence.
+uncertainty and inspection status. Define an `InspectTarget` action contract in
+`sentinel_interfaces` with progress, cancellation and explicit terminal
+outcomes. Generate safe candidate viewpoints, score them, send Nav2 goals,
+consume fresh observations and decide whether to accept, retry or report
+insufficient evidence.
 
 **Evidence / exit condition:** In a world with one partially occluded target,
 Sentinel-R chooses another reachable viewpoint, improves or rejects the
@@ -305,7 +339,10 @@ inspection time and honest reporting of failures.
 official Jazzy [rosbag tutorial](https://docs.ros.org/en/jazzy/Tutorials/Beginner/CLI-Tools/Recording-And-Playing-Back-Data.html)
 and Nav2 metrics/configuration docs as needed.
 
-**Build:** Add reproducible launch/configuration presets and a report under
+**Build:** Add one integrated simulation launch/configuration preset in
+`sentinel_bringup` that starts the world, robot, bridges, controllers,
+localization/Nav2, perception and inspection mission from a documented command.
+Add a report under
 `sentinel_inspection` or a dedicated evaluation folder. Run the same scenario
 at least five times, then change one factor and repeat.
 
@@ -319,6 +356,8 @@ limitations. Another person can replay the rosbag and reproduce a run.
 | --- | --- | --- |
 | Workspace and bringup | 01 | Buildable workspace and launchable nodes |
 | `sentinel_description` | 02–03 | Valid robot model, frames and first Gazebo spawn |
+| `sentinel_simulation` | 02, 05–08 | Repeatable Harmonic world, target scene and ROS topic bridges |
+| `sentinel_interfaces` | 01, 07–08 | Typed target observation and inspection action contracts |
 | `sentinel_control` | 02–04 | Teleoperated differential drive with odometry |
 | `sentinel_state_estimation` | 03–05 | Valid sensor data, TF and fused state |
 | `sentinel_navigation` | 03–06 | Saved map, localization and navigation goals |

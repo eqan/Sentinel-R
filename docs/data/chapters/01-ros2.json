@@ -178,5 +178,16 @@
   "evidence": [
     "Save the node/interface sketch with node names, message types and arrow direction.",
     "Capture ros2 node list plus ros2 topic info/echo for the publisher/subscriber pair; keep the output showing message type and live publisher/subscriber counts."
+  ],
+  "extraReadings": [
+    {
+      "kind": "Research review",
+      "title": "Robot Operating System 2: Design, Architecture, and Uses In The Wild",
+      "citation": "Steve Macenski, Tully Foote, Brian Gerkey, Chris Lalancette & William Woodall · 2022",
+      "url": "https://arxiv.org/abs/2211.07752",
+      "why": "It connects the ROS graph you sketched to the larger system: middleware, interfaces and reusable packages let sensing, planning and autonomy work as separate parts.",
+      "takeaway": "Explain what ROS 2 middleware and DDS provide, what remains the responsibility of application nodes, and why discovery and communication choices matter to a robot.",
+      "readingGuide": "Read the abstract and introduction, then the sections describing ROS 2 architecture and its design changes. Pick one case study and map its software responsibilities to your own camera → perception → mission sketch. Leave detailed implementation claims for later."
+    }
   ]
 }

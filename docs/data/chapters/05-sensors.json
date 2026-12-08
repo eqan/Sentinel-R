@@ -33,7 +33,7 @@
     ]
   ],
   "steps": [
-    "Record raw encoder, IMU and simulator ground-truth data while driving repeatable paths.",
+    "Configure ros_gz_bridge in sentinel_simulation for simulated LiDAR and IMU; confirm the ROS topics, message types, frames and timestamps. Record raw encoder, IMU and simulator ground-truth data while driving repeatable paths.",
     "Plot each signal over time; identify drift, bias, jitter and timing differences.",
     "Add one simple filter and compare lag and noise before trying sensor fusion.",
     "Only fuse sources with correct timestamps, frames and understood covariance."
@@ -51,6 +51,10 @@
     [
       "ROS 2 sensor messages · Jazzy",
       "https://docs.ros.org/en/jazzy/p/sensor_msgs/"
+    ],
+    [
+      "Gazebo Harmonic · ROS 2 integration and ros_gz_bridge",
+      "https://gazebosim.org/docs/harmonic/ros2_integration/"
     ]
   ],
   "quiz": {
@@ -72,7 +76,7 @@
         "why": "Sensor values are evidence with limitations. Learn noise and bias so a poor model is not mistaken for a software bug.",
         "concept": "Noise varies sample to sample; bias shifts readings together. Encoders accumulate scale/slip error, gyros integrate bias, and simulator truth provides a reference.",
         "courseCoverage": "2.15 introduces LiDAR scans; 2.16 compares commanded open-loop motion with measured motion; optional project 2.20 explicitly compares Gazebo pose and odometry.",
-        "projectUse": "sentinel_state_estimation records encoder, IMU and truth streams with timestamps; plots expose bias, drift and scatter before filtering.",
+        "projectUse": "sentinel_simulation configures Gazebo-to-ROS sensor bridges; sentinel_state_estimation records encoder, IMU and simulator-truth streams with timestamps so plots expose bias, drift and scatter before filtering.",
         "workByHand": "Record ten stationary readings. Estimate mean/spread, add a constant offset to all, and explain why more samples reduce noise but not bias.",
         "mathTopics": [
           {
@@ -241,5 +245,16 @@
   "evidence": [
     "Save a rosbag or CSV with raw encoder, IMU and simulator truth data plus timestamps and frame IDs.",
     "Keep raw-versus-filtered plots, filter/noise parameters and a short note explaining which signal is biased, noisy or delayed."
+  ],
+  "extraReadings": [
+    {
+      "kind": "Technical report · foundational estimation",
+      "title": "An Introduction to the Kalman Filter",
+      "citation": "Greg Welch & Gary Bishop · UNC Technical Report TR 95-041, 2004 revision",
+      "url": "https://www.cs.utexas.edu/~pstone/Courses/393Rfall15/readings/Welch%2BBishop-TR-95.pdf",
+      "why": "The predictor–corrector picture makes sensor fusion less mysterious: a motion model predicts the state, then a measurement corrects it according to uncertainty.",
+      "takeaway": "Explain estimates and covariance, prediction versus measurement update, and why the filter trusts a source less when its uncertainty is larger.",
+      "readingGuide": "Start with Section 1, the predictor–corrector diagram and the simple worked simulation. Before reading equations, write in words what the state, process noise and measurement noise mean. Return to the EKF section only after the linear example is clear."
+    }
   ]
 }

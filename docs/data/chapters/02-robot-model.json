@@ -32,7 +32,7 @@
     "Start with a chassis, two driven wheels and a caster. Give links simple shapes and plausible mass and inertia.",
     "Add a LiDAR link and a fixed camera link at measured offsets from the chassis. Add a pan-tilt joint only after the mobile base works.",
     "Use robot_state_publisher and RViz to check the model and its joints before launching physics.",
-    "Spawn it in Gazebo Harmonic after the geometry checks; verify wheel contact and joint axes. Add sensor plugins and validate sensor topics in the later sensor checkpoint."
+    "Keep reusable Gazebo Harmonic worlds and scene assets in sentinel_simulation. Spawn the robot there and verify wheel contact and joint axes; add sensor plugins now, then bridge and validate ROS topics in the sensor checkpoint."
   ],
   "done": "The same robot model appears in RViz and Gazebo, its wheels rotate around the intended axes, the sensor frames are placed where measured, and it spawns without visibly sinking or floating.",
   "resources": [
@@ -51,6 +51,10 @@
     [
       "Jazzy mobile robot in Gazebo video",
       "https://www.youtube.com/watch?v=campHHAPtyg"
+    ],
+    [
+      "Gazebo Harmonic · ROS 2 integration",
+      "https://gazebosim.org/docs/harmonic/ros2_integration/"
     ]
   ],
   "quiz": {
@@ -234,5 +238,16 @@
   "evidence": [
     "Keep an RViz view with link/joint frames visible and a matching Gazebo spawn screenshot.",
     "Record the URDF/Xacro check and the wheel-axis/contact checks; note any mass, inertia or geometry assumptions."
+  ],
+  "extraReadings": [
+    {
+      "kind": "Historical research paper",
+      "title": "Design and Use Paradigms for Gazebo, An Open-Source Multi-Robot Simulator",
+      "citation": "Nathan Koenig & Andrew Howard · IROS 2004",
+      "url": "https://robotics.usc.edu/publications/media/uploads/pubs/394.pdf",
+      "why": "This paper is useful for thinking about what a simulator must model and how robot, world, physics and sensor components fit together. It predates modern Gazebo Sim, so it is conceptual history rather than a Harmonic setup guide.",
+      "takeaway": "Separate the robot description, simulated world, physics, sensors and ROS integration in your design; then identify which current Harmonic document explains each part.",
+      "readingGuide": "Read the abstract and introductory architecture description, inspect the system diagram, then skim one example. Note the boundaries between world, model, physics and sensors. For actual Sentinel-R files and plugins, follow the linked Gazebo Harmonic documentation in this chapter."
+    }
   ]
 }

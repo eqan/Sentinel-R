@@ -29,10 +29,10 @@
     ]
   ],
   "steps": [
-    "Represent each target with position, type, confidence, uncertainty and inspection status.",
+    "Represent each target with position, type, confidence, uncertainty and inspection status; define an InspectTarget action contract with useful feedback, cancellation and explicit terminal results.",
     "Sample a few poses around the target and reject those outside free space or with blocked sight lines.",
     "Score candidates with a documented rule, for example visibility + confidence − travel cost − collision risk.",
-    "Navigate to the best candidate, observe again and stop when an inspection criterion is met or ask for help."
+    "Navigate to the best candidate using Nav2, consume a fresh observation, and finish the inspection action with an accepted, retryable or insufficient-evidence result."
   ],
   "done": "When a target is occluded or low-confidence, the robot selects another feasible pose, re-observes it and records why it stopped.",
   "resources": [
@@ -269,5 +269,25 @@
   "evidence": [
     "Save a mission event log showing selected view, navigation result, observation confidence, retry/accept decision and stop reason.",
     "Include one successful inspection and one failure/retry path so the state transitions can be reviewed."
+  ],
+  "extraReadings": [
+    {
+      "kind": "Open-access research survey",
+      "title": "View Planning in Robot Active Vision: A Survey of Systems, Algorithms, and Applications",
+      "citation": "Rui Zeng, Yuhui Wen, Wang Zhao et al. · Computational Visual Media, 2020",
+      "url": "https://link.springer.com/article/10.1007/s41095-020-0179-3",
+      "why": "It studies the central Sentinel-R question: how a robot uses what it sees and knows about itself to move its sensor toward a more useful observation.",
+      "takeaway": "Frame inspection as choosing among candidate views under visibility, motion and task constraints, and compare information gain with travel cost and feasibility.",
+      "readingGuide": "Read the abstract and introduction, then use the survey’s categories and overview figures to understand the design space. Focus on object recognition or pose-estimation examples. For Sentinel-R, translate the ideas into a small hand-scored set of reachable camera viewpoints."
+    },
+    {
+      "kind": "Free educational book preprint · behavior trees",
+      "title": "Behavior Trees in Robotics and AI: An Introduction",
+      "citation": "Michele Colledanchise & Petter Ögren · 2017",
+      "url": "https://arxiv.org/abs/1709.00084",
+      "why": "It explains a modular, reactive way to organize a long-running mission with conditions, sequences, retries and recovery, rather than hiding mission logic inside one large callback.",
+      "takeaway": "Read a behavior tree’s running, success and failure flow, then sketch how navigation, a fresh observation, acceptance and bounded retry fit Sentinel-R’s inspection mission.",
+      "readingGuide": "Use Chapter 1 only for the first pass: read the motivation, basic node semantics and one robot example. Draw a small tree and trace success, failure and retry by hand. This is a book preprint for learning, not a requirement to implement a tree before the mission design is clear."
+    }
   ]
 }

@@ -1,15 +1,16 @@
 # Sentinel-R
 
-Sentinel-R is a learning and build project for an autonomous inspection robot.
-The project combines a chapter-based field guide with incremental ROS 2
-implementation checkpoints.
+Sentinel-R is a learning and build project for a simulated autonomous
+inspection robot. The project combines a chapter-based field guide with
+incremental ROS 2 implementation checkpoints.
 
 ## Current environment
 
 - Host: Arch Linux
 - ROS environment: Ubuntu 24.04 Distrobox container
 - Container: `sentinel-ros2-jazzy`
-- Target stack: ROS 2 Jazzy, Gazebo Harmonic, `ros2_control`, Nav2 and MoveIt 2
+- Prototype stack: ROS 2 Jazzy, Gazebo Harmonic, `ros2_control` and Nav2
+- Optional extension: MoveIt 2 for a future pan-tilt camera or arm
 - Shared project path: `/home/e/Sentinel-R`
 
 The container keeps ROS dependencies separate from the rolling Arch host while
@@ -75,16 +76,16 @@ Then open <http://localhost:8000>.
 Each lesson should finish with a working Sentinel-R checkpoint, recorded
 evidence and a clear resume point before moving to the next lesson.
 
-Each expandable chapter teaches the model before the interface: concept and
-math explanations, companion lectures/videos, a hand-worked exercise, the
-matching ROS2Lab lesson and what it covers, where it fits in a Sentinel-R
-package, and a build checkpoint. Try each exercise before revealing its worked
-check; every checkpoint also lists evidence to save and first troubleshooting
-checks before the course resume point.
+Each expandable chapter starts with a rough sketch and questions, then guides
+you through concepts, math and course material before asking you to refine the
+exercise and build a matching Sentinel-R capability. Checkpoints list evidence
+to save, first troubleshooting checks and a course resume point.
 
 ## Planned package structure
 
 - `sentinel_description` — URDF/Xacro, meshes, joints and sensor frames
+- `sentinel_simulation` — Gazebo Harmonic worlds, repeatable target scenes and ROS topic bridges
+- `sentinel_interfaces` — shared target-observation and inspection action contracts
 - `sentinel_bringup` — launch files, shared parameters and RViz setup
 - `sentinel_control` — differential-drive and pan-tilt control
 - `sentinel_state_estimation` — wheel odometry, IMU processing and fusion

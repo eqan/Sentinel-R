@@ -201,5 +201,16 @@
   "evidence": [
     "Archive the run sheet, map, parameters, simulator setup and rosbag for every attempted trial.",
     "Publish a short baseline-versus-change report with trial count, success/failure totals, pose/target error, time and uncertainty."
+  ],
+  "extraReadings": [
+    {
+      "kind": "Research paper · evaluation methodology",
+      "title": "A Benchmark for the Evaluation of RGB-D SLAM Systems",
+      "citation": "Jürgen Sturm, Nikolas Engelhard, Felix Endres, Wolfram Burgard & Daniel Cremers · IROS 2012",
+      "url": "https://www.ipb.uni-bonn.de/html/projects/MoD/literatur/pdf/p5-Sturm-2012-Benchmark.pdf",
+      "why": "It demonstrates that meaningful robot measurements need calibrated, time-aligned sensor data, an independent reference trajectory and stated error metrics.",
+      "takeaway": "Design a repeatable comparison between estimated motion and simulator ground truth, align timestamps and coordinate frames, and report errors across full trials rather than choosing a good-looking run.",
+      "readingGuide": "Read the abstract and Figure 1, then the sections describing data capture, calibration and trajectory metrics. Write down what is measured, what provides ground truth and how the two trajectories are aligned. Adapt those controls to repeated Gazebo trials; do not copy RGB-D-specific metrics blindly."
+    }
   ]
 }

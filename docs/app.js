@@ -17,6 +17,19 @@ const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[char]));
 
+function uiIcon(name) {
+  const paths = {
+    check: '<path d="m3.5 8.2 3 2.9 6-6.2"/>',
+    external: '<path d="M9 3h4v4M13 3 7.5 8.5"/><path d="M11 9v4.5H3.5v-9H8"/>',
+    menu: '<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>',
+    moon: '<path d="M12.6 10A5.5 5.5 0 0 1 6 3.4 5.5 5.5 0 1 0 12.6 10Z"/>',
+    plus: '<path d="M8 3v10M3 8h10"/>',
+    right: '<path d="M3 8h9M8 4l4 4-4 4"/>'
+  };
+  if (!paths[name]) return '';
+  return '<svg class="ui-icon ui-icon-' + name + '" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' + paths[name] + '</svg>';
+}
+
 function readState() {
   try {
     const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -71,7 +84,7 @@ function progressTask(id, label, options = {}) {
 function trackedLink(id, label, url, extraClass = '') {
   return '<span class="tracked-link ' + escapeHTML(extraClass) + '">' + progressInput(id, 'Mark “' + label + '” complete') +
     '<a class="resource" href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' +
-    escapeHTML(label) + ' <span aria-hidden="true">↗</span></a></span>';
+    escapeHTML(label) + ' ' + uiIcon('external') + '</a></span>';
 }
 
 function linkMarkup(resources, chapterIndex) {
@@ -88,7 +101,7 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     const resources = (topic.resources || []).map((resource, resourceIndex) =>
       '<li class="tracked-resource">' + progressInput('c' + chapterIndex + '-s' + itemIndex + '-math-' + topicIndex + '-r' + resourceIndex,
       'Mark “' + resource.label + '” complete') + '<div><a href="' + escapeHTML(resource.url) + '" target="_blank" rel="noopener noreferrer">' +
-      escapeHTML(resource.label) + ' <span aria-hidden="true">↗</span></a>' +
+      escapeHTML(resource.label) + ' ' + uiIcon('external') + '</a>' +
       '<p>' + escapeHTML(resource.purpose) + '</p></div></li>'
     ).join('');
     return '<article class="math-topic"><h5>' + escapeHTML(topic.name) + '</h5><p>' +
@@ -99,7 +112,7 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     '<li class="tracked-learning">' + progressInput('c' + chapterIndex + '-s' + itemIndex + '-learn-' + resourceIndex,
     'Mark “' + resource.label + '” complete') + '<span class="resource-kind">' + escapeHTML(resource.kind) + '</span><div><a href="' +
     escapeHTML(resource.url) + '" target="_blank" rel="noopener noreferrer">' +
-    escapeHTML(resource.label) + ' <span aria-hidden="true">↗</span></a><p>' +
+    escapeHTML(resource.label) + ' ' + uiIcon('external') + '</a><p>' +
     escapeHTML(resource.purpose) + '</p></div></li>'
   ).join('');
   const implementationReferences = (item.implementationReferences || []).map(([label, url], referenceIndex) =>
@@ -111,7 +124,7 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     : '';
   const course = item.courseUrl
     ? '<a href="' + escapeHTML(item.courseUrl) + '" target="_blank" rel="noopener noreferrer">' +
-      escapeHTML(item.course) + ' <span aria-hidden="true">↗</span></a>'
+      escapeHTML(item.course) + ' ' + uiIcon('external') + '</a>'
     : '<strong>' + escapeHTML(item.course) + '</strong>';
 
   return '<li class="prep-step"><div class="prep-step-head"><span class="prep-number">' +
@@ -159,9 +172,24 @@ function chapterMarkup(chapter, index, diagram) {
   const preparation = (chapter.preparation?.steps || []).map((item, itemIndex) =>
     preparationStepMarkup(item, index, itemIndex)
   ).join('');
+  const extraReadings = (chapter.extraReadings || []).map((reading, readingIndex) =>
+    '<article class="extra-reading-item"><div class="extra-reading-labels"><span class="extra-reading-flag">EXTRA · OPTIONAL</span>' +
+    '<span class="extra-reading-kind">' + escapeHTML(reading.kind) + '</span></div><h4><a href="' + escapeHTML(reading.url) +
+    '" target="_blank" rel="noopener noreferrer">' + escapeHTML(reading.title) + ' ' + uiIcon('external') + '</a></h4>' +
+    '<p class="extra-reading-citation">' + escapeHTML(reading.citation) + '</p><p><strong>Why it is here:</strong> ' +
+    escapeHTML(reading.why) + '</p><p><strong>What you should take away:</strong> ' + escapeHTML(reading.takeaway) +
+    '</p><details class="reading-guide"><summary>A manageable reading route</summary><p>' + escapeHTML(reading.readingGuide) +
+    '</p></details>' + progressTask('c' + index + '-extra-' + readingIndex, 'I read this optional extra and can explain its main idea') + '</article>'
+  ).join('');
+  const extraReadingPanel = extraReadings
+    ? '<details class="extra-readings-card"><summary><span>Extra research and theory · optional</span><span class="extra-reading-count">' +
+      (chapter.extraReadings.length === 1 ? '1 reading' : chapter.extraReadings.length + ' readings') + ' ' + uiIcon('plus') +
+      '</span></summary><div class="extra-readings-body"><p class="extra-readings-note">These deepen the model behind the build. They are optional extensions; the chapter preparation and build checkpoint do not depend on finishing them.</p>' +
+      extraReadings + '</div></details>'
+    : '';
   const courseResume = chapter.preparation?.resume
     ? '<p class="prep-resume"><strong>After the build checkpoint:</strong> ' + escapeHTML(chapter.preparation.resume) +
-      ' <a href="' + escapeHTML(chapter.preparation.resumeUrl) + '" target="_blank" rel="noopener noreferrer">Open course lesson map ↗</a></p>'
+      ' <a href="' + escapeHTML(chapter.preparation.resumeUrl) + '" target="_blank" rel="noopener noreferrer">Open course lesson map ' + uiIcon('external') + '</a></p>'
     : '';
   const key = (diagram.key || []).map((item) => '<li>' + escapeHTML(item) + '</li>').join('');
   const controls = diagramControls(diagram, index);
@@ -172,14 +200,15 @@ function chapterMarkup(chapter, index, diagram) {
     ? '<div class="model-viewer"><canvas aria-label="Rotatable 3D model of the inspection robot"></canvas>' + fallbackContent + '<span class="drag-hint">Drag to rotate model</span></div>'
     : '<div class="diagram-svg"></div>';
   return '<section class="chapter" id="chapter-' + (index + 1) + '" data-index="' + index + '"><details class="chapter-details">' +
-    '<summary class="chapter-head"><div class="chapter-index">CHAPTER ' + escapeHTML(chapter.id) +
-    '<span>' + escapeHTML(chapter.tag) + '</span></div><div><h2>' + escapeHTML(chapter.title) +
-    '</h2><p class="chapter-intro">' + escapeHTML(chapter.intro) + '</p></div>' +
+    '<summary class="chapter-head"><div class="chapter-index"><div class="chapter-index-row"><span class="chapter-number">CHAPTER ' + escapeHTML(chapter.id) +
+    '</span><span class="chapter-complete-icon">' + uiIcon('check') + '</span></div><span class="chapter-tag">' + escapeHTML(chapter.tag) + '</span></div><div><h2>' + escapeHTML(chapter.title) +
+    '</h2><p class="chapter-intro">' + escapeHTML(chapter.intro) + '</p>' +
+    (extraReadings ? '<span class="chapter-extra-badge">OPTIONAL READINGS · ' + chapter.extraReadings.length + '</span>' : '') + '</div>' +
     '<span class="chapter-disclosure"><span class="closed-label">Open chapter guide</span><span class="open-label">Close guide</span>' +
-    '<b aria-hidden="true">＋</b></span></summary><div class="chapter-content">' +
+    uiIcon('plus') + '</span></summary><div class="chapter-content">' +
     (preparation ? '<article class="lesson-card prep-card"><span class="card-label">THINK · STUDY · REVISIT</span><h3>Sketch first. Learn the model. Refine before building.</h3>' +
     '<p class="prep-intro">For each topic, make a rough first attempt before opening the references. Note what you are unsure about, then work through the concept, math, lecture or video, and ROS 2 lesson. Return to the same exercise and solve it carefully before revealing the optional worked check. Then build the matching Sentinel-R capability.</p>' +
-    '<ol class="prep-list">' + preparation + '</ol></article>' : '') +
+    '<ol class="prep-list">' + preparation + '</ol></article>' : '') + extraReadingPanel +
     '<div class="chapter-grid"><figure class="visual-card" data-diagram="' + escapeHTML(chapter.slug) + '">' +
     '<figcaption><span class="card-label">VISUAL EXPLAINER</span><strong>' + escapeHTML(diagram.title) +
     '</strong><p>' + escapeHTML(diagram.caption) + '</p></figcaption>' + visual +
@@ -194,8 +223,9 @@ function chapterMarkup(chapter, index, diagram) {
     (evidence ? '<section class="checkpoint-evidence"><strong>Evidence to save</strong><ul>' + evidence + '</ul></section>' : '') +
     (debugChecks ? '<details class="debug-checks"><summary>First checks when the robot does not behave as expected</summary><ul>' + debugChecks + '</ul></details>' : '') +
     courseResume + '</article>' +
-    '<details class="terms-card"><summary>Terminology for this chapter <span>＋</span></summary><dl>' + terms + '</dl></details>' +
-    '<div class="resource-list" aria-label="Further learning">' + linkMarkup(chapter.resources, index) + '</div></div></div>' +
+    '<details class="terms-card"><summary>Terminology for this chapter ' + uiIcon('plus') + '</summary><dl>' + terms + '</dl></details>' +
+    '<div class="resource-list" aria-label="Further learning">' + linkMarkup(chapter.resources, index) + '</div>' +
+    '</div></div>' +
     '<section class="quiz-card" aria-labelledby="quiz-title-' + index + '"><div><span class="card-label">CHECK YOUR UNDERSTANDING</span>' +
     '<h3 id="quiz-title-' + index + '">' + escapeHTML(chapter.quiz.question) + '</h3></div><div class="quiz-options">' +
     chapter.quiz.options.map((option, optionIndex) => '<button type="button" data-answer="' + index + '-' + optionIndex +
@@ -774,7 +804,7 @@ function renderNav() {
   $('#chapterNav').innerHTML = lessons.map((chapter, index) =>
     '<a class="chapter-link" data-index="' + index + '" href="#chapter-' + (index + 1) +
     '"><span class="num">' + escapeHTML(chapter.id) + '</span><span>' + escapeHTML(chapter.title) + '</span>' +
-    '<span class="nav-check" aria-hidden="true">✓</span></a>'
+    '<span class="nav-check" aria-hidden="true">' + uiIcon('check') + '</span></a>'
   ).join('');
 }
 
@@ -914,6 +944,11 @@ function bindNavigation() {
     if (!details.open) return;
     $$('.chapter-details').forEach((other) => { if (other !== details) other.open = false; });
     saveState({ last: index });
+    const section = details.closest('.chapter');
+    requestAnimationFrame(() => {
+      const top = section.getBoundingClientRect().top + window.scrollY - 16;
+      window.scrollTo({ top, behavior: 'smooth' });
+    });
   }));
   document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href^="#chapter-"]');
