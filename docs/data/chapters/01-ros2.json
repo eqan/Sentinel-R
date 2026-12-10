@@ -68,8 +68,8 @@
         "why": "A robot is a cooperating system. Start by understanding what each part knows and exchanges so the design stays explainable as packages grow.",
         "concept": "Draw small processes with named responsibilities. Distinguish sensor streams, short requests, long tasks with feedback, and configuration; ask who owns each decision.",
         "courseCoverage": "1.1 What ROS 2 is; 1.2 workspace/sourcing; 1.3 run nodes and inspect rqt_graph; 1.4 inspect interfaces; 1.5 create a package; 1.6 first node; 1.7 node/colcon tools. The goal is to explain a running graph, not memorize commands.",
-        "projectUse": "sentinel_bringup launches the system; later sentinel_perception publishes detections, sentinel_navigation consumes state/sensors, and sentinel_inspection coordinates them.",
-        "workByHand": "Draw camera → detector → target pose → inspection mission. Label arrow direction and data type; mark which arrows repeat.",
+        "projectUse": "A ROS package is a named folder that groups related robot software or settings; these are planned folder names, not extra hardware. Example run: the camera keeps sending images to a detector in sentinel_perception. The detector estimates where the target is and sends that estimate to sentinel_inspection, the mission manager. It decides whether the view is good enough; if not, it asks Nav2 (ROS 2's navigation system) to move the robot to another viewing spot. sentinel_navigation will hold Nav2's settings. Nav2 uses the map, the robot's estimated location, and LiDAR distance readings to choose a route and send movement commands. sentinel_bringup holds startup instructions for launching the needed parts together. At the new spot, the camera sends another image and the loop repeats.",
+        "workByHand": "Sketch the flow first: camera → detector (keeps receiving images) → mission manager (gets target location and decides whether the view is good enough) → navigation (gets a destination and plans movement) → robot moves and camera captures again. Then label the planned package for each responsibility: sentinel_perception (find the target), sentinel_inspection (decide what to do), sentinel_navigation (hold Nav2 settings), sentinel_bringup (start the parts). These names group software/settings; they are not robot hardware. Mark which arrows repeat.",
         "mathTopics": [
           {
             "name": "Directed graph model",
@@ -90,10 +90,11 @@
         ],
         "implementationReferences": [
           [
-            "ROS 2 Jazzy tutorials",
-            "https://docs.ros.org/en/jazzy/Tutorials.html"
+            "ROS 2 Lyrical · core tutorials",
+            "https://docs.ros.org/en/lyrical/First-Steps.html"
           ]
         ],
+        "implementationNote": "Current docs: ROS 2 Lyrical. Sentinel-R's Distrobox and Robots in Motion v2 course use Jazzy; follow Jazzy instructions for project commands.",
         "workedCheck": [
           "There is no single correct package diagram yet. Draw each continuously running responsibility as its own node and draw arrows from publisher to subscriber.",
           "One valid chain is: camera driver publishes Image → detector subscribes and publishes detections → mission node subscribes and sends a NavigateToPose action goal to Nav2. Label every arrow with its interface and message type.",
@@ -147,14 +148,15 @@
         ],
         "implementationReferences": [
           [
-            "ROS 2 Jazzy · Quality of Service settings",
-            "https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html"
+            "ROS 2 Lyrical · Quality of Service settings",
+            "https://docs.ros.org/en/lyrical/ROS-Framework/interfaces/topics/About-Quality-of-Service-Settings.html"
           ],
           [
-            "ROS 2 Jazzy · Executors and callback scheduling",
-            "https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Executors.html"
+            "ROS 2 Lyrical · Executors and callback scheduling",
+            "https://docs.ros.org/en/lyrical/ROS-Framework/Executors.html"
           ]
         ],
+        "implementationNote": "Current docs: ROS 2 Lyrical. Sentinel-R's Distrobox and Robots in Motion v2 course use Jazzy; follow Jazzy instructions for project commands.",
         "workedCheck": [
           "/scan is a topic because scans repeat. SaveMap is a service because it is a short request with a response. NavigateToPose is an action because it can take time and needs feedback and cancellation.",
           "Detection confidence belongs in the published detection message. A configurable minimum-confidence threshold belongs in a node parameter.",

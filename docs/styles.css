@@ -210,6 +210,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .prep-project-use { border-color: color-mix(in srgb,var(--lime) 55%,var(--line)); background: color-mix(in srgb,var(--panel) 82%,var(--lime)); }
 .prep-project-use .prep-detail-title { color: var(--green); }
 .prep-implementation { padding: 1px 0 0; }
+.implementation-note { margin: 6px 0 8px; color: var(--muted); font-size: 10px; line-height: 1.55; }
 .prep-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
 .prep-links .resource { padding: 6px 8px; font-size: 9px; }
 .prep-resume { margin: 15px 0 0 !important; padding: 11px 12px; border-left: 3px solid var(--orange); background: color-mix(in srgb,var(--paper) 80%,var(--panel)); color: var(--muted); font-size: 10px !important; line-height: 1.65 !important; }

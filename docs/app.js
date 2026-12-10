@@ -118,6 +118,9 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
   const implementationReferences = (item.implementationReferences || []).map(([label, url], referenceIndex) =>
     trackedLink('c' + chapterIndex + '-s' + itemIndex + '-impl-' + referenceIndex, label, url)
   ).join('');
+  const implementationNote = item.implementationNote
+    ? '<p class="implementation-note">' + escapeHTML(item.implementationNote) + '</p>'
+    : '';
   const workedCheck = item.workedCheck?.length
     ? '<details class="worked-check"><summary>Reveal a worked check after trying it</summary><ol>' +
       item.workedCheck.map((line) => '<li>' + escapeHTML(line) + '</li>').join('') + '</ol></details>'
@@ -153,7 +156,7 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     '<aside class="prep-exercise refined-pass"><span class="prep-detail-title">Second pass · return after studying</span><p class="exercise-guidance">Redo the exercise below or revise your first sketch. Use the concepts, math, and ROS lesson to resolve your questions; label any assumptions that remain.</p><p>' +
     escapeHTML(item.workByHand) + '</p>' + progressTask('c' + chapterIndex + '-s' + itemIndex + '-hand', 'I revisited and completed this exercise after studying') + '</aside>' + workedCheck +
     (implementationReferences ? '<div class="prep-implementation"><span class="prep-detail-title">Implementation references · use after the model makes sense</span>' +
-      '<div class="prep-links">' + implementationReferences + '</div></div>' : '') +
+      implementationNote + '<div class="prep-links">' + implementationReferences + '</div></div>' : '') +
     '</div></li>';
 }
 
