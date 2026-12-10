@@ -823,6 +823,19 @@ function renderProjectMap(content) {
     '</strong><span>' + escapeHTML(content.stackNote) + '</span></div></div><div class="package-grid">' + packages + '</div></section>';
 }
 
+function renderCredits(content) {
+  if (!content) return;
+  $('#creditsIntro').textContent = content.intro;
+  $('#learningCredits').innerHTML = (content.groups || []).map((group) =>
+    '<section class="credit-group"><h3>' + escapeHTML(group.title) + '</h3><ul>' +
+    group.items.map(([name, url, description]) =>
+      '<li><a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' +
+      escapeHTML(name) + ' ' + uiIcon('external') + '</a><p>' + escapeHTML(description) + '</p></li>'
+    ).join('') + '</ul></section>'
+  ).join('');
+  $('#creditsNote').textContent = content.researchNote;
+}
+
 function bindQuizzes() {
   $$('.quiz-options button').forEach((button) => button.addEventListener('click', () => {
     const [chapterIndex, optionIndex] = button.dataset.answer.split('-').map(Number);
@@ -1028,10 +1041,10 @@ async function startBook() {
     if (chapterResponses.some((response) => !response.ok)) throw new Error('Could not load one or more chapter data files.');
     lessons = await Promise.all(chapterResponses.map((response) => response.json()));
     diagramData = diagramFile.diagrams;
-    $('#pageTitle').textContent = 'Teach a robot to look, think, and act.';
     $('#pageSubtitle').textContent = guide.subtitle;
     document.title = guide.title;
     renderProjectMap(guide);
+    renderCredits(guide.credits);
     renderNav();
     $('#chapters').innerHTML = lessons.map((chapter, index) =>
       chapterMarkup(chapter, index, diagramData[chapter.slug])

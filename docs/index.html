@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f4f3ed" />
-  <meta name="description" content="A visual, chapter-wise learning guide for building the Sentinel-R autonomous inspection robot." />
+  <meta name="description" content="A project-led robotics guide to developing the simulated Sentinel-R inspection robot while learning the concepts, math and tools behind it." />
   <title>Sentinel-R Field Guide</title>
   <link rel="icon" href="./assets/sentinel-mark.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,7 +32,7 @@
 
     <main class="main-content" id="main">
       <header class="topbar" id="top">
-        <span class="eyebrow">AUTONOMOUS INSPECTION / LEARNING EDITION</span>
+        <span class="eyebrow">ROBOTICS LEARNING + SENTINEL-R BUILD GUIDE</span>
         <div class="topbar-actions">
           <div class="sync-panel">
             <button class="sync-button" id="syncButton" type="button" disabled title="Sync progress across devices">Sign in</button>
@@ -48,18 +48,18 @@
 
       <section class="hero" aria-labelledby="pageTitle">
         <div class="hero-copy">
-          <p class="kicker">A visual, practical curriculum</p>
-          <h1 id="pageTitle">Teach a robot to <em>look, think,</em> and act.</h1>
-          <p class="lede" id="pageSubtitle">Open a chapter, sketch your first idea before studying, then learn the concepts and math and return to refine it before building.</p>
+          <p class="kicker">A project-led robotics guide</p>
+          <h1 id="pageTitle">Build <span class="hero-project-name">Sentinel-R.</span><em>Understand the robotics behind it.</em></h1>
+          <p class="lede" id="pageSubtitle">Develop a simulated autonomous inspection robot while learning the concepts, math and tools behind it—from robot models and sensors to perception, control and navigation.</p>
           <div class="hero-actions">
-            <a class="button primary" href="#chapter-1">Start the mission <svg class="ui-icon ui-icon-right" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h9M8 4l4 4-4 4" /></svg></a>
+            <a class="button primary" href="#chapter-1">Explore the guide <svg class="ui-icon ui-icon-right" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h9M8 4l4 4-4 4" /></svg></a>
             <button class="text-button" id="resumeButton" type="button">Resume reading</button>
           </div>
         </div>
         <div class="hero-visual">
           <div class="hero-orbit orbit-one" aria-hidden="true"></div><div class="hero-orbit orbit-two" aria-hidden="true"></div><div class="hero-grid" aria-hidden="true"></div>
           <img class="hero-emblem" src="./assets/sentinel-mark.svg" alt="Sentinel-R mobile inspection rover" />
-          <div class="hero-caption"><span>MISSION OBJECTIVE</span><strong>Make perception<br />drive motion.</strong></div>
+          <div class="hero-caption"><span>LEARN → BUILD</span><strong>Understand each idea.<br />Build the capability.</strong></div>
         </div>
       </section>
 
@@ -70,7 +70,20 @@
       <div id="projectMap"></div>
       <div id="loadError" class="load-error" role="alert" hidden></div>
       <div id="chapters" aria-live="polite"></div>
-      <footer><div><img class="brand-mark" src="./assets/sentinel-mark.svg" alt="" /> Sentinel-R Field Guide</div><span>Study the model. Run an experiment. Keep the evidence.</span></footer>
+      <footer class="site-footer">
+        <div class="footer-signoff">
+          <div class="footer-brand"><img class="brand-mark" src="./assets/sentinel-mark.svg" alt="" /> Sentinel-R Field Guide</div>
+          <span>Study the model. Run an experiment. Keep the evidence.</span>
+        </div>
+        <details class="footer-credits" id="learning-material-credits">
+          <summary>Study materials &amp; contributor credits</summary>
+          <div class="footer-credits-content">
+            <p class="credits-intro" id="creditsIntro">People and projects whose lessons, papers and reference material inform this guide. Specific sources are linked in the chapters where they are used.</p>
+            <div class="credits-grid" id="learningCredits"></div>
+            <p class="credits-note" id="creditsNote">Research papers and books retain their authors and publication details beside the chapter where each is recommended.</p>
+          </div>
+        </details>
+      </footer>
     </main>
   </div>
   <noscript>This learning guide needs JavaScript enabled to load its chapter and diagram data.</noscript>

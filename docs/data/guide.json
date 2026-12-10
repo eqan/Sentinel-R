@@ -1,8 +1,46 @@
 {
   "title": "Sentinel-R Field Guide",
-  "subtitle": "Start with a rough sketch, learn the ideas and math behind it, then return to refine your model before building Sentinel-R.",
+  "subtitle": "Develop a simulated autonomous inspection robot while learning the concepts, math and tools behind it—from robot models and sensors to perception, control and navigation.",
   "recommendedStack": "Arch host · Ubuntu 24.04 Distrobox · ROS 2 Jazzy · Gazebo Harmonic",
   "stackNote": "This field guide and Sentinel-R roadmap target the verified sentinel-ros2-jazzy Distrobox. Use Jazzy package names and Jazzy documentation for commands. Videos are concept support; adapt commands if they target another ROS distribution.",
+  "credits": {
+    "intro": "This guide brings together learning materials from the people and projects below. Each chapter links the specific lessons, tutorials and articles used.",
+    "groups": [
+      {
+        "title": "Robotics, ROS and simulation",
+        "items": [
+          ["ROS 2 project · Open Robotics", "https://docs.ros.org/", "ROS 2 concepts, tutorials and reference documentation."],
+          ["Gazebo Harmonic", "https://gazebosim.org/docs/harmonic/", "Simulation, sensors and ROS integration."],
+          ["ROS2Lab · Robots in Motion v2", "https://www.ros2lab.com/course.html", "The Jazzy course curriculum and project lessons."],
+          ["Olivier Kermorgant · Centrale Nantes / LS2N", "https://pagesperso.ls2n.fr/~kermorgant-o/teaching.html", "ROS 2, mobile robotics, manipulator geometry and vision lectures and labs."],
+          ["Nav2 project", "https://docs.nav2.org/", "Navigation concepts, configuration and behavior trees."],
+          ["ros2_control project", "https://control.ros.org/jazzy/", "Controller, hardware-interface and differential-drive documentation."],
+          ["MoveIt 2 project", "https://moveit.picknik.ai/", "Motion-planning and manipulation references."],
+          ["Articulated Robotics · Josh Newans", "https://www.youtube.com/playlist?list=PLunhqkrRNRhYAffV8JDiFOatQXuU-NnxT", "A practical ROS 2 mobile-robot build series."],
+          ["TU Delft OpenCourseWare", "https://ocw.tudelft.nl/course-lectures/6-1-2-behaviour-design/?course_id=30708", "Robot behavior design and state-machine lecture."]
+        ]
+      },
+      {
+        "title": "Math, engineering and robotics educators",
+        "items": [
+          ["Modern Robotics · Kevin M. Lynch and Frank C. Park", "https://modernrobotics.northwestern.edu/", "Northwestern University book and online lessons on mechanics, kinematics and planning."],
+          ["3Blue1Brown · Grant Sanderson", "https://www.3blue1brown.com/about/", "Visual explanations of linear algebra, calculus and probability."],
+          ["Khan Academy", "https://www.khanacademy.org/", "Foundational algebra, trigonometry, calculus, probability and statistics."],
+          ["OpenStax", "https://openstax.org/books/university-physics-volume-1/pages/10-5-calculating-moments-of-inertia", "Open textbook material for mechanics and rotational inertia."],
+          ["StatQuest · Josh Starmer", "https://statquest.org/about", "Accessible explanations of statistics and probability."],
+          ["Cyrill Stachniss · University of Bonn", "https://www.ipb.uni-bonn.de/online-training-robotics/index.html", "Mobile robotics lectures on estimation, mapping, SLAM and planning."],
+          ["Timothy D. Barfoot · State Estimation for Robotics", "https://www.cambridge.org/core/books/state-estimation-for-robotics/00E53274A2F1E6CC1A55CA5C3D1C9718", "Textbook reference for probability, filtering and robot state estimation."],
+          ["Brian Douglas · Control System Lectures", "https://www.youtube.com/watch?v=UR0hOmjaHp0", "Introductory feedback and PID control lessons."],
+          ["Red Blob Games · Amit Patel", "https://www.redblobgames.com/pathfinding/a-star/introduction.html", "Visual guides to graph search and A* pathfinding."],
+          ["OpenCV project", "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html", "Camera calibration and computer-vision references."],
+          ["Richard Szeliski", "https://szeliski.org/Book/", "Computer Vision: Algorithms and Applications."],
+          ["Affan · Medium", "https://medium.com/@affan905/building-a-robot-in-ros-2-from-scratch-part-1-the-chassis-the-wheels-and-a-fight-with-gazebo-2c859b03a119", "Chassis, wheels and Gazebo build notes."],
+          ["@sadhanasharma0026 · Medium", "https://medium.com/@sadhanasharma0026/slam-in-ros-2-7a4b5207628f", "Beginner overview of SLAM in ROS 2."]
+        ]
+      }
+    ],
+    "researchNote": "Research papers and books are credited beside the chapter links where they are recommended; this summary does not replace those citations."
+  },
   "projectPackages": [
     [
       "sentinel_description",
