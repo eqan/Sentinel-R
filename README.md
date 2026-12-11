@@ -4,6 +4,34 @@ Sentinel-R is a learning and build project for a simulated autonomous
 inspection robot. The project combines a chapter-based field guide with
 incremental ROS 2 implementation checkpoints.
 
+## Project progress
+
+**Current stage:** Foundation complete; the first Sentinel-R implementation
+checkpoint is next: **Milestone 0 — ROS 2 workflow and interfaces**.
+
+`█░░░░░░░░` **1 of 9 stages complete (11%)**
+
+The completed foundation includes the Jazzy/Harmonic Distrobox, the built
+`my_bot` course workspace, working `ros2lab connect`, and the project field
+guide and development roadmap. The robot implementation has not started yet:
+**0 of 8 build milestones are complete.** This bar tracks project stages, not
+code volume.
+
+| Stage | Status |
+| --- | --- |
+| Environment, course workspace and development guide | ✅ Complete |
+| Milestone 0 · ROS 2 workflow and first project nodes | ▶ Next |
+| Milestone 1 · Robot description and first simulation | ◯ Planned |
+| Milestone 2 · Differential drive and simulated hardware | ◯ Planned |
+| Milestone 3 · Sensors, odometry and state estimation | ◯ Planned |
+| Milestone 4 · Mapping, localization and Nav2 | ◯ Planned |
+| Milestone 5 · RGB-D target localization | ◯ Planned |
+| Milestone 6 · Active inspection mission | ◯ Planned |
+| Milestone 7 · Evaluation and project handoff | ◯ Planned |
+
+See the [development roadmap](docs/roadmap.md) for study prerequisites,
+implementation tasks, evidence to record and exit conditions for each stage.
+
 ## Current environment
 
 - Host: Arch Linux
