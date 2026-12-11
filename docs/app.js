@@ -3,6 +3,7 @@ const PROGRESS_TABLE = 'field_guide_progress';
 const fallbackTheme = 'light';
 let lessons = [];
 let diagramData = {};
+let projectModules = [];
 let sceneController = null;
 let activeDrive = null;
 let activeViewpoint = null;
@@ -160,6 +161,35 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     '</div></li>';
 }
 
+function projectPathMarkup(chapter) {
+  const alignments = chapter.projectAlignment || [];
+  if (!alignments.length) return '';
+  const items = alignments.map((alignment) => {
+    const module = projectModules.find((item) => item.number === alignment.module);
+    if (!module) return '';
+    return '<li><span class="project-path-number">M' + module.number + '</span><div><a href="' +
+      escapeHTML(module.url) + '" target="_blank" rel="noopener noreferrer">Milestone ' + module.number +
+      ' · ' + escapeHTML(module.title) + ' ' + uiIcon('external') + '</a><p>' +
+      escapeHTML(alignment.focus) + '</p></div></li>';
+  }).join('');
+  return '<section class="chapter-project-path"><span class="prep-detail-title">Sentinel-R development path</span>' +
+    '<p class="chapter-project-path-intro">These are the numbered project milestones this chapter prepares you for. Open a milestone for its build tasks and completion evidence.</p>' +
+    '<ul>' + items + '</ul></section>';
+}
+
+function projectMilestoneBadgeMarkup(chapter) {
+  const links = (chapter.projectAlignment || []).map((alignment) => {
+    const module = projectModules.find((item) => item.number === alignment.module);
+    if (!module) return '';
+    return '<a href="' + escapeHTML(module.url) + '" target="_blank" rel="noopener noreferrer" ' +
+      'aria-label="Open Sentinel-R Milestone ' + module.number + ': ' + escapeHTML(module.title) + '">M' +
+      module.number + '</a>';
+  }).join('');
+  if (!links) return '';
+  return '<span class="chapter-milestone-badge"><span class="chapter-milestone-label">SENTINEL-R MILESTONES</span>' +
+    links + '</span>';
+}
+
 function chapterMarkup(chapter, index, diagram) {
   const terms = chapter.terms.map(([term, description]) =>
     '<div class="term"><dt>' + escapeHTML(term) + '</dt><dd>' + escapeHTML(description) + '</dd></div>'
@@ -206,12 +236,14 @@ function chapterMarkup(chapter, index, diagram) {
     '<summary class="chapter-head"><div class="chapter-index"><div class="chapter-index-row"><span class="chapter-number">CHAPTER ' + escapeHTML(chapter.id) +
     '</span><span class="chapter-complete-icon">' + uiIcon('check') + '</span></div><span class="chapter-tag">' + escapeHTML(chapter.tag) + '</span></div><div><h2>' + escapeHTML(chapter.title) +
     '</h2><p class="chapter-intro">' + escapeHTML(chapter.intro) + '</p>' +
-    (extraReadings ? '<span class="chapter-extra-badge">OPTIONAL READINGS · ' + chapter.extraReadings.length + '</span>' : '') + '</div>' +
+    '<div class="chapter-header-badges">' +
+    (extraReadings ? '<span class="chapter-extra-badge">OPTIONAL READINGS · ' + chapter.extraReadings.length + '</span>' : '') +
+    projectMilestoneBadgeMarkup(chapter) + '</div></div>' +
     '<span class="chapter-disclosure"><span class="closed-label">Open chapter guide</span><span class="open-label">Close guide</span>' +
     uiIcon('plus') + '</span></summary><div class="chapter-content">' +
     (preparation ? '<article class="lesson-card prep-card"><span class="card-label">THINK · STUDY · REVISIT</span><h3>Sketch first. Learn the model. Refine before building.</h3>' +
     '<p class="prep-intro">For each topic, make a rough first attempt before opening the references. Note what you are unsure about, then work through the concept, math, lecture or video, and ROS 2 lesson. Return to the same exercise and solve it carefully before revealing the optional worked check. Then build the matching Sentinel-R capability.</p>' +
-    '<ol class="prep-list">' + preparation + '</ol></article>' : '') + extraReadingPanel +
+    projectPathMarkup(chapter) + '<ol class="prep-list">' + preparation + '</ol></article>' : '') + extraReadingPanel +
     '<div class="chapter-grid"><figure class="visual-card" data-diagram="' + escapeHTML(chapter.slug) + '">' +
     '<figcaption><span class="card-label">VISUAL EXPLAINER</span><strong>' + escapeHTML(diagram.title) +
     '</strong><p>' + escapeHTML(diagram.caption) + '</p></figcaption>' + visual +
@@ -1036,6 +1068,7 @@ async function startBook() {
     ]);
     if (!contentResponse.ok || !diagramsResponse.ok) throw new Error('Could not load the guide manifest or diagram data.');
     const guide = await contentResponse.json();
+    projectModules = guide.projectModules || [];
     const diagramFile = await diagramsResponse.json();
     const chapterResponses = await Promise.all(guide.chapterFiles.map((file) => fetch('./data/' + file)));
     if (chapterResponses.some((response) => !response.ok)) throw new Error('Could not load one or more chapter data files.');
@@ -1063,6 +1096,9 @@ async function startBook() {
     bindControls();
     bindNavigation();
     initializeCloudSync();
+    if (linkedChapter >= 0 && linkedChapter < lessons.length) {
+      requestAnimationFrame(() => $('#chapter-' + (linkedChapter + 1)).scrollIntoView({ block: 'start', behavior: 'instant' }));
+    }
     setSceneTheme(readState().theme);
     setProgress();
     updateCamera(lessons.findIndex((chapter) => chapter.slug === 'camera'), diagramData.camera);

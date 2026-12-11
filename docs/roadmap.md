@@ -156,6 +156,7 @@ link to the official lesson map and show the next course resume point after the
 Sentinel-R checkpoint. Follow the core levels in order when possible; the table
 marks arm-only work that can be deferred while you build the mobile base.
 
+<a id="sentinel-r-module-0"></a>
 ## Milestone 0 — ROS 2 workflow and interfaces
 
 **Study first:** Field Guide Chapter 01, “Think in nodes, topics and tasks.”
@@ -178,6 +179,7 @@ service, and a long-running goal is an action.
 
 **Resume at:** Chapter 02. Keep Chapter 01 concepts available as you add nodes.
 
+<a id="sentinel-r-module-1"></a>
 ## Milestone 1 — Robot description and first simulation
 
 **Study first:** Chapters 02 and 03: robot model, links/joints, URDF/Xacro,
@@ -199,6 +201,7 @@ are correct. Capture a screenshot and save the URDF/Xacro and world files.
 
 **Resume at:** Chapter 03 if any frame is wrong; otherwise Chapter 04.
 
+<a id="sentinel-r-module-2"></a>
 ## Milestone 2 — Differential drive and simulated hardware
 
 **Study first:** Chapter 04, plus the relevant parts of Chapters 02–03. Learn
@@ -224,6 +227,7 @@ Record a short run and the controller configuration.
 
 **Resume at:** Chapter 05.
 
+<a id="sentinel-r-module-3"></a>
 ## Milestone 3 — Sensor topics, odometry and state estimation
 
 **Study first:** Chapters 03 and 05. Learn sensor message types, timestamps,
@@ -250,6 +254,7 @@ save a rosbag and a plot.
 
 **Resume at:** Chapter 06.
 
+<a id="sentinel-r-module-4"></a>
 ## Milestone 4 — Mapping, localization and Nav2
 
 **Study first:** Chapter 06 and revisit Chapter 04 for velocity control and
@@ -274,6 +279,7 @@ screenshots of costmaps and a rosbag of a successful and failed run.
 
 **Resume at:** Chapter 07.
 
+<a id="sentinel-r-module-5"></a>
 ## Milestone 5 — RGB-D target localization
 
 **Study first:** Chapters 03, 05 and 07. Learn camera intrinsics, depth units,
@@ -301,6 +307,7 @@ image, depth, frame IDs, target estimate and ground-truth error.
 
 **Resume at:** Chapter 08.
 
+<a id="sentinel-r-module-6"></a>
 ## Milestone 6 — Active inspection mission
 
 **Study first:** Chapters 01, 03, 06, 07 and 08. Learn action clients,
@@ -329,6 +336,7 @@ transitions and final inspection record.
 
 **Resume at:** Chapter 09.
 
+<a id="sentinel-r-module-7"></a>
 ## Milestone 7 — Evaluation and project handoff
 
 **Study first:** Chapter 09. Learn rosbag recording/playback, repeatable

@@ -224,6 +224,12 @@
     "resume": "For full course completion, return to any deferred Level 3 arm lessons and then Level 4 lessons 4.1–4.11; Level 2 project 2.20, Level 3 project 3.10 and Level 4 project 4.12 are optional.",
     "resumeUrl": "https://www.ros2lab.com/course.html"
   },
+  "projectAlignment": [
+    {
+      "module": 7,
+      "focus": "Run repeatable system trials, compare metrics and package evidence for handoff."
+    }
+  ],
   "equations": [
     [
       "RMSE = √[(1/N) Σᵢ ||pᵢ−pᵢ*||²]",

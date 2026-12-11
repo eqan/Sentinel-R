@@ -258,6 +258,24 @@
     "resume": "The course covers LiDAR in lesson 2.15, but not IMU fusion/EKF. If you have not done it, resume at optional project 2.20; then use the linked state-estimation material for Sentinel-R.",
     "resumeUrl": "https://www.ros2lab.com/course.html"
   },
+  "projectAlignment": [
+    {
+      "module": 3,
+      "focus": "Validate sensor timing, noise, bias, odometry and fused state estimates."
+    },
+    {
+      "module": 4,
+      "focus": "Supply reliable scans and pose estimates for mapping, localization and navigation."
+    },
+    {
+      "module": 5,
+      "focus": "Reason about depth measurements and uncertainty in camera-based target estimates."
+    },
+    {
+      "module": 7,
+      "focus": "Measure estimation error and preserve sensor data for repeatable evaluation."
+    }
+  ],
   "equations": [
     [
       "s² = (1/(N−1)) Σ(zᵢ−z̄)²",

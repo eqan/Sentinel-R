@@ -249,6 +249,28 @@
     "resume": "After this frame checkpoint, resume at Level 2 lesson 2.13 (DiffDrive, bridge and teleoperation).",
     "resumeUrl": "https://www.ros2lab.com/course.html"
   },
+  "projectAlignment": [
+    {
+      "module": 1,
+      "focus": "Build and verify the robot model’s fixed link and joint frame tree."
+    },
+    {
+      "module": 3,
+      "focus": "Connect sensor frames, odometry and the robot base for state estimation."
+    },
+    {
+      "module": 4,
+      "focus": "Keep map, odom and base frames consistent for localization and Nav2."
+    },
+    {
+      "module": 5,
+      "focus": "Transform a camera observation into the robot and map frames."
+    },
+    {
+      "module": 6,
+      "focus": "Express inspection targets and candidate viewpoints in the frames used by the mission."
+    }
+  ],
   "debugChecks": [
     "If a sensor point is mirrored or offset, check frame_id, transform direction, optical-frame convention and measurement timestamp; query one simple point with a known static transform.",
     "If the tree is disconnected, check that each movable joint has a state source and that map→odom, odom→base_link and fixed sensor transforms have one clear publisher each."

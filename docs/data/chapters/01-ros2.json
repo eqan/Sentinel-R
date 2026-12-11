@@ -205,6 +205,20 @@
     "resume": "After this checkpoint, resume at Level 1 lesson 1.18 (Turtle Round-Up); do 1.18–1.21 for the capstone, then 1.22 is an optional project before Level 2.",
     "resumeUrl": "https://www.ros2lab.com/course.html"
   },
+  "projectAlignment": [
+    {
+      "module": 0,
+      "focus": "Build the workspace and understand how launch files assemble ROS nodes and interfaces."
+    },
+    {
+      "module": 6,
+      "focus": "Use topics and actions to connect the inspection mission with perception and Nav2."
+    },
+    {
+      "module": 7,
+      "focus": "Understand repeatable bringup, recording and test workflows used to evaluate the finished system."
+    }
+  ],
   "debugChecks": [
     "If a node or topic is missing, first confirm the Jazzy environment is sourced inside the expected Distrobox and both processes use the same ROS_DOMAIN_ID; then check node list, topic list and publisher/subscriber types.",
     "If a topic exists but no data arrives, verify the publisher is active, the message types match, and QoS settings are compatible. Use service/action introspection for those interface types rather than expecting them in topic echo."

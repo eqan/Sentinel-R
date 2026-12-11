@@ -237,6 +237,24 @@
     "resume": "Complete the Chapter 03 frame checkpoint next, then resume the course at Level 2 lesson 2.13 (DiffDrive and teleoperation).",
     "resumeUrl": "https://www.ros2lab.com/course.html"
   },
+  "projectAlignment": [
+    {
+      "module": 1,
+      "focus": "Create the robot description and spawn the first Sentinel-R model in Gazebo."
+    },
+    {
+      "module": 2,
+      "focus": "Define wheel geometry and joints that the differential-drive controller will command."
+    },
+    {
+      "module": 3,
+      "focus": "Place LiDAR and IMU links so simulated sensor measurements have meaningful origins."
+    },
+    {
+      "module": 5,
+      "focus": "Add the camera and depth-sensor model used by simulated target localization."
+    }
+  ],
   "equations": [
     [
       "T_parent_child = [[R, t], [0, 1]]",

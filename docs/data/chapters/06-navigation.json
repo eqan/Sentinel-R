@@ -259,6 +259,20 @@
     "resume": "Robots in Motion v2 does not cover SLAM or Nav2. Continue with the linked Nav2/SLAM lessons; return to course Level 4 lesson 4.1 only if you add a pan-tilt unit or arm.",
     "resumeUrl": "https://www.ros2lab.com/course.html"
   },
+  "projectAlignment": [
+    {
+      "module": 4,
+      "focus": "Build a map, localize in it and configure Nav2 to reach goals safely."
+    },
+    {
+      "module": 6,
+      "focus": "Plan and execute the base movements that let Sentinel-R inspect from a new viewpoint."
+    },
+    {
+      "module": 7,
+      "focus": "Compare navigation success, travel time and failures across repeatable runs."
+    }
+  ],
   "equations": [
     [
       "T_map_base = T_map_odom T_odom_base",

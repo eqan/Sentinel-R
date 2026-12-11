@@ -116,7 +116,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .chapter-index-row { display: flex; align-items: center; gap: 7px; }
 .chapter-number { color: var(--orange); }
 .chapter-index .chapter-tag { display: block; margin-top: 7px; color: var(--muted); font-size: 9px; letter-spacing: .07em; }
-.chapter-extra-badge { display: inline-flex; margin-top: 10px; border: 1px solid color-mix(in srgb,var(--orange) 48%,var(--line)); border-radius: 3px; padding: 3px 6px; color: var(--green); font: 8px 'DM Mono',monospace; letter-spacing: .06em; }
+.chapter-header-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.chapter-extra-badge, .chapter-milestone-badge { display: inline-flex; align-items: center; gap: 5px; border: 1px solid color-mix(in srgb,var(--orange) 48%,var(--line)); border-radius: 3px; padding: 3px 6px; color: var(--green); font: 8px 'DM Mono',monospace; letter-spacing: .06em; }
+.chapter-milestone-badge { border-color: color-mix(in srgb,var(--lime) 65%,var(--line)); }
+.chapter-milestone-label { color: var(--muted); }
+.chapter-milestone-badge a { padding-left: 5px; border-left: 1px solid var(--line); color: var(--green); text-decoration: none; }
+.chapter-milestone-badge a:hover, .chapter-milestone-badge a:focus-visible { color: var(--orange); text-decoration: underline; text-underline-offset: 2px; }
 .chapter-complete-icon { display: none; color: var(--green); }
 .chapter-complete-icon .ui-icon { width: 13px; height: 13px; }
 .chapter.complete .chapter-complete-icon { display: inline-flex; }
@@ -167,6 +172,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .lesson-card > p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
 .prep-card { border-color: color-mix(in srgb,var(--lime) 48%,var(--line)); background: color-mix(in srgb,var(--panel) 96%,var(--lime)); }
 .prep-card .prep-intro { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+.chapter-project-path { margin: 14px 0 16px; padding: 11px 12px; border: 1px solid color-mix(in srgb,var(--orange) 34%,var(--line)); border-radius: 4px; background: color-mix(in srgb,var(--panel) 88%,var(--orange)); }
+.chapter-project-path .prep-detail-title { color: var(--green); }
+.chapter-project-path-intro { margin: 0 0 8px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+.chapter-project-path ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); gap: 7px; margin: 0; padding: 0; list-style: none; }
+.chapter-project-path li { display: grid; grid-template-columns: 29px minmax(0,1fr); gap: 8px; align-items: start; padding: 8px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); }
+.project-path-number { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 50%; background: color-mix(in srgb,var(--lime) 45%,var(--paper)); color: var(--green); font: 9px 'DM Mono',monospace; }
+.chapter-project-path li a { color: var(--green); font-size: 10px; font-weight: 700; line-height: 1.5; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.chapter-project-path li a .ui-icon { width: 11px; height: 11px; vertical-align: -2px; }
+.chapter-project-path li p { margin: 3px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
 .prep-list { display: grid; gap: 13px; margin: 13px 0 0; padding: 0; list-style: none; counter-reset: prep; }
 .prep-step { padding-top: 12px; border-top: 1px solid var(--line); }
 .prep-step-head { display: flex; align-items: flex-start; gap: 9px; color: var(--green); font-size: 11px; line-height: 1.5; }

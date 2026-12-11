@@ -269,6 +269,24 @@
     "resume": "After the drive checkpoint, do optional Level 2 project 2.20. Level 3 lessons 3.7–3.9 are arm-specific: defer them while building the mobile base, then return for full course completion; 3.10 is an optional controller-debugging project.",
     "resumeUrl": "https://www.ros2lab.com/course.html"
   },
+  "projectAlignment": [
+    {
+      "module": 2,
+      "focus": "Derive differential-drive motion and connect wheel joints to ros2_control."
+    },
+    {
+      "module": 3,
+      "focus": "Check wheel odometry against the robot’s commanded and simulated motion."
+    },
+    {
+      "module": 4,
+      "focus": "Provide the velocity-control behavior Nav2 needs to follow a planned path."
+    },
+    {
+      "module": 6,
+      "focus": "Move the mobile base between observation viewpoints during an inspection."
+    }
+  ],
   "debugChecks": [
     "If a positive command turns the wrong way, verify left/right wheel signs and joint axes, then check ω=(v_R−v_L)/b with the chosen convention.",
     "If straight distance or turn angle is wrong, measure wheel radius and track width separately. Do not tune PID to conceal bad geometry or encoder signs."

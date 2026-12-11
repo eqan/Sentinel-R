@@ -320,6 +320,16 @@
     "resume": "For a mobile-base-only mission, continue to the evaluation checkpoint. If adding pan-tilt or an arm, return to the Level 3 arm lessons, then take Level 4 lessons 4.1–4.11; project 4.12 is optional.",
     "resumeUrl": "https://www.ros2lab.com/course.html"
   },
+  "projectAlignment": [
+    {
+      "module": 6,
+      "focus": "Coordinate target observations, Nav2 goals, retries and explicit inspection outcomes. The optional pan-tilt branch adds MoveIt only if the camera gets a moving joint."
+    },
+    {
+      "module": 7,
+      "focus": "Evaluate mission completion, recovery behavior and recorded inspection results."
+    }
+  ],
   "equations": [
     [
       "S(q)=wᵥV(q)+wᵢI(q)−w_d d(q)−w_c C(q)",

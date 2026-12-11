@@ -41,6 +41,48 @@
     ],
     "researchNote": "Research papers and books are credited beside the chapter links where they are recommended; this summary does not replace those citations."
   },
+  "projectModules": [
+    {
+      "number": 0,
+      "title": "ROS 2 workflow and interfaces",
+      "url": "https://github.com/eqan/Sentinel-R/blob/main/docs/roadmap.md#sentinel-r-module-0"
+    },
+    {
+      "number": 1,
+      "title": "Robot description and first simulation",
+      "url": "https://github.com/eqan/Sentinel-R/blob/main/docs/roadmap.md#sentinel-r-module-1"
+    },
+    {
+      "number": 2,
+      "title": "Differential drive and simulated hardware",
+      "url": "https://github.com/eqan/Sentinel-R/blob/main/docs/roadmap.md#sentinel-r-module-2"
+    },
+    {
+      "number": 3,
+      "title": "Sensor topics, odometry and state estimation",
+      "url": "https://github.com/eqan/Sentinel-R/blob/main/docs/roadmap.md#sentinel-r-module-3"
+    },
+    {
+      "number": 4,
+      "title": "Mapping, localization and Nav2",
+      "url": "https://github.com/eqan/Sentinel-R/blob/main/docs/roadmap.md#sentinel-r-module-4"
+    },
+    {
+      "number": 5,
+      "title": "RGB-D target localization",
+      "url": "https://github.com/eqan/Sentinel-R/blob/main/docs/roadmap.md#sentinel-r-module-5"
+    },
+    {
+      "number": 6,
+      "title": "Active inspection mission",
+      "url": "https://github.com/eqan/Sentinel-R/blob/main/docs/roadmap.md#sentinel-r-module-6"
+    },
+    {
+      "number": 7,
+      "title": "Evaluation and project handoff",
+      "url": "https://github.com/eqan/Sentinel-R/blob/main/docs/roadmap.md#sentinel-r-module-7"
+    }
+  ],
   "projectPackages": [
     [
       "sentinel_description",

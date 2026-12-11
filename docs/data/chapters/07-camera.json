@@ -236,6 +236,20 @@
     "resume": "RGB-D projection is outside the course. Continue with the linked camera geometry references; resume the course at Level 4 lesson 4.1 only for a moving pan-tilt joint or arm.",
     "resumeUrl": "https://www.ros2lab.com/course.html"
   },
+  "projectAlignment": [
+    {
+      "module": 5,
+      "focus": "Calibrate the simulated RGB-D camera and estimate a target’s 3D pose."
+    },
+    {
+      "module": 6,
+      "focus": "Provide fresh target observations for inspection decisions and viewpoint retries."
+    },
+    {
+      "module": 7,
+      "focus": "Measure target-localization error against known simulated positions."
+    }
+  ],
   "debugChecks": [
     "If depth is zero or the target jumps in depth, check image/depth alignment, CameraInfo, depth encoding and units, and whether the value is optical Z or radial range.",
     "If the marker is plausible in camera view but wrong in the world, check timestamped camera-to-base/map transform and compare one known simulator object pose."
