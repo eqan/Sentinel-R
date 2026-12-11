@@ -1090,11 +1090,17 @@ async function startBook() {
       if (diagram.type !== 'robot3d') renderDiagram(chapter.slug, diagram);
     });
     const modelIndex = lessons.findIndex((chapter) => diagramData[chapter.slug].type === 'robot3d');
-    if (modelIndex >= 0) mountThreeModel($('.model-viewer', $('.chapter[data-index="' + modelIndex + '"]')), diagramData[lessons[modelIndex].slug]);
+    if (modelIndex >= 0) {
+      const modelCard = $('.model-viewer', $('.chapter[data-index="' + modelIndex + '"]'));
+      const model = diagramData[lessons[modelIndex].slug];
+      mountThreeModel(modelCard, model);
+      window.addEventListener('sentinel-three-ready', () => mountThreeModel(modelCard, model), { once: true });
+    }
     bindProgress();
     bindQuizzes();
     bindControls();
     bindNavigation();
+    window.addEventListener('sentinel-supabase-ready', initializeCloudSync, { once: true });
     initializeCloudSync();
     if (linkedChapter >= 0 && linkedChapter < lessons.length) {
       requestAnimationFrame(() => $('#chapter-' + (linkedChapter + 1)).scrollIntoView({ block: 'start', behavior: 'instant' }));

@@ -9,8 +9,8 @@
   <link rel="icon" href="./assets/sentinel-mark.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="./styles.css?v=sentinel-milestone-badges-20261212" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the book</a>
@@ -87,9 +87,9 @@
     </main>
   </div>
   <noscript>This learning guide needs JavaScript enabled to load its chapter and diagram data.</noscript>
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script async src="https://unpkg.com/three@0.160.0/build/three.min.js" onload="window.dispatchEvent(new Event('sentinel-three-ready'))"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('sentinel-supabase-ready'))"></script>
   <script src="./sync-config.js"></script>
-  <script src="./app.js"></script>
+  <script src="./app.js?v=sentinel-milestone-badges-20261212"></script>
 </body>
 </html>
