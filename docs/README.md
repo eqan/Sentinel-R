@@ -55,6 +55,28 @@ Until these settings are filled in and published, the guide keeps progress in
 the current browser only. Supabase's published-key and row-security model is
 documented in its [database security guide](https://supabase.com/docs/guides/database/secure-data).
 
+## Sync chapter progress to the repository README
+
+The `Sync README progress` GitHub Actions workflow reads the chapter
+completion checkboxes for the repository owner's GitHub-linked Supabase
+account and updates the progress section in the root README. It runs every six
+hours and can also be started from the repository's **Actions** tab. It only
+publishes completed build-milestone counts; it does not publish lesson,
+exercise or resource checkmarks.
+
+Because row-level security prevents the public browser key from reading an
+account's record, add a Supabase **secret API key** (starts with `sb_secret_`)
+as the repository Actions secret `SUPABASE_SECRET_KEY`. In GitHub, open
+**Settings → Secrets and variables → Actions → New repository secret**. Never
+put this key in `sync-config.js`, the README or a chat message. The workflow
+matches the Supabase GitHub identity to the repository owner, so the guide
+account must have signed in with the same GitHub account. Once configured,
+choose **Actions → Sync README progress → Run workflow** for the initial sync.
+The secret key bypasses row-level security, so keep it only in the Actions
+secret store; the workflow does not write it to repository files or logs.
+See Supabase's [API key guide](https://supabase.com/docs/guides/getting-started/api-keys)
+for the current secret-key format and handling requirements.
+
 ## Edit the book
 
 - Edit one chapter at a time in data/chapters/NN-slug.json. Keep the `id` and

@@ -1,0 +1,59 @@
+name: Sync README progress
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-readme-progress
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check progress sync configuration
+        id: config
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -n "$SUPABASE_SECRET_KEY" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "### README progress sync not configured" >> "$GITHUB_STEP_SUMMARY"
+            echo "Add the `SUPABASE_SECRET_KEY` repository secret, then run this workflow again." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Read account progress and update README
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: python3 .github/scripts/sync_readme_progress.py
+
+      - name: Commit README update
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if git diff --cached --quiet; then
+            echo "README already reflects the saved progress."
+            exit 0
+          fi
+          git commit -m "docs: sync Sentinel-R progress"
+          gh auth setup-git
+          git push origin "HEAD:${GITHUB_REF_NAME}"

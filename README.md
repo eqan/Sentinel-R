@@ -6,29 +6,17 @@ incremental ROS 2 implementation checkpoints.
 
 ## Project progress
 
-**Current stage:** Foundation complete; the first Sentinel-R implementation
-checkpoint is next: **Milestone 0 — ROS 2 workflow and interfaces**.
+<!-- README_PROGRESS_START -->
+**Account-linked build progress:** Waiting for the first successful cloud sync.
 
-`█░░░░░░░░` **1 of 9 stages complete (11%)**
+`░░░░░░░░░░` **Progress not synced yet**
 
-The completed foundation includes the Jazzy/Harmonic Distrobox, the built
-`my_bot` course workspace, working `ros2lab connect`, and the project field
-guide and development roadmap. The robot implementation has not started yet:
-**0 of 8 build milestones are complete.** This bar tracks project stages, not
-code volume.
+The GitHub Action reads completed chapter checkpoints from the signed-in
+field-guide account and updates this section. Only milestone completion is
+shown publicly; individual lesson, exercise and resource checkmarks are not.
+<!-- README_PROGRESS_END -->
 
-| Stage | Status |
-| --- | --- |
-| Environment, course workspace and development guide | ✅ Complete |
-| Milestone 0 · ROS 2 workflow and first project nodes | ▶ Next |
-| Milestone 1 · Robot description and first simulation | ◯ Planned |
-| Milestone 2 · Differential drive and simulated hardware | ◯ Planned |
-| Milestone 3 · Sensors, odometry and state estimation | ◯ Planned |
-| Milestone 4 · Mapping, localization and Nav2 | ◯ Planned |
-| Milestone 5 · RGB-D target localization | ◯ Planned |
-| Milestone 6 · Active inspection mission | ◯ Planned |
-| Milestone 7 · Evaluation and project handoff | ◯ Planned |
-
+See [how to enable account-linked README syncing](docs/README.md#sync-chapter-progress-to-the-repository-readme).
 See the [development roadmap](docs/roadmap.md) for study prerequisites,
 implementation tasks, evidence to record and exit conditions for each stage.
 
