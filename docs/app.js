@@ -855,6 +855,17 @@ function renderProjectMap(content) {
     '</strong><span>' + escapeHTML(content.stackNote) + '</span></div></div><div class="package-grid">' + packages + '</div></section>';
 }
 
+function renderMilestoneGuide(modules) {
+  const items = (modules || []).map((module) =>
+    '<a class="milestone-guide-item" href="' + escapeHTML(module.url) + '" target="_blank" rel="noopener noreferrer" ' +
+    'aria-label="Open Sentinel-R Milestone ' + module.number + ': ' + escapeHTML(module.title) + '"><span>M' +
+    module.number + '</span><span>' + escapeHTML(module.title) + '</span></a>'
+  ).join('');
+  $('#milestoneGuide').innerHTML = '<section class="milestone-guide" aria-labelledby="milestoneGuideTitle">' +
+    '<p class="milestone-guide-copy"><strong id="milestoneGuideTitle">Sentinel-R has eight build milestones, numbered M0–M7.</strong> The linked M tags beside each chapter show which project stages that chapter prepares you for.</p>' +
+    '<nav class="milestone-guide-list" aria-label="Sentinel-R project milestones">' + items + '</nav></section>';
+}
+
 function renderCredits(content) {
   if (!content) return;
   $('#creditsIntro').textContent = content.intro;
@@ -1077,6 +1088,7 @@ async function startBook() {
     $('#pageSubtitle').textContent = guide.subtitle;
     document.title = guide.title;
     renderProjectMap(guide);
+    renderMilestoneGuide(guide.projectModules);
     renderCredits(guide.credits);
     renderNav();
     $('#chapters').innerHTML = lessons.map((chapter, index) =>

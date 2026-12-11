@@ -98,6 +98,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .package-number { display: block; margin-bottom: 9px; color: var(--orange); font: 9px 'DM Mono',monospace; }
 .package-card code { color: var(--green); font: 700 10px 'DM Mono',monospace; overflow-wrap: anywhere; }
 .package-card p { margin: 6px 0 0; color: var(--muted); font-size: 9px; line-height: 1.55; }
+.milestone-guide { display: grid; grid-template-columns: minmax(210px,.7fr) minmax(0,1.3fr); align-items: center; gap: 13px; margin: -44px 0 52px; padding: 12px 15px; border: 1px solid color-mix(in srgb,var(--lime) 62%,var(--line)); border-radius: 5px; background: color-mix(in srgb,var(--panel) 78%,var(--lime)); }
+.milestone-guide-copy { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+.milestone-guide-copy strong { display: block; margin-bottom: 3px; color: var(--green); font: 500 9px 'DM Mono',monospace; letter-spacing: .04em; }
+.milestone-guide-list { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
+.milestone-guide-item { display: flex; min-width: 0; gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 3px; background: var(--panel); color: var(--muted); font-size: 8px; line-height: 1.4; text-decoration: none; }
+.milestone-guide-item > span:first-child { flex: none; color: var(--orange); font: 8px 'DM Mono',monospace; }
+.milestone-guide-item:hover, .milestone-guide-item:focus-visible { border-color: var(--green); color: var(--green); }
 .chapter { padding: 19px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 18px; }
 .chapter-details { display: block; }
 .chapter-head { display: grid; grid-template-columns: 170px minmax(0,1fr) auto; align-items: center; gap: 3vw; margin: 0; cursor: pointer; list-style: none; }
@@ -436,6 +443,8 @@ body.dark .load-error { background: #392820; color: #f4c9b5; }
   .project-map { margin: -2px 0 40px; padding: 17px; }
   .project-map-heading h2 { font-size: 21px; }
   .package-card { min-height: 92px; padding: 10px; }
+  .milestone-guide { grid-template-columns: 1fr; gap: 8px; margin: -22px 0 32px; padding: 11px; }
+  .milestone-guide-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .chapter-head { grid-template-columns: 1fr; gap: 12px; }
   .chapter-details[open] > .chapter-head { margin-bottom: 24px; }
   .chapter-index .chapter-tag { display: inline; margin: 0 0 0 8px; }
