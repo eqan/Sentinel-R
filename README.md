@@ -1,8 +1,45 @@
-# Sentinel-R
+# Sentinel-R: Simulated Autonomous Inspection Robot
 
-Sentinel-R is a learning and build project for a simulated autonomous
-inspection robot. The project combines a chapter-based field guide with
-incremental ROS 2 implementation checkpoints.
+Sentinel-R is a simulation-first robotics project: build a mobile robot that
+can find and inspect a target in a mapped environment, then explain how it
+reached its conclusion. The prototype combines a differential-drive base,
+LiDAR-based mapping and navigation, an RGB-D camera, target-pose estimation,
+and an inspection mission that can move to a better viewpoint when the first
+observation is weak or partly occluded.
+
+The intended demonstration is end to end. In Gazebo Harmonic, Sentinel-R loads
+a map and uses Nav2 to reach an inspection area. Its camera and perception
+pipeline estimate a target's 3D position. The inspection mission evaluates the
+observation; when needed, it selects another safe viewpoint, requests the move,
+waits for a fresh observation, and records an outcome with a reason. Repeated
+trials compare estimated behavior with simulator ground truth. A colored
+object or fiducial is sufficient for the first working prototype.
+
+The required scope is simulation only, using ROS 2 Jazzy, Gazebo Harmonic,
+`ros2_control` and Nav2. MoveIt 2 is an optional extension if the camera later
+gets a pan-tilt joint or the robot gains a manipulator.
+
+## How we learn while building
+
+The project follows a study–design–build cycle so each ROS package represents
+an understood robotics idea. For each chapter and milestone:
+
+1. **Think first:** attempt the chapter's sketch or exercise from your current
+   understanding; record assumptions and questions.
+2. **Learn the foundations:** study the relevant robotics concept and math,
+   then use lectures, videos and the ROS 2 course to connect the model to
+   implementation.
+3. **Revisit the exercise:** refine your sketch, check units, frames and
+   assumptions, and explain why the design should work.
+4. **Build one checkpoint:** implement the matching Sentinel-R capability and
+   add packages only when the roadmap calls for them.
+5. **Show evidence:** run the stated checks, save outputs or recordings, and
+   compare results with the milestone's exit condition before moving on.
+
+This makes the Field Guide, the purchased ROS 2 course, the math refreshers
+and the project roadmap one learning path. The guide assigns preparation and
+resume points; the [roadmap](docs/roadmap.md) defines the Sentinel-R build
+sequence, deliverables and evidence.
 
 ## Project progress
 
