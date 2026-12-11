@@ -7,13 +7,24 @@ incremental ROS 2 implementation checkpoints.
 ## Project progress
 
 <!-- README_PROGRESS_START -->
-**Account-linked build progress:** Waiting for the first successful cloud sync.
+**Sentinel-R implementation:** `░░░░░░░░░░` **0/8 milestones complete (0%)**
 
-`░░░░░░░░░░` **Progress not synced yet**
+**Current stage:** Milestone 0 — ROS 2 workflow and interfaces.
 
-The GitHub Action reads completed chapter checkpoints from the signed-in
-field-guide account and updates this section. Only milestone completion is
-shown publicly; individual lesson, exercise and resource checkmarks are not.
+| Stage | Status |
+| --- | --- |
+| Foundation · ROS environment, course workspace and development guide | ✅ Complete |
+| Milestone 0 · ROS 2 workflow and interfaces | ▶ Current |
+| Milestone 1 · Robot description and first simulation | ◯ Planned |
+| Milestone 2 · Differential drive and simulated hardware | ◯ Planned |
+| Milestone 3 · Sensors, odometry and state estimation | ◯ Planned |
+| Milestone 4 · Mapping, localization and Nav2 | ◯ Planned |
+| Milestone 5 · RGB-D target localization | ◯ Planned |
+| Milestone 6 · Active inspection mission | ◯ Planned |
+| Milestone 7 · Evaluation and project handoff | ◯ Planned |
+
+Progress synced from the field-guide GitHub account `@eqan` · 2026-12-11 UTC.
+Only chapter checkpoint completion is shown; individual lesson, exercise and resource checkmarks remain private.
 <!-- README_PROGRESS_END -->
 
 See [how to enable account-linked README syncing](docs/README.md#sync-chapter-progress-to-the-repository-readme).
