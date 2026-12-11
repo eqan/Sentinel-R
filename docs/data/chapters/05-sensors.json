@@ -93,11 +93,27 @@
           },
           {
             "name": "Noise versus bias",
-            "description": "Random noise varies around truth; persistent bias shifts readings and will not disappear by averaging."
+            "description": "Random noise varies around truth; persistent bias shifts readings and will not disappear by averaging.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Khan Academy · sample standard deviation and bias",
+                "url": "https://www.khanacademy.org/v/statistics-standard-deviation",
+                "purpose": "Compare random spread around a true value with a systematic offset; connect repeated sensor readings to standard deviation."
+              }
+            ]
           },
           {
             "name": "Residual over time",
-            "description": "measurement−reference plotted against time reveals scatter, constant offset or accumulating drift."
+            "description": "measurement−reference plotted against time reveals scatter, constant offset or accumulating drift.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · residual plots",
+                "url": "https://www.khanacademy.org/e/residual-plots",
+                "purpose": "Inspect residual patterns around zero; for robot sensors, plot residual against time to reveal drift or periodic error."
+              }
+            ]
           }
         ],
         "learningResources": [
@@ -153,6 +169,12 @@
                 "label": "Khan Academy · random variables, expected value and variance",
                 "url": "https://www.khanacademy.org/math/probability/random-variables-topic",
                 "purpose": "Review discrete and continuous random variables, distributions, expected value and variance before assigning uncertainty to a predicted state or sensor measurement."
+              },
+              {
+                "kind": "WATCH",
+                "label": "Cyrill Stachniss · motion and observation models",
+                "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
+                "purpose": "Open “Motion Models” and “Observation Models” to connect state-transition and sensor-measurement equations to a mobile robot."
               }
             ]
           },
@@ -182,7 +204,15 @@
           },
           {
             "name": "Kalman and EKF update",
-            "description": "A filter predicts, compares with a measurement and corrects by confidence; an EKF locally linearizes nonlinear models."
+            "description": "A filter predicts, compares with a measurement and corrects by confidence; an EKF locally linearizes nonlinear models.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Cyrill Stachniss · Kalman filter and EKF lectures",
+                "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
+                "purpose": "Watch the five-minute Kalman overview, then the Kalman Filter & EKF lecture; track prediction uncertainty and measurement correction."
+              }
+            ]
           }
         ],
         "learningResources": [

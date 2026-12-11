@@ -73,11 +73,27 @@
         "mathTopics": [
           {
             "name": "Directed graph model",
-            "description": "Treat nodes as vertices and typed communication as directed edges; use this to draw component ownership and data flow."
+            "description": "Treat nodes as vertices and typed communication as directed edges; use this to draw component ownership and data flow.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "UC San Diego · Introduction to graph theory",
+                "url": "https://mathweb.ucsd.edu/~gptesler/154/slides/154_intro_graphs_20-handout.pdf#page=18",
+                "purpose": "Review vertices, edges and directed arcs; then represent ROS processes as vertices and publisher-to-subscriber flow as arrows."
+              }
+            ]
           },
           {
             "name": "Rates and temporal streams",
-            "description": "A rate such as 10 Hz is messages per second; distinguish repeated measurements from a single request or state change."
+            "description": "A rate such as 10 Hz is messages per second; distinguish repeated measurements from a single request or state change.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · rates and proportional relationships",
+                "url": "https://www.khanacademy.org/math/cc-seventh-grade-math/cc-7th-ratio-proportion/7th-constant-of-proportionality/a/rates-proportional-relationships-faq",
+                "purpose": "Read a rate as one quantity per unit of another, then interpret a sensor stream as messages per second."
+              }
+            ]
           }
         ],
         "learningResources": [
@@ -119,11 +135,27 @@
         "mathTopics": [
           {
             "name": "Sampling and message rate",
-            "description": "Relate update frequency and message size to the amount of data moving through a system."
+            "description": "Relate update frequency and message size to the amount of data moving through a system.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · constant rate of change",
+                "url": "https://www.khanacademy.org/math/grade-7-math-tx/xa876d090ec748f45%3Aproportional-reasoning-with-ratios-and-rates/xa876d090ec748f45%3Aconstant-of-proportionality-in-tables/a/terms-for-constant-rate-of-change",
+                "purpose": "Practice converting samples per second and bytes per sample into an approximate data rate; keep the units visible."
+              }
+            ]
           },
           {
             "name": "Events versus asynchronous streams",
-            "description": "A topic does not wait for one reader; a service returns once; an action represents a task lifecycle with progress and cancellation."
+            "description": "A topic does not wait for one reader; a service returns once; an action represents a task lifecycle with progress and cancellation.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "University of Washington · finite state machines",
+                "url": "https://staff.washington.edu/jon/z/fsm.html",
+                "purpose": "Use the state diagram and transition table to reason about event-triggered changes separately from continuously arriving topic data."
+              }
+            ]
           }
         ],
         "learningResources": [

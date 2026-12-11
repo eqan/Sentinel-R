@@ -103,7 +103,15 @@
           },
           {
             "name": "Differential-drive kinematics",
-            "description": "The wheel-speed average determines forward motion; the difference divided by track width determines yaw rate."
+            "description": "The wheel-speed average determines forward motion; the difference divided by track width determines yaw rate.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Modern Robotics · wheeled mobile robots",
+                "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-1-wheeled-mobile-robots/",
+                "purpose": "Derive how left and right wheel speeds produce forward and angular velocity, then identify the no-sideways-motion constraint."
+              }
+            ]
           },
           {
             "name": "Planar trigonometry",
@@ -182,7 +190,15 @@
           },
           {
             "name": "Feedback error",
-            "description": "e=target−measured gives the signal a controller is trying to reduce."
+            "description": "e=target−measured gives the signal a controller is trying to reduce.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "University of Michigan · PID control and error feedback",
+                "url": "https://ctms.engin.umich.edu/CTMS/index.php?example=Introduction&section=ControlPID",
+                "purpose": "Track the difference between the desired and measured state through a feedback loop, and see how the controller uses that error."
+              }
+            ]
           },
           {
             "name": "PID terms",
@@ -193,6 +209,12 @@
                 "label": "Khan Academy · Calculus 1",
                 "url": "https://www.khanacademy.org/math/calculus-1",
                 "purpose": "Review derivative and integral units: the derivative describes how fast error changes, while the integral accumulates error over time. Then use Brian Douglas to connect those ideas to PID control."
+              },
+              {
+                "kind": "READ",
+                "label": "University of Michigan · PID controller design",
+                "url": "https://ctms.engin.umich.edu/CTMS/index.php?example=Introduction&section=ControlPID",
+                "purpose": "Relate proportional, integral and derivative terms to present error, accumulated past error and error change over time."
               }
             ]
           }

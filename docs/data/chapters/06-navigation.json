@@ -85,7 +85,15 @@
         "mathTopics": [
           {
             "name": "Grid discretization",
-            "description": "A continuous map is represented by cells; resolution trades detail against memory and compute."
+            "description": "A continuous map is represented by cells; resolution trades detail against memory and compute.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "MathWorks · occupancy grids and resolution",
+                "url": "https://www.mathworks.com/help/nav/ug/occupancy-grids.html",
+                "purpose": "See how continuous space is divided into cells and how cell size trades map detail against memory and computation."
+              }
+            ]
           },
           {
             "name": "Occupancy probability",
@@ -96,12 +104,26 @@
                 "label": "Khan Academy · conditional probability",
                 "url": "https://www.khanacademy.org/math/statistics-probability/probability-library/e",
                 "purpose": "Refresh how evidence changes a probability. Imagine successive laser observations as evidence about whether a map cell is free or occupied; a single reading is not certainty."
+              },
+              {
+                "kind": "WATCH",
+                "label": "Cyrill Stachniss · occupancy grids, 5-minute lesson",
+                "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
+                "purpose": "Watch “Occupancy Grid – 5 Minutes” to see how sensor evidence updates a probability for each map cell."
               }
             ]
           },
           {
             "name": "Localization and SLAM",
-            "description": "Localization estimates pose against a map; SLAM estimates pose and map together, so their errors interact."
+            "description": "Localization estimates pose against a map; SLAM estimates pose and map together, so their errors interact.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Cyrill Stachniss · localization and SLAM lessons",
+                "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
+                "purpose": "Start with “Localization – 5 Minutes,” then “SLAM – 5 Minutes”; identify the robot pose and map as coupled unknowns."
+              }
+            ]
           }
         ],
         "learningResources": [
@@ -179,7 +201,15 @@
           },
           {
             "name": "Costmaps and clearance",
-            "description": "Obstacle inflation adds a safety penalty; more clearance can make paths longer or infeasible."
+            "description": "Obstacle inflation adds a safety penalty; more clearance can make paths longer or infeasible.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "Nav2 Jazzy · inflation layer and obstacle clearance",
+                "url": "https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/inflation/",
+                "purpose": "Study how the robot’s inscribed radius marks collision space and how obstacle costs decay with distance."
+              }
+            ]
           }
         ],
         "learningResources": [

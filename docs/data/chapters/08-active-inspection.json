@@ -73,11 +73,27 @@
         "mathTopics": [
           {
             "name": "Finite-state machine",
-            "description": "A finite set of states and event-labelled transitions makes success, retry, failure and stop behavior explicit."
+            "description": "A finite set of states and event-labelled transitions makes success, retry, failure and stop behavior explicit.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "University of Washington · finite state machines",
+                "url": "https://staff.washington.edu/jon/z/fsm.html",
+                "purpose": "Compare diagram, table and formal descriptions; use states and guarded transitions to model inspection progress and failure paths."
+              }
+            ]
           },
           {
             "name": "Task timing and actions",
-            "description": "An action has a goal, feedback, result and cancellation because inspection takes time; no advanced calculus is required for this model."
+            "description": "An action has a goal, feedback, result and cancellation because inspection takes time; no advanced calculus is required for this model.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Automatic Addison · ROS 2 actions for timed, long-running tasks",
+                "url": "https://www.youtube.com/watch?v=ZRdoHDCu22g",
+                "purpose": "Use the timed rotation example to understand goal duration, periodic feedback and cancellation during a robot task."
+              }
+            ]
           }
         ],
         "learningResources": [
@@ -123,15 +139,39 @@
         "mathTopics": [
           {
             "name": "Weighted objectives",
-            "description": "A weighted sum is meaningful only after distance, risk, visibility and information use comparable scales."
+            "description": "A weighted sum is meaningful only after distance, risk, visibility and information use comparable scales.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "DecisioQ · weighted sum model",
+                "url": "https://vinquery.com/docs/decisioq/algorithms/weighted-sum-model",
+                "purpose": "Work through normalized criterion scores multiplied by weights and summed; note that the weights encode priorities."
+              }
+            ]
           },
           {
             "name": "Entropy and information gain",
-            "description": "Entropy H=−Σp log p measures uncertainty. Expected information gain is H(before)−E[H(after observation)]; it rewards a view expected to resolve ambiguity."
+            "description": "Entropy H=−Σp log p measures uncertainty. Expected information gain is H(before)−E[H(after observation)]; it rewards a view expected to resolve ambiguity.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Khan Academy · introduction to information theory and entropy",
+                "url": "https://www.khanacademy.org/math/applied-math/informationtheory/info-theory/v/intro-information-theory",
+                "purpose": "Build the idea that uncertainty can be measured; connect information gain to how much a new viewpoint is expected to clarify."
+              }
+            ]
           },
           {
             "name": "Sensitivity to weights",
-            "description": "Changing one weight at a time reveals whether viewpoint choice is robust or arbitrary."
+            "description": "Changing one weight at a time reveals whether viewpoint choice is robust or arbitrary.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "DeciMethod · sensitivity and robustness analysis",
+                "url": "https://decimethod.au/academy/learn/sensitivity-robustness/",
+                "purpose": "Vary one plausible objective weight at a time and check whether the selected inspection viewpoint changes."
+              }
+            ]
           }
         ],
         "learningResources": [
@@ -185,15 +225,39 @@
         "mathTopics": [
           {
             "name": "Forward kinematics",
-            "description": "Forward kinematics composes joint transforms: T_tool(q)=T₀₁(q₁)…Tₙ₋₁ₙ(qₙ). It maps known joint angles q to a camera/tool pose."
+            "description": "Forward kinematics composes joint transforms: T_tool(q)=T₀₁(q₁)…Tₙ₋₁ₙ(qₙ). It maps known joint angles q to a camera/tool pose.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Modern Robotics · forward kinematics",
+                "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/4-1-1-product-of-exponentials-formula-in-the-space-frame/",
+                "purpose": "Follow how joint variables and link geometry determine the end-effector pose; map the method to a camera pan-tilt mount."
+              }
+            ]
           },
           {
             "name": "Inverse kinematics",
-            "description": "Inverse kinematics solves T_tool(q)=T_goal. A target can have zero, one or multiple joint solutions; numerical solvers improve a guess iteratively."
+            "description": "Inverse kinematics solves T_tool(q)=T_goal. A target can have zero, one or multiple joint solutions; numerical solvers improve a guess iteratively.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Modern Robotics · numerical inverse kinematics",
+                "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/6-2-numerical-inverse-kinematics-part-1-of-2/",
+                "purpose": "See how pose error is iteratively reduced to find joint values, and why singular or unreachable goals need special handling."
+              }
+            ]
           },
           {
             "name": "Jacobian and constraints",
-            "description": "Locally, Δx≈J(q)Δq relates small joint changes to tool motion. Singularities, joint limits and collision geometry constrain valid solutions."
+            "description": "Locally, Δx≈J(q)Δq relates small joint changes to tool motion. Singularities, joint limits and collision geometry constrain valid solutions.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Modern Robotics · space Jacobian",
+                "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/5-1-1-space-jacobian/",
+                "purpose": "Connect small joint-rate changes to end-effector velocity; note how rank loss and joint limits constrain possible motion."
+              }
+            ]
           }
         ],
         "learningResources": [

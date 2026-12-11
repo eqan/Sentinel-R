@@ -105,7 +105,15 @@
           },
           {
             "name": "Rigid transforms",
-            "description": "A joint origin relates child and parent frames by rotation plus translation."
+            "description": "A joint origin relates child and parent frames by rotation plus translation.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Modern Robotics · homogeneous transformation matrices",
+                "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/",
+                "purpose": "Review the rotation-plus-translation matrix and label its source and destination frames for a link offset or camera point."
+              }
+            ]
           }
         ],
         "learningResources": [
@@ -182,7 +190,15 @@
           },
           {
             "name": "Collision footprint",
-            "description": "The collision outline approximates occupied space and later becomes a navigation clearance boundary."
+            "description": "The collision outline approximates occupied space and later becomes a navigation clearance boundary.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "Nav2 Jazzy · setting up the robot footprint",
+                "url": "https://docs.nav2.org/jazzy/configuration_and_development/first_time_robot_setup_guide/footprint/setup_footprint/",
+                "purpose": "Compare a circular radius with a polygon footprint and connect the robot’s physical dimensions to obstacle clearance."
+              }
+            ]
           }
         ],
         "learningResources": [

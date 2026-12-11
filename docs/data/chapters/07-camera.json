@@ -83,15 +83,39 @@
         "mathTopics": [
           {
             "name": "Pinhole projection",
-            "description": "Similar triangles give u=fxX/Z+cx and v=fyY/Z+cy: 3D points project to pixels."
+            "description": "Similar triangles give u=fxX/Z+cx and v=fyY/Z+cy: 3D points project to pixels.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "Robotics Notebook · pinhole camera model",
+                "url": "https://lihanlian.github.io/robotics-notebook/docs/Perception/pinhole_camera_model.html",
+                "purpose": "Draw the camera center, image plane and 3D point; derive why projection divides lateral position by depth."
+              }
+            ]
           },
           {
             "name": "Camera intrinsics",
-            "description": "fx/fy are focal lengths in pixels; cx/cy locate the principal point."
+            "description": "fx/fy are focal lengths in pixels; cx/cy locate the principal point.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "OpenCV · camera calibration model and intrinsic matrix",
+                "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html",
+                "purpose": "Locate focal lengths and principal point in the camera matrix, and distinguish camera-specific intrinsics from the camera pose."
+              }
+            ]
           },
           {
             "name": "Depth back-projection",
-            "description": "With depth Z, recover X=(u−cx)Z/fx and Y=(v−cy)Z/fy; without depth a pixel only defines a ray."
+            "description": "With depth Z, recover X=(u−cx)Z/fx and Y=(v−cy)Z/fy; without depth a pixel only defines a ray.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "OpenCV · camera calibration and 3D reconstruction",
+                "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html",
+                "purpose": "Use pixel coordinates, depth and intrinsics to recover a 3D point in camera coordinates; keep the units and frame explicit."
+              }
+            ]
           }
         ],
         "learningResources": [
@@ -140,15 +164,39 @@
         "mathTopics": [
           {
             "name": "Optical frame conventions",
-            "description": "Camera optical axes are x right, y down, z forward; body axes use a different convention."
+            "description": "Camera optical axes are x right, y down, z forward; body axes use a different convention.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "ROS REP 103 · standard coordinate conventions",
+                "url": "https://www.ros.org/reps/rep-0103.html",
+                "purpose": "Compare body-frame axes with camera optical-frame axes (right, down, forward) before transforming an image-derived point."
+              }
+            ]
           },
           {
             "name": "Rigid transforms",
-            "description": "Convert the back-projected point into base_link/map using the stamped camera transform."
+            "description": "Convert the back-projected point into base_link/map using the stamped camera transform.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Modern Robotics · homogeneous transformation matrices",
+                "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/",
+                "purpose": "Review the rotation-plus-translation matrix and label its source and destination frames for a link offset or camera point."
+              }
+            ]
           },
           {
             "name": "Error growth with range",
-            "description": "Because metric X/Y scale with Z, fixed pixel error causes larger positional error at greater depth."
+            "description": "Because metric X/Y scale with Z, fixed pixel error causes larger positional error at greater depth.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "Robotics Notebook · pinhole projection and depth",
+                "url": "https://lihanlian.github.io/robotics-notebook/docs/Perception/pinhole_camera_model.html",
+                "purpose": "Use X = (u − cx)Z/fx to reason why the same pixel uncertainty causes a larger metric position error at greater depth."
+              }
+            ]
           }
         ],
         "learningResources": [

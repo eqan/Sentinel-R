@@ -73,15 +73,39 @@
         "mathTopics": [
           {
             "name": "Residuals",
-            "description": "Subtract a reference from an estimate only when both use the same coordinate frame."
+            "description": "Subtract a reference from an estimate only when both use the same coordinate frame.",
+            "resources": [
+              {
+                "kind": "PRACTICE",
+                "label": "Khan Academy · residual plots",
+                "url": "https://www.khanacademy.org/e/residual-plots",
+                "purpose": "Calculate observed-minus-predicted error and inspect whether a residual pattern reveals a model error or sensor bias."
+              }
+            ]
           },
           {
             "name": "Timestamp matching",
-            "description": "Compare values from the same time; stale TF or sensor data creates false error."
+            "description": "Compare values from the same time; stale TF or sensor data creates false error.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "ROS 2 message_filters · approximate time synchronizer",
+                "url": "https://github.com/ros2/message_filters/blob/jazzy/doc/Tutorials/Approximate-Synchronizer-Python.rst",
+                "purpose": "See how messages from different sensor streams are paired by timestamps within a tolerance rather than by arrival order."
+              }
+            ]
           },
           {
             "name": "Experimental controls",
-            "description": "Record initial pose/map/parameters and vary one factor to explain differences."
+            "description": "Record initial pose/map/parameters and vary one factor to explain differences.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Khan Academy · introduction to experiment design",
+                "url": "https://www.youtube.com/watch?v=DaBq0naj0YY",
+                "purpose": "Identify the factor being changed, the outcome measured and the controls needed for a fair simulation comparison."
+              }
+            ]
           }
         ],
         "learningResources": [
@@ -122,11 +146,27 @@
         "mathTopics": [
           {
             "name": "Euclidean norm",
-            "description": "The 2D norm combines x/y residuals into distance: ||e||=√(eₓ²+eᵧ²)."
+            "description": "The 2D norm combines x/y residuals into distance: ||e||=√(eₓ²+eᵧ²).",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Khan Academy · vector magnitude and direction",
+                "url": "https://www.khanacademy.org/math/precalculus-tx/xecf67014514b60db%3Avectors/xecf67014514b60db%3Avector-magnitude-and-direction/v/example-calcuating-magnitude-of-vector-from-graph",
+                "purpose": "Derive vector magnitude from its components; use the same square-root-of-squares rule for 2D position error."
+              }
+            ]
           },
           {
             "name": "RMSE",
-            "description": "RMSE=√[(1/N)Σ||eᵢ||²] gives typical error in metres and emphasizes large misses."
+            "description": "RMSE=√[(1/N)Σ||eᵢ||²] gives typical error in metres and emphasizes large misses.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "Cornell · least squares and root mean square error",
+                "url": "https://www.cs.cornell.edu/courses/cs1380/2018sp/textbook/chapters/13/3/method-of-least-squares.html",
+                "purpose": "Follow residuals through squaring, averaging and taking the square root; interpret RMSE in the same units as the measured quantity."
+              }
+            ]
           },
           {
             "name": "Mean, spread and success proportion",

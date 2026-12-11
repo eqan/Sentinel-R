@@ -119,7 +119,15 @@
           },
           {
             "name": "Homogeneous coordinates",
-            "description": "A 4×4 transform combines rotation and translation to move points between rigid frames."
+            "description": "A 4×4 transform combines rotation and translation to move points between rigid frames.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Cyrill Stachniss · homogeneous coordinates, 5-minute lesson",
+                "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
+                "purpose": "Open the “Homogeneous Coordinates – 5 Minutes” lesson; study why a fourth coordinate lets one matrix include translation."
+              }
+            ]
           }
         ],
         "learningResources": [
@@ -179,11 +187,27 @@
           },
           {
             "name": "Inverse transforms",
-            "description": "T_B_A is the inverse relationship, not the element-wise negative of T_A_B."
+            "description": "T_B_A is the inverse relationship, not the element-wise negative of T_A_B.",
+            "resources": [
+              {
+                "kind": "WATCH",
+                "label": "Modern Robotics · homogeneous transformations and inverse",
+                "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/",
+                "purpose": "Follow the derivation of the inverse transform and verify that reversing a frame change returns the original coordinates."
+              }
+            ]
           },
           {
             "name": "Time alignment",
-            "description": "A sensor point must use the transform at its measurement timestamp or the robot pose is inconsistent."
+            "description": "A sensor point must use the transform at its measurement timestamp or the robot pose is inconsistent.",
+            "resources": [
+              {
+                "kind": "READ",
+                "label": "ROS 2 Jazzy · TF2 time travel tutorial",
+                "url": "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Time-Travel-With-Tf2-Cpp.html",
+                "purpose": "Focus on querying transforms at a measurement time; a correct coordinate transform with the wrong timestamp still gives a wrong pose."
+              }
+            ]
           }
         ],
         "learningResources": [
