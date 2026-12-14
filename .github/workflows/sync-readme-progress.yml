@@ -3,7 +3,7 @@ name: Sync README progress
 on:
   workflow_dispatch:
   schedule:
-    - cron: "23 */6 * * *"
+    - cron: "*/15 * * * *"
 
 permissions:
   contents: write

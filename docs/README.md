@@ -21,10 +21,14 @@ the page from fetching its JSON data files when opened directly as file://.
 
 ## Save progress and sync across devices
 
-The checkboxes save immediately in this browser. To sync them between devices,
-the guide uses Supabase Auth with GitHub sign-in and a per-user Postgres row
-protected by row-level security. The synced record contains checkbox states and
-timestamps, not notes, answers, or uploaded evidence. A plain GitHub Pages site
+The checkboxes update the page immediately. When signed in, each change is sent
+directly to Supabase and merged with the account's latest saved checkboxes.
+Signed-in progress is held in memory and in the account row, not persisted in
+browser storage. On first sign-in, any older browser-saved progress is merged
+once; while signed out, progress is saved in that browser. To sync between
+devices, the guide uses Supabase Auth with GitHub sign-in and a per-user
+Postgres row protected by row-level security. The synced record contains
+checkbox states and timestamps, not notes, answers, or uploaded evidence. A plain GitHub Pages site
 cannot safely commit to its own repository from a browser: that would require
 exposing a repository write token to every visitor. The Supabase browser key is
 a publishable key; never put a Supabase secret or service-role key in the website.
@@ -47,9 +51,11 @@ To enable cloud sync for this guide:
    `supabasePublishableKey`. Commit and publish that file. Those two values are
    intended for browser code; do not use a secret/service-role key.
 5. Open the guide on each device and choose **Sign in** in the top bar.
-   Progress updates are saved locally first and then synchronized to the
-   signed-in account. Reopening or returning to the page fetches the latest
-   account progress. Signing out leaves the local copy on that device.
+   Every checkbox change is written through to the signed-in account without a
+   debounce. Reopening the guide or returning to its tab fetches the latest
+   account progress. If Supabase reports an error, the sync status identifies
+   the change as unconfirmed. Signing out saves the account's last loaded
+   progress to that browser for local use.
 
 Until these settings are filled in and published, the guide keeps progress in
 the current browser only. Supabase's published-key and row-security model is
@@ -60,9 +66,10 @@ documented in its [database security guide](https://supabase.com/docs/guides/dat
 The `Sync README progress` GitHub Actions workflow reads saved checkboxes for
 the repository owner's GitHub-linked Supabase account and updates each
 chapter's completed/available checklist count, chapter checkpoint status and
-related Sentinel-R milestones in the root README. It runs every six hours and
-can also be started from the repository's **Actions** tab. The README publishes
-aggregate counts, not individual checkmarks or quiz answers.
+related Sentinel-R milestones in the root README. It runs every 15 minutes
+(GitHub may delay scheduled runs) and can also be started from the repository's
+**Actions** tab. The README publishes aggregate counts, not individual
+checkmarks or quiz answers.
 
 Because row-level security prevents the public browser key from reading an
 account's record, add a Supabase **secret API key** (starts with `sb_secret_`)

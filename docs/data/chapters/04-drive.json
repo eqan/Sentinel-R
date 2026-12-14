@@ -126,6 +126,12 @@
             "label": "Prof. Olivier Kermorgant · mobile robot control/planning slides",
             "url": "https://box.ec-nantes.fr/index.php/s/bibJomHsJQbd3d6",
             "purpose": "Open the Mobile Robots section/slides; focus on motion constraints, planning and control diagrams."
+          },
+          {
+            "kind": "EXERCISE",
+            "label": "University of Alberta · Differential-drive forward-kinematics question",
+            "url": "https://ugweb.cs.ualberta.ca/~vis/courses/robotics/lectures/2024/Lec03MobileKin12.pdf#page=13",
+            "purpose": "Work the slide’s questions: given left and right wheel velocities or positions, derive the robot’s velocity and pose, and identify the motion constraint. Draw the instantaneous centre of curvature and check the equal-wheel and opposite-wheel cases."
           }
         ],
         "implementationReferences": [],
@@ -140,7 +146,12 @@
           "What should happen if both wheels move at the same speed?",
           "What changes when one wheel moves faster, or when they move in opposite directions?",
           "How might wheel size or the distance between wheels change the motion?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Predict straight, turning and spinning motion",
+          "build": "Write a small calculator for differential-drive wheel radius and separation. For equal wheel speeds, unequal speeds and opposite speeds, predict linear/angular velocity and pose change; compare with the course robot in simulation.",
+          "evidence": "Equations with units and a prediction-versus-simulation table for all three motions."
+        }
       },
       {
         "topic": "Connect kinematics to control and ros2_control",
@@ -213,6 +224,12 @@
             "label": "Prof. Olivier Kermorgant · mobile robot control labs (advanced MATLAB/Simulink supplement)",
             "url": "https://github.com/oKermorgant/mobro_control",
             "purpose": "Open the Mobile Robots section/slides; focus on motion constraints, planning and control diagrams."
+          },
+          {
+            "kind": "EXERCISE",
+            "label": "UPC · ros2_control RRBot controller exercises",
+            "url": "https://sir.upc.edu/projects/ros2tutorials/7-control/index.html#the-rrbot-example",
+            "purpose": "Follow the existing exercises to inspect hardware interfaces and active controllers, command a controller, and switch to a trajectory controller. Trace how a joint command reaches simulated hardware. This RRBot example uses older Humble-era package details; map its control concepts to Jazzy/Harmonic and Sentinel-R’s differential drive."
           }
         ],
         "implementationReferences": [
@@ -233,7 +250,12 @@
           "What is requested, and what can actually be measured?",
           "How could the system notice that actual motion differs from requested motion?",
           "Where might a delay, wrong sign, or unavailable measurement interrupt the loop?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Configure and measure a differential-drive controller",
+          "build": "Use the course robot and ros2_control lessons to configure the joint state broadcaster and differential-drive controller. Drive straight, turn and circle; adjust wheel radius/separation only after comparing model predictions to odometry.",
+          "evidence": "Controller state, `/odom` observations and a brief explanation of any mismatch and chosen tuning."
+        }
       }
     ],
     "resume": "After the drive checkpoint, do optional Level 2 project 2.20. Level 3 lessons 3.7–3.9 are arm-specific: defer them while building the mobile base, then return for full course completion; 3.10 is an optional controller-debugging project.",

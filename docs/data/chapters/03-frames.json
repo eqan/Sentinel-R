@@ -130,6 +130,12 @@
             "label": "3Blue1Brown · linear combinations, span and basis vectors",
             "url": "https://www.youtube.com/watch?v=k7RM-ot2NWY",
             "purpose": "See how basis vectors generate coordinates; relate a rotation matrix’s columns to the axes of a changed frame."
+          },
+          {
+            "kind": "EXERCISE",
+            "label": "Northwestern · Modern Robotics Practice Exercise 3.1: compose robot and camera frames",
+            "url": "https://hades.mech.northwestern.edu/images/e/ef/MR_practice_exercises.pdf#page=15",
+            "purpose": "Work Exercise 3.1 parts (a)–(c): express the gripper orientation relative to the object using the world, chassis, gripper and RGB-D camera frames. Show each multiplication and transpose; this is the same frame-chain reasoning used to move a camera observation into the robot frame."
           }
         ],
         "implementationReferences": [],
@@ -143,7 +149,12 @@
           "Where is each frame’s origin, and which way do its axes point?",
           "What happens to the point if you rotate the camera but do not translate it?",
           "If you translate first and rotate second, do you expect the same result? Why?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Mount a camera and predict its frame coordinates",
+          "build": "Publish a static camera-to-base transform for a camera mounted with a 90-degree yaw. Send a stamped point in the camera frame and predict its base-frame coordinates before viewing the result in RViz or TF tools.",
+          "evidence": "A frame sketch, hand-calculated point coordinates, and the visualized transform/point."
+        }
       },
       {
         "topic": "Compose, invert and check transforms",
@@ -192,7 +203,14 @@
             ]
           }
         ],
-        "learningResources": [],
+        "learningResources": [
+          {
+            "kind": "EXERCISE",
+            "label": "UPC · Exercise 3b: publish object and grasp transforms",
+            "url": "https://sir.upc.edu/projects/ros2tutorials/3-tools/index.html#exercise-3b",
+            "purpose": "Use the existing assignment’s frame tasks: broadcast transforms for the objects and define grasp_11 as a 15 cm z translation plus a 180° x rotation from tf_11. Draw the parent-child directions and compose the transforms before implementing the tf2 broadcasters."
+          }
+        ],
         "implementationReferences": [
           [
             "ROS 2 Jazzy · TF2 tutorials",
@@ -218,7 +236,12 @@
           "What does each step in the map → base → camera chain describe?",
           "Which frame are your point’s coordinates written in before and after each step?",
           "How could you check your result by tracing the relationship back the other way?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Transform a point through the robot frame chain",
+          "build": "Take one timestamped camera-frame point and transform it through camera → base_link → odom (and map if available). Calculate the same result by multiplying homogeneous transforms, then transform back to check the inverse.",
+          "evidence": "The transform matrices, frame labels, resulting coordinates and round-trip error."
+        }
       }
     ],
     "resume": "After this frame checkpoint, resume at Level 2 lesson 2.13 (DiffDrive, bridge and teleoperation).",

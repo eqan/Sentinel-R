@@ -126,6 +126,18 @@
             "label": "Medium · SLAM in ROS 2, beginner overview",
             "url": "https://medium.com/@sadhanasharma0026/slam-in-ros2-7a4b5207628f",
             "purpose": "Read this project narrative for the checkpoint; identify the physical/modeling decision being made and why."
+          },
+          {
+            "kind": "EXERCISE",
+            "label": "Brown · Assignment 2, Question 1: occupancy-grid mapping",
+            "url": "https://github.com/CSCI-1952D-Intelligent-Robotics/Assignment-2#question-1-occupancy-grid-mapping",
+            "purpose": "Study the existing mapping assignment and its evaluation criterion. Trace how robot motion and laser scans update grid evidence, then explain what the stated map F1 score measures. Its practical setup uses ROS 2 with MuJoCo, so you can work through the model without adopting that simulator."
+          },
+          {
+            "kind": "EXERCISE",
+            "label": "Brown · Assignment 2, Question 2: discrete Bayes localization",
+            "url": "https://github.com/CSCI-1952D-Intelligent-Robotics/Assignment-2#question-2-discrete-bayes-localization",
+            "purpose": "Work through the assignment’s prediction and laser-based correction of a pose belief on a known occupancy map. Identify the belief state, motion model and observation model before reading the implementation notes. Its ROS 2/MuJoCo setup is optional for this theory pass."
           }
         ],
         "implementationReferences": [],
@@ -139,7 +151,12 @@
           "Which cells does each ray pass through, and where does it end?",
           "What changes in the map if the robot’s position estimate moves?",
           "What could make two scans of the same room land in different places?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Turn one laser scan into a small occupancy grid",
+          "build": "In a known, static practice world, subscribe to `/scan`, use the known sensor transform and pose, and update a small occupancy grid: cells along a valid ray are free evidence and its endpoint is occupied evidence. Keep unknown cells distinct.",
+          "evidence": "A displayed grid with free/occupied/unknown cells and one worked ray showing how its cells were selected. This is mapping practice, not full SLAM."
+        }
       },
       {
         "topic": "Read planner costs as an optimization problem",
@@ -200,6 +217,12 @@
             "label": "Modern Robotics · Chapter 10: Motion Planning",
             "url": "https://modernrobotics.northwestern.edu/chapters/chapter10/",
             "purpose": "Optional deeper theory: watch graph search, grid planning and configuration-space obstacles after the A* lesson; relate robot footprint to free configuration space."
+          },
+          {
+            "kind": "EXERCISE",
+            "label": "UC Riverside · EE/ME 144 Lab 7: A* motion planning",
+            "url": "https://ucr-ee144.readthedocs.io/en/latest/lab7.html",
+            "purpose": "Complete the existing grid-planning lab: implement four-connected A*, define the heuristic and return a collision-free path. Work a small map by hand first and explain how path cost and heuristic affect the selected route. Treat its older ROS commands as unrelated to the Jazzy project environment."
           }
         ],
         "implementationReferences": [
@@ -223,7 +246,12 @@
           "What makes a route good besides being short?",
           "How might your choice change if an obstacle moves or a corridor gets narrower?",
           "Which trade-offs can you describe in words but cannot yet put into numbers?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Compare shortest and safest grid paths",
+          "build": "Implement A* on a small grid with an obstacle-clearance cost. Publish the resulting `nav_msgs/Path` for RViz, and compare it with a shortest-path version that ignores clearance.",
+          "evidence": "Both paths, their path costs and minimum obstacle clearance; explain the trade-off your cost function creates."
+        }
       }
     ],
     "resume": "Robots in Motion v2 does not cover SLAM or Nav2. Continue with the linked Nav2/SLAM lessons; return to course Level 4 lesson 4.1 only if you add a pan-tilt unit or arm.",

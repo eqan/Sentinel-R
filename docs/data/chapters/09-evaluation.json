@@ -95,7 +95,14 @@
             ]
           }
         ],
-        "learningResources": [],
+        "learningResources": [
+          {
+            "kind": "EXERCISE",
+            "label": "UPC · ROS 2 topic recording and replay exercise",
+            "url": "https://sir.upc.edu/projects/ros2tutorials/2-communications_using_topics/index.html#the-rosbag-tool",
+            "purpose": "Complete the existing rosbag exercise: record velocity and pose topics while teleoperating, inspect the bag, then replay only the command topic. Notice that replaying messages does not restore the simulator’s initial state; use this distinction when designing repeatable Sentinel-R runs."
+          }
+        ],
         "implementationReferences": [
           [
             "ROS 2 Jazzy · rosbag record and playback",
@@ -112,7 +119,12 @@
           "What settings and starting conditions would someone need to repeat the run?",
           "Which signals should be recorded so estimated motion can be compared with simulator truth?",
           "How will you know two measurements refer to the same time and coordinate frame?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Record and replay a repeatable sensor run",
+          "build": "Create a launchable practice run with fixed world, initial pose and parameters. Record the required scan, odometry, transforms and camera data in a rosbag; stop the simulator and replay the bag into your analysis node.",
+          "evidence": "`ros2 bag info`, the run configuration and a comparison showing that replay reproduces the same analysis output."
+        }
       },
       {
         "topic": "Choose metrics that answer a project question",
@@ -167,6 +179,12 @@
             "label": "Modern Robotics · Chapter 13.4: Odometry",
             "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-4-odometry/",
             "purpose": "Trace wheel increments through the chassis-motion estimate, integration and frame update; connect this derivation to the evaluation signals recorded in a run."
+          },
+          {
+            "kind": "EXERCISE",
+            "label": "University of Washington · CSE 571 Homework 2: evaluate localization error and consistency",
+            "url": "https://courses.cs.washington.edu/courses/cse571/22sp/homeworks/A2.pdf#page=3",
+            "purpose": "Work the assignment’s filter-evaluation questions: vary assumed and actual noise, run repeated trials, plot mean position error and ANEES, and explain what changes. Adapt the experimental structure and metric choice to a recorded Sentinel-R simulation, even if you do not use its separate simulator."
           }
         ],
         "implementationReferences": [
@@ -186,7 +204,12 @@
           "What does success mean before the run begins?",
           "Which failures or errors should be counted, and what would a useful comparison look like?",
           "How many runs would make you confident, and how uncertain would a small sample leave you?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Measure navigation performance across repeated trials",
+          "build": "Run the same goal repeatedly with two documented Nav2 configurations. Collect success, completion time, path length and final pose error; calculate mean and spread while retaining failed runs.",
+          "evidence": "A CSV or table and plot of trial results, summary statistics, and a short conclusion that refers to the observed variation."
+        }
       }
     ],
     "resume": "For full course completion, return to any deferred Level 3 arm lessons and then Level 4 lessons 4.1–4.11; Level 2 project 2.20, Level 3 project 3.10 and Level 4 project 4.12 are optional.",

@@ -9,7 +9,9 @@ let activeDrive = null;
 let activeViewpoint = null;
 let syncClient = null;
 let syncUser = null;
-let syncTimer = null;
+let accountProgress = null;
+let cloudWriteQueue = Promise.resolve();
+let cloudWritesPending = 0;
 let lastSyncedUserId = null;
 let svgSequence = 0;
 
@@ -53,10 +55,13 @@ function readState() {
       delete state.done;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* Storage may be disabled. */ }
     }
+    const linkedProgress = syncUser && accountProgress?.userId === syncUser.id
+      ? accountProgress
+      : null;
     return {
-      checks,
-      checkTimestamps,
-      cloudOwner: typeof state.cloudOwner === 'string' ? state.cloudOwner : '',
+      checks: linkedProgress?.checks || checks,
+      checkTimestamps: linkedProgress?.checkTimestamps || checkTimestamps,
+      cloudOwner: linkedProgress?.userId || (typeof state.cloudOwner === 'string' ? state.cloudOwner : ''),
       last: Number.isInteger(state.last) ? state.last : 0,
       theme: state.theme === 'dark' ? 'dark' : fallbackTheme,
       sidebarHidden: state.sidebarHidden === true
@@ -68,8 +73,37 @@ function readState() {
 
 function saveState(update) {
   const state = { ...readState(), ...update, progressVersion: 2 };
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* Storage may be disabled. */ }
+  const hasAccountProgress = syncUser && accountProgress?.userId === syncUser.id;
+  const storedState = { ...state };
+  if (hasAccountProgress) {
+    accountProgress = {
+      userId: syncUser.id,
+      checks: state.checks || {},
+      checkTimestamps: state.checkTimestamps || {}
+    };
+    delete storedState.checks;
+    delete storedState.checkTimestamps;
+    delete storedState.cloudOwner;
+  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(storedState)); } catch { /* Storage may be disabled. */ }
   return state;
+}
+
+function leaveCloudAccount() {
+  const savedProgress = syncUser && accountProgress?.userId === syncUser.id
+    ? accountProgress
+    : null;
+  const previousUserId = syncUser?.id || '';
+  syncUser = null;
+  accountProgress = null;
+  lastSyncedUserId = null;
+  if (savedProgress) {
+    saveState({
+      checks: savedProgress.checks,
+      checkTimestamps: savedProgress.checkTimestamps,
+      cloudOwner: previousUserId
+    });
+  }
 }
 
 function progressInput(id, label, disabled = false) {
@@ -122,6 +156,15 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
   const implementationNote = item.implementationNote
     ? '<p class="implementation-note">' + escapeHTML(item.implementationNote) + '</p>'
     : '';
+  const miniProject = item.miniProject
+    ? '<article class="course-mini-project"><span class="prep-detail-title">Mini-project · apply the lesson</span>' +
+      '<p class="mini-project-guidance">Use the linked ROS2Lab lessons as prerequisites, then apply or extend them in a small practice package. Keep the evidence for comparison with the Sentinel-R milestone.</p>' +
+      '<h4>' + escapeHTML(item.miniProject.title) + '</h4>' +
+      '<p><strong>Build:</strong> ' + escapeHTML(item.miniProject.build) + '</p>' +
+      '<p><strong>Evidence:</strong> ' + escapeHTML(item.miniProject.evidence) + '</p>' +
+      progressTask('c' + chapterIndex + '-s' + itemIndex + '-mini',
+      'I completed the mini-project “' + item.miniProject.title + '” and saved its evidence') + '</article>'
+    : '';
   const workedCheck = item.workedCheck?.length
     ? '<details class="worked-check"><summary>Reveal a worked check after trying it</summary><ol>' +
       item.workedCheck.map((line) => '<li>' + escapeHTML(line) + '</li>').join('') + '</ol></details>'
@@ -144,13 +187,13 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     escapeHTML(item.concept) + '</p></section>' +
     '<section class="prep-detail math-detail"><span class="prep-detail-title">Math to understand</span>' +
     '<div class="math-topic-list">' + mathTopics + '</div></section>' +
-    (learningResources ? '<section class="prep-detail"><span class="prep-detail-title">Watch or read in this order</span>' +
+    (learningResources ? '<section class="prep-detail"><span class="prep-detail-title">Study resources and existing exercises</span>' +
       '<ul class="prep-learning-resources">' + learningResources + '</ul></section>' : '') +
     '<section class="prep-detail course-detail"><span class="prep-detail-title">Then connect it to ROS 2</span>' +
-    '<p class="prep-course-line">ROS2Lab assignment: ' + course + '</p>' +
-    progressTask('c' + chapterIndex + '-s' + itemIndex + '-course', 'I completed this ROS 2 course lesson') +
+    '<p class="prep-course-line">ROS2Lab lesson or assignment: ' + course + '</p>' +
+    progressTask('c' + chapterIndex + '-s' + itemIndex + '-course', 'I completed the linked ROS2Lab course lessons') +
     '<p class="prep-course-coverage"><strong>What the course covers:</strong> ' +
-    escapeHTML(item.courseCoverage) + '</p></section>' +
+    escapeHTML(item.courseCoverage) + '</p>' + miniProject + '</section>' +
     '<section class="prep-project-use"><span class="prep-detail-title">Where it appears in Sentinel-R</span><p>' +
     escapeHTML(item.projectUse) + '</p>' + progressTask('c' + chapterIndex + '-s' + itemIndex + '-understood',
     'I can explain this concept and where it is used in Sentinel-R') + '</section>' +
@@ -679,7 +722,10 @@ function bindProgress() {
 
 function setSyncStatus(message) {
   const status = $('#syncStatus');
-  if (status) status.textContent = message;
+  if (status) {
+    status.textContent = message;
+    status.title = message;
+  }
 }
 
 function updateSyncControls() {
@@ -688,11 +734,11 @@ function updateSyncControls() {
   if (!button || !signOut) return;
   if (syncUser) {
     const name = syncUser.user_metadata?.user_name || syncUser.user_metadata?.preferred_username || syncUser.email || 'your GitHub account';
-    button.textContent = 'Synced';
+    button.textContent = 'Connected';
     button.title = 'Progress sync connected as ' + name;
     button.disabled = true;
     signOut.hidden = false;
-    setSyncStatus('Progress sync is connected. Changes save locally and sync to your account.');
+    setSyncStatus('Connected to Supabase as ' + name + '. Checkbox changes sync immediately.');
   } else if (syncClient) {
     button.textContent = 'Sign in';
     button.title = 'Sign in with GitHub to sync progress across devices';
@@ -725,29 +771,48 @@ function mergeProgress(local, remote) {
 }
 
 async function writeCloudProgress(user = syncUser) {
-  if (!syncClient || !user) return;
-  const state = readState();
-  setSyncStatus('Saving progress to your account…');
-  try {
-    const { error } = await syncClient.from(PROGRESS_TABLE).upsert({
-      user_id: user.id,
-      checks: state.checks,
-      check_timestamps: state.checkTimestamps,
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'user_id' });
-    if (error) throw error;
-    setSyncStatus('Progress synced to your account just now.');
-  } catch (error) {
-    setSyncStatus('Saved on this device; cloud sync failed. Check your connection or sync setup.');
-    console.error('Could not sync field guide progress:', error);
-  }
+  if (!syncClient || !user) return false;
+  cloudWritesPending += 1;
+  setSyncStatus('Sending progress directly to Supabase…');
+  const operation = cloudWriteQueue.catch(() => {}).then(async () => {
+    if (!syncUser || syncUser.id !== user.id) return false;
+    try {
+      const { data, error: readError } = await syncClient.from(PROGRESS_TABLE)
+        .select('checks, check_timestamps').eq('user_id', user.id).maybeSingle();
+      if (readError) throw readError;
+
+      const local = readState();
+      const sameAccount = !local.cloudOwner || local.cloudOwner === user.id;
+      const remote = data
+        ? { checks: data.checks || {}, checkTimestamps: data.check_timestamps || {} }
+        : { checks: {}, checkTimestamps: {} };
+      const merged = sameAccount ? mergeProgress(local, remote) : remote;
+      accountProgress = { userId: user.id, ...merged };
+      saveState({ ...merged, cloudOwner: user.id });
+      const state = readState();
+      const { error } = await syncClient.from(PROGRESS_TABLE).upsert({
+        user_id: user.id,
+        checks: state.checks,
+        check_timestamps: state.checkTimestamps,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+      if (error) throw error;
+      refreshProgressCheckboxes();
+      if (cloudWritesPending === 1) setSyncStatus('Progress synced directly to Supabase just now.');
+      return true;
+    } catch (error) {
+      setSyncStatus('Supabase sync failed. This change is not confirmed in your account; check the connection.');
+      console.error('Could not sync field guide progress:', error);
+      return false;
+    }
+  }).finally(() => { cloudWritesPending = Math.max(0, cloudWritesPending - 1); });
+  cloudWriteQueue = operation;
+  return operation;
 }
 
 function scheduleCloudSync() {
   if (!syncClient || !syncUser) return;
-  window.clearTimeout(syncTimer);
-  setSyncStatus('Progress saved on this device; syncing…');
-  syncTimer = window.setTimeout(() => { void writeCloudProgress(); }, 650);
+  void writeCloudProgress();
 }
 
 let syncInProgress = false;
@@ -760,6 +825,7 @@ async function syncProgressFromCloud(user, force = false) {
     const { data, error } = await syncClient.from(PROGRESS_TABLE)
       .select('checks, check_timestamps').eq('user_id', user.id).maybeSingle();
     if (error) throw error;
+    if (!syncUser || syncUser.id !== user.id) return;
     const current = readState();
     const sameAccount = !current.cloudOwner || current.cloudOwner === user.id;
     const localProgress = sameAccount ? current : { checks: {}, checkTimestamps: {} };
@@ -767,17 +833,21 @@ async function syncProgressFromCloud(user, force = false) {
       ? { checks: data.checks || {}, checkTimestamps: data.check_timestamps || {} }
       : { checks: {}, checkTimestamps: {} };
     const merged = mergeProgress(localProgress, remoteProgress);
-    saveState({ ...merged, cloudOwner: user.id });
     syncUser = user;
+    accountProgress = { userId: user.id, ...merged };
+    saveState({ ...merged, cloudOwner: user.id });
     refreshProgressCheckboxes();
     updateSyncControls();
     await writeCloudProgress(user);
   } catch (error) {
     lastSyncedUserId = null;
-    setSyncStatus('Progress remains saved on this device; cloud sync could not connect.');
+    setSyncStatus('Could not load progress from Supabase; visible checks may be out of date.');
     console.error('Could not load field guide progress:', error);
   } finally {
     syncInProgress = false;
+    if (syncUser && syncUser.id !== user.id) {
+      window.setTimeout(() => { if (syncUser) void syncProgressFromCloud(syncUser); }, 0);
+    }
   }
 }
 
@@ -815,15 +885,19 @@ function initializeCloudSync() {
     const { error } = await syncClient.auth.signOut();
     if (error) setSyncStatus('Could not sign out: ' + error.message);
     else {
-      syncUser = null;
-      lastSyncedUserId = null;
+      leaveCloudAccount();
       updateSyncControls();
       setSyncStatus('Signed out. Progress remains on this device and in your account.');
     }
   });
   syncClient.auth.onAuthStateChange((_event, session) => {
-    syncUser = session?.user || null;
-    if (!syncUser) lastSyncedUserId = null;
+    const nextUser = session?.user || null;
+    if (!nextUser) {
+      leaveCloudAccount();
+    } else {
+      if (accountProgress && accountProgress.userId !== nextUser.id) accountProgress = null;
+      syncUser = nextUser;
+    }
     updateSyncControls();
     if (syncUser) window.setTimeout(() => { void syncProgressFromCloud(syncUser); }, 0);
   });

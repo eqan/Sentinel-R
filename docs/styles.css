@@ -38,6 +38,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .sync-panel { display: flex; align-items: center; gap: 6px; }
 .sync-button { min-height: 36px; max-width: 170px; overflow: hidden; border: 1px solid var(--green); border-radius: 4px; padding: 0 10px; background: var(--green); color: #fff; cursor: pointer; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .sync-button:disabled { border-color: var(--line); background: transparent; color: var(--muted); cursor: default; }
+.sync-status { max-width: 205px; overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .sign-out-button { background: transparent; color: var(--green); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
 .ui-icon { display: inline-block; width: 14px; height: 14px; flex: none; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -229,6 +230,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .tracked-link { display: inline-flex; align-items: center; gap: 5px; }
 .tracked-link .progress-check { width: 14px; height: 14px; flex-basis: 14px; }
 .prep-course-line { margin: 0 0 4px !important; }
+.course-mini-project { margin-top: 9px; padding: 9px 10px; border-left: 2px solid var(--lime); background: color-mix(in srgb,var(--paper) 78%,var(--lime)); }
+.course-mini-project .prep-detail-title { color: var(--green); }
+.course-mini-project h4 { margin: 0 0 5px; color: var(--green); font-size: 11px; }
+.course-mini-project > p { margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.course-mini-project > .mini-project-guidance { margin: 0 0 7px; font-size: 9px; }
+.course-mini-project > p strong { color: var(--ink); }
 .prep-project-use { border-color: color-mix(in srgb,var(--lime) 55%,var(--line)); background: color-mix(in srgb,var(--panel) 82%,var(--lime)); }
 .prep-project-use .prep-detail-title { color: var(--green); }
 .prep-implementation { padding: 1px 0 0; }
@@ -428,6 +435,7 @@ body.dark .load-error { background: #392820; color: #f4c9b5; }
   .topbar-actions { gap: 7px; }
   .sync-panel { gap: 4px; }
   .sync-button { max-width: 94px; min-height: 32px; padding: 0 7px; font-size: 9px; }
+  .sync-status { max-width: 96px; font-size: 8px; }
   .sidebar-toggle { min-height: 32px; gap: 6px; padding: 0 8px; font-size: 9px; }
   .sidebar-toggle > span:first-child { font-size: 12px; }
   .theme-toggle { width: 32px; height: 32px; }

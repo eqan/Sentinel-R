@@ -17,7 +17,13 @@
           ["ros2_control project", "https://control.ros.org/jazzy/", "Controller, hardware-interface and differential-drive documentation."],
           ["MoveIt 2 project", "https://moveit.picknik.ai/", "Motion-planning and manipulation references."],
           ["Articulated Robotics · Josh Newans", "https://www.youtube.com/playlist?list=PLunhqkrRNRhYAffV8JDiFOatQXuU-NnxT", "A practical ROS 2 mobile-robot build series."],
-          ["TU Delft OpenCourseWare", "https://ocw.tudelft.nl/course-lectures/6-1-2-behaviour-design/?course_id=30708", "Robot behavior design and state-machine lecture."]
+          ["TU Delft OpenCourseWare", "https://ocw.tudelft.nl/course-lectures/6-1-2-behaviour-design/?course_id=30708", "Robot behavior design and state-machine lecture."],
+          ["University of Maryland · ENPM702 ROS course", "https://enpm702-fall-2025-ros.readthedocs.io/en/latest/", "ROS 2 graph and communication-pattern exercises."],
+          ["Universitat Politècnica de Catalunya · ROS 2 Tutorials", "https://sir.upc.edu/projects/ros2tutorials/", "Existing ROS 2 exercises on URDF, TF2, rosbag, Gazebo, camera pose estimation and ros2_control. Some simulator examples use Humble and Gazebo Fortress."],
+          ["Brown University · CSCI 1952D Intelligent Robotics", "https://github.com/CSCI-1952D-Intelligent-Robotics/Assignment-2", "Course assignment exercises on occupancy mapping, Bayesian localization and motion planning."],
+          ["UC Riverside · EE/ME 144 Robotics", "https://ucr-ee144.readthedocs.io/en/latest/lab7.html", "A* grid-based motion-planning lab."],
+          ["Olin College · Collaborative Robotics", "https://comprobo25.github.io/assignments/warmup_project", "Finite-state robot behavior project."],
+          ["University of Bonn · Humanoid Robots Lab", "https://www.hrl.uni-bonn.de/teaching/ss25/humanoid-robotics/assignment_04.pdf/%40%40download/file", "Active-perception and next-best-view assignment from Prof. Maren Bennewitz’s course."]
         ]
       },
       {
@@ -35,7 +41,11 @@
           ["OpenCV project", "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html", "Camera calibration and computer-vision references."],
           ["Richard Szeliski", "https://szeliski.org/Book/", "Computer Vision: Algorithms and Applications."],
           ["Affan · Medium", "https://medium.com/@affan905/building-a-robot-in-ros-2-from-scratch-part-1-the-chassis-the-wheels-and-a-fight-with-gazebo-2c859b03a119", "Chassis, wheels and Gazebo build notes."],
-          ["@sadhanasharma0026 · Medium", "https://medium.com/@sadhanasharma0026/slam-in-ros-2-7a4b5207628f", "Beginner overview of SLAM in ROS 2."]
+          ["@sadhanasharma0026 · Medium", "https://medium.com/@sadhanasharma0026/slam-in-ros-2-7a4b5207628f", "Beginner overview of SLAM in ROS 2."],
+          ["University of Alberta · Robotics Lectures", "https://ugweb.cs.ualberta.ca/~vis/courses/robotics/lectures/2024/Lec03MobileKin12.pdf", "Differential-drive kinematics and forward-kinematics questions."],
+          ["University of Washington · CSE 571 Robotics", "https://courses.cs.washington.edu/courses/cse571/22sp/homeworks/A2.pdf", "Written derivations and programming exercises for EKF and particle-filter localization, plus evaluation experiments."],
+          ["Rose-Hulman Institute of Technology · CSSE 461", "https://www.rose-hulman.edu/class/csse/csse461/assignments/hw1/hw1.html", "Camera-projection, calibration-matrix and extrinsic-parameter homework problems."],
+          ["Robotics Field Guide", "https://www.roboticsfieldguide.com/learn/beginner/06-sensors-and-noise/", "Exercises and explanations on sensor noise, bias, Kalman filtering and estimation."]
         ]
       }
     ],

@@ -116,6 +116,12 @@
             "label": "StatQuest · mean, variance and standard deviation",
             "url": "https://www.youtube.com/watch?v=SzZ6GpcfoQY",
             "purpose": "Watch the mean/variance explanation, then calculate a small sensor sample by hand."
+          },
+          {
+            "kind": "EXERCISE",
+            "label": "Robotics Field Guide · Exercises on noise, bias and Kalman gain",
+            "url": "https://www.roboticsfieldguide.com/learn/beginner/06-sensors-and-noise/#exercise",
+            "purpose": "Work the three embedded exercises: vary process and measurement noise, add a constant measurement bias, and reason about whether the filter can identify it. Explain which errors averaging reduces and what additional measurement makes bias observable."
           }
         ],
         "implementationReferences": [],
@@ -130,7 +136,12 @@
           "If you repeat the same measurement, what variation would you expect?",
           "Would averaging help if readings scatter around the truth? What if they are all shifted?",
           "What reference could tell you whether the sensor is consistently wrong?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Separate sensor noise from sensor bias",
+          "build": "Create a practice publisher with a known true value, configurable constant bias and random noise. Record samples with bias off/on, then calculate sample mean and standard deviation and test whether averaging reduces noise.",
+          "evidence": "A plot or table of truth, sample mean and standard deviation for both cases; state which error averaging can and cannot remove."
+        }
       },
       {
         "topic": "Build intuition for state estimation",
@@ -215,6 +226,12 @@
             "label": "3Blue1Brown · Bayes theorem, visually",
             "url": "https://www.youtube.com/watch?v=HZGCoVF3YvM",
             "purpose": "Watch the linked Bayes theorem visual; identify prior, evidence and posterior, then connect the update to information gain."
+          },
+          {
+            "kind": "EXERCISE",
+            "label": "University of Washington · CSE 571 Homework 2: EKF and particle-filter localization",
+            "url": "https://courses.cs.washington.edu/courses/cse571/22sp/homeworks/A2.pdf#page=1",
+            "purpose": "Start with the written motion-model and observation-model Jacobians, then study the EKF and particle-filter implementation and their noise experiments. Focus on deriving prediction and correction from the model before looking at code; the supplied simulator is separate from Sentinel-R."
           }
         ],
         "implementationReferences": [
@@ -234,7 +251,12 @@
           "What could make the earlier estimate trustworthy or unreliable?",
           "What could make the new measurement trustworthy or unreliable?",
           "How should your answer change if one source becomes much less certain?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Build a one-dimensional Kalman filter experiment",
+          "build": "Use a known moving signal and noisy ROS samples to implement a small position/velocity Kalman filter. Vary process-noise Q and measurement-noise R, and compare the filtered estimate with raw measurements and ground truth.",
+          "evidence": "An estimate/error plot, RMSE for raw and filtered data, and a note explaining how changing Q or R affected the result."
+        }
       }
     ],
     "resume": "The course covers LiDAR in lesson 2.15, but not IMU fusion/EKF. If you have not done it, resume at optional project 2.20; then use the linked state-estimation material for Sentinel-R.",

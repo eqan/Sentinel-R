@@ -112,6 +112,12 @@
             "label": "3Blue1Brown · Vectors, what even are they?",
             "url": "https://www.youtube.com/watch?v=fNk_zzaMoSs",
             "purpose": "Build geometric intuition for vectors as quantities with direction and magnitude, then relate a sensor offset to a vector in the robot frame."
+          },
+          {
+            "kind": "EXERCISE",
+            "label": "UPC · Exercise: inspect the pan-tilt URDF",
+            "url": "https://sir.upc.edu/projects/ros2tutorials/3-tools/index.html#robot-modeling-the-unified-robot-description-format-urdf",
+            "purpose": "Use the tutorial’s existing pan-tilt model-reading exercise: trace parent and child links, joint types, axes and origins, then sketch its kinematic tree. This builds a link-and-joint model before you open Sentinel-R’s Xacro files."
           }
         ],
         "implementationReferences": [
@@ -130,7 +136,12 @@
           "Which parts are fixed together, and which parts need to move?",
           "Where does the robot touch the ground, and where should its sensors look?",
           "What directions or measurements would someone need to reproduce your drawing?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Model a two-joint camera mast",
+          "build": "Create a small URDF/Xacro with a chassis, pan link, tilt link and camera link. Choose joint axes and origins on a hand sketch, then publish the model and inspect the link motion in RViz.",
+          "evidence": "The link/joint tree, a URDF check, and RViz views at two pan/tilt configurations."
+        }
       },
       {
         "topic": "Give geometry, collision and mass a physical meaning",
@@ -191,6 +202,12 @@
             "label": "Medium · build the chassis and wheels step by step",
             "url": "https://medium.com/@affan905/building-a-robot-in-ros-2-from-scratch-part-1-the-chassis-the-wheels-and-a-fight-with-gazebo-2c859b03a119",
             "purpose": "Read this project narrative for the checkpoint; identify the physical/modeling decision being made and why."
+          },
+          {
+            "kind": "EXERCISE",
+            "label": "UPC · RRBot Gazebo model inspection exercise",
+            "url": "https://sir.upc.edu/projects/ros2tutorials/5-simulation/index.html#modeling-robots-for-gazebo",
+            "purpose": "Complete the existing task: inspect rrbot_description and rrbot_gazebo, then run the demo. Notice how the model’s visual, collision and inertial descriptions relate to what Gazebo simulates. The tutorial uses ROS 2 Humble and Gazebo Fortress; carry the modeling concepts into Jazzy and Harmonic rather than copying its setup commands."
           }
         ],
         "implementationReferences": [
@@ -209,7 +226,12 @@
           "What changes when the battery moves, and what stays the same?",
           "Would the robot resist turning more or less if more mass sat farther from its center?",
           "Which parts of your model are measured, and which are only rough assumptions?"
-        ]
+        ],
+        "miniProject": {
+          "title": "See how collision and mass change simulation",
+          "build": "Make two otherwise identical chassis variants: one with simple collision geometry and centered mass, one with a shifted battery mass. Apply the same small push or turn in Gazebo and predict the differences first.",
+          "evidence": "A short table of mass/inertia assumptions and observed contact or rotation differences; explain which changes came from collision shape and which from inertia."
+        }
       }
     ],
     "resume": "Complete the Chapter 03 frame checkpoint next, then resume the course at Level 2 lesson 2.13 (DiffDrive and teleoperation).",

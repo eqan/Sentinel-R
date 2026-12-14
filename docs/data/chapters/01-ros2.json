@@ -117,7 +117,12 @@
           "Which parts need to keep running, and which part makes the decision?",
           "What information must travel between those responsibilities?",
           "Which information keeps arriving, and what happens only when a task is requested?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Stream simulated range data through a ROS graph",
+          "build": "In a practice package, make one timer-based node publish a changing range value in meters and another node subscribe and report it. Draw the node graph before coding, then inspect the nodes and topic with ROS 2 CLI tools.",
+          "evidence": "Your graph with arrow direction and message type, `ros2 topic info`, and the observed publish rate."
+        }
       },
       {
         "topic": "Understand message patterns and application structure",
@@ -189,7 +194,12 @@
           "Does this happen once, continuously, or over a period of time?",
           "Does the requester need a reply, ongoing updates, or a way to cancel?",
           "Who should own the setting or decision, and who only needs to read it?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Build a configurable target alarm",
+          "build": "Extend the range stream with a detector node whose threshold is a parameter, whose detected state is a topic, and whose reset is a short service. Start the nodes from one launch file; explain why each interface fits its timing.",
+          "evidence": "A changed threshold changes detections; a service call resets the state; include the graph and the interface names/types."
+        }
       }
     ],
     "resume": "After this checkpoint, resume at Level 1 lesson 1.18 (Turtle Round-Up); do 1.18–1.21 for the capstone, then 1.22 is an optional project before Level 2.",

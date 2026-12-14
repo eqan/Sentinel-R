@@ -94,6 +94,12 @@
             "label": "TU Delft · Robot behavior design and state machines",
             "url": "https://ocw.tudelft.nl/course-lectures/6-1-2-behaviour-design/?course_id=30708",
             "purpose": "Watch the behavior-design lecture before the ROS action lesson. It explains state machines and how robot capabilities are coordinated into a complete behavior."
+          },
+          {
+            "kind": "EXERCISE",
+            "label": "Olin College · RoboBehaviors and Finite State Machines project",
+            "url": "https://comprobo25.github.io/assignments/warmup_project",
+            "purpose": "Use this existing robotics project to study how several behaviors are combined into a finite-state controller. Draw its states, transition conditions and active behavior, then compare that structure with an inspection mission that may wait, navigate, retry or finish."
           }
         ],
         "implementationReferences": [
@@ -117,7 +123,12 @@
           "What event starts the mission, and what would count as completion?",
           "What should happen if the target disappears or navigation fails?",
           "What should the robot report while it is working, and how could an operator stop it?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Prototype an inspection action lifecycle",
+          "build": "Define a small inspection action with a target/viewpoint goal, phase or attempt feedback, a final result and cancellation. Use a simple staged simulation—approach, observe, finish—and exercise success and cancellation.",
+          "evidence": "The action contract plus a recorded goal, at least one feedback update, a result and a cancellation outcome."
+        }
       },
       {
         "topic": "Score viewpoints with a rule you can explain",
@@ -166,7 +177,14 @@
             ]
           }
         ],
-        "learningResources": [],
+        "learningResources": [
+          {
+            "kind": "EXERCISE",
+            "label": "University of Bonn · Humanoid Robotics Assignment 4: active perception and next-best view",
+            "url": "https://www.hrl.uni-bonn.de/teaching/ss25/humanoid-robotics/assignment_04.pdf/%40%40download/file#page=1",
+            "purpose": "Work the assignment’s strategy comparison, then implement its single-view and three-view selection tasks on a partially known occupancy grid using visible unknown cells as information gain. Compare greedy and multi-step choices before translating the idea to Sentinel-R’s candidate inspection viewpoints."
+          }
+        ],
         "implementationReferences": [],
         "workedCheck": [
           "With weights (wᵥ,wᵢ,w_d,w_c)=(0.4,0.2,0.2,0.2), candidate A scores 0.4(0.9)+0.2(0.4)−0.2(0.1)−0.2(0.1)=0.40.",
@@ -179,7 +197,12 @@
           "Can the camera see the target from each location?",
           "How far, obstructed, or risky is each choice for the robot?",
           "What new observation would you hope to gain from that viewpoint?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Choose and test an inspection viewpoint",
+          "build": "Score three candidate poses using visibility, travel distance and obstacle risk. Choose weights before testing, move to the selected pose in Gazebo, and take a new observation to see whether the predicted benefit occurred.",
+          "evidence": "A candidate score table, selected pose and a comparison between predicted visibility and the resulting observation."
+        }
       },
       {
         "topic": "Add MoveIt only for a moving camera joint or arm",
@@ -252,6 +275,12 @@
             "label": "Modern Robotics · Chapter 6: Inverse Kinematics",
             "url": "https://modernrobotics.northwestern.edu/chapters/chapter6/",
             "purpose": "Watch Inverse Kinematics of Open Chains and 6.2 Numerical Inverse Kinematics; connect reachability, multiple solutions and iterative solving to MoveIt."
+          },
+          {
+            "kind": "EXERCISE",
+            "label": "Northwestern · Modern Robotics Practice Exercises, Chapter 6: inverse kinematics",
+            "url": "https://hades.mech.northwestern.edu/images/e/ef/MR_practice_exercises.pdf#page=45",
+            "purpose": "Optional math extension for a moving pan-tilt camera or arm: solve the analytic and numerical inverse-kinematics questions, then verify a solution with forward kinematics. This develops the geometry behind MoveIt; it is not a MoveIt setup tutorial."
           }
         ],
         "implementationReferences": [
@@ -270,7 +299,12 @@
           "What changes when only the camera joint moves, and what changes when the base moves?",
           "Which directions can the joint reach, and what might block it?",
           "When might one angle be enough, and when would several joints interact?"
-        ]
+        ],
+        "miniProject": {
+          "title": "Plan a camera pan/tilt view with MoveIt",
+          "build": "Add a two-joint pan/tilt camera to the robot model, set joint limits and collision geometry, then use MoveIt to plan three viewing orientations. Compare the planned joint angles with a simple geometric prediction.",
+          "evidence": "The RViz plans, target orientations and angle comparison, including any rejected or colliding pose."
+        }
       }
     ],
     "resume": "For a mobile-base-only mission, continue to the evaluation checkpoint. If adding pan-tilt or an arm, return to the Level 3 arm lessons, then take Level 4 lessons 4.1–4.11; project 4.12 is optional.",
