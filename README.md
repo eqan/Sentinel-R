@@ -45,10 +45,14 @@ sequence, deliverables and evidence.
 
 <!-- README_PROGRESS_START -->
 **Sentinel-R implementation:** `░░░░░░░░░░` **0/8 milestones complete (0%)**
+**Field Guide chapters:** `░░░░░░░░░░` **0/9 chapter checkpoints complete (0%)**
 
 **Current stage:** Milestone 0 — ROS 2 workflow and interfaces.
+**Current chapter:** Chapter 01 — Think in nodes, topics and tasks.
 
-| Stage | Status |
+### Sentinel-R milestones
+
+| Project milestone | Status |
 | --- | --- |
 | Foundation · ROS environment, course workspace and development guide | ✅ Complete |
 | Milestone 0 · ROS 2 workflow and interfaces | ▶ Current |
@@ -60,8 +64,22 @@ sequence, deliverables and evidence.
 | Milestone 6 · Active inspection mission | ◯ Planned |
 | Milestone 7 · Evaluation and project handoff | ◯ Planned |
 
+### Field Guide chapters
+
+| Chapter checkpoint | Status |
+| --- | --- |
+| Chapter 01 · Think in nodes, topics and tasks | ▶ Current |
+| Chapter 02 · Describe the machine before driving it | ◯ Planned |
+| Chapter 03 · Give every measurement a frame | ◯ Planned |
+| Chapter 04 · Turn wheel speeds into robot motion | ◯ Planned |
+| Chapter 05 · Treat sensor readings as evidence | ◯ Planned |
+| Chapter 06 · Build a map, then navigate in it | ◯ Planned |
+| Chapter 07 · Turn an image pixel into a 3D target | ◯ Planned |
+| Chapter 08 · Move to improve the observation | ◯ Planned |
+| Chapter 09 · Prove what the robot can do | ◯ Planned |
+
 Progress synced from the field-guide GitHub account `@eqan` · 2026-12-11 UTC.
-Only chapter checkpoint completion is shown; individual lesson, exercise and resource checkmarks remain private.
+Chapter and milestone status comes from build-checkpoint checkboxes; individual lesson, exercise and resource checkmarks remain private.
 <!-- README_PROGRESS_END -->
 
 See [how to enable account-linked README syncing](docs/README.md#sync-chapter-progress-to-the-repository-readme).
