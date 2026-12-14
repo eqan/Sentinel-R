@@ -24,6 +24,13 @@ COMMENT_METADATA = re.compile(r"\A<!-- note-meta\s*\n(.*?)\n-->\s*(?:\n|$)", re.
 LEGACY_FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", re.DOTALL)
 REQUIRED = ("id", "title", "owner", "exerciseId", "chapter", "pass", "created")
 MERMAID_BLOCK = re.compile(r"```mermaid\s*\n(.*?)\n```", re.DOTALL | re.IGNORECASE)
+PDF_PAGE_BREAK = re.compile(r"<!--\s*pdf:pagebreak\s*-->", re.IGNORECASE)
+PASS_LABELS = {
+    "first-pass": "First pass",
+    "second-pass": "Second pass",
+    "review": "Review",
+    "reference": "Reference",
+}
 
 
 def slugify(value: str) -> str:
@@ -74,6 +81,7 @@ def render_note_pdf(args: argparse.Namespace) -> Path:
         "chromium", ("/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome")
     )
     body = markdown_body(note_path)
+    body = PDF_PAGE_BREAK.sub('<div class="pdf-page-break"></div>', body)
     diagrams: list[str] = []
 
     def mark_diagram(match: re.Match[str]) -> str:
@@ -97,6 +105,7 @@ def render_note_pdf(args: argparse.Namespace) -> Path:
         converted = converted.replace(token, replacement, 1)
 
     title = html.escape(str(metadata["title"]))
+    kind = html.escape(str(metadata.get("kind") or PASS_LABELS.get(metadata["pass"], metadata["pass"])))
     document = f'''<!doctype html>
 <html><head><meta charset="utf-8"><title>{title}</title>
 <style>
@@ -117,10 +126,12 @@ hr {{ border:0; border-top:1px solid #ccd2cc; margin:12pt 0; }}
 .mermaid {{ text-align:center; margin:7pt 0; break-inside:avoid; }}
 .mermaid svg {{ max-width:100%; height:auto; }}
 .mermaid .label,.mermaid foreignObject {{ font-family:Arial,"DejaVu Sans",sans-serif; }}
+.pdf-page-break {{ break-before:page; page-break-before:always; height:0; }}
+.note-kicker {{ margin:0 0 4pt; color:#65716b; font:700 8pt "DejaVu Sans Mono",monospace; letter-spacing:.06em; text-transform:uppercase; }}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script>window.addEventListener('load',async()=>{{try{{mermaid.initialize({{startOnLoad:false,theme:'neutral',flowchart:{{htmlLabels:true,curve:'linear',useMaxWidth:true,nodeSpacing:24,rankSpacing:28}}}});await mermaid.run({{querySelector:'.mermaid'}});document.body.dataset.mermaid='ready'}}catch(e){{document.body.dataset.mermaid='failed';document.body.dataset.mermaidError=String(e)}}}});</script>
-</head><body>{converted}</body></html>'''
+</head><body><div class="note-kicker">{kind}</div>{converted}</body></html>'''
 
     destination = Path(args.output).expanduser().resolve() if args.output else note_path.with_suffix(".pdf")
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -179,6 +190,7 @@ def rebuild_index() -> int:
             "exerciseId": metadata["exerciseId"],
             "chapter": str(metadata["chapter"]).zfill(2),
             "pass": metadata["pass"],
+            "kind": metadata.get("kind") or PASS_LABELS.get(metadata["pass"], metadata["pass"]),
             "created": metadata["created"],
             "path": path.relative_to(ROOT).as_posix(),
         }
@@ -213,6 +225,8 @@ def add_note(args: argparse.Namespace) -> Path:
         "pass": args.pass_name,
         "created": date.today().isoformat(),
     }
+    if args.kind:
+        metadata["kind"] = args.kind
     template = (
         "<!-- note-meta\n" + json.dumps(metadata, ensure_ascii=False, indent=2) + "\n-->\n\n"
         f"# {args.title}\n\n"
@@ -238,6 +252,7 @@ def main() -> int:
     add.add_argument("--title", required=True)
     add.add_argument("--owner", default="eqan", help="GitHub username allowed to see this note in the guide")
     add.add_argument("--pass", dest="pass_name", choices=("first-pass", "second-pass", "review", "reference"), default="review")
+    add.add_argument("--kind", help="short note category shown beside its title, e.g. 'Concept guide'")
     add.add_argument("--slug", help="optional filename slug")
     subparsers.add_parser("index", help="validate notes and rebuild docs/data/notes-index.json")
     pdf = subparsers.add_parser("pdf", help="render a note to a readable PDF with Chromium and Mermaid")

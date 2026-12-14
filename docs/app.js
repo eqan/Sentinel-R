@@ -769,13 +769,16 @@ function renderExerciseNotes() {
     }
     const items = notes.map((note) => {
       const markdownUrl = 'https://github.com/eqan/Sentinel-R/blob/main/' + note.path.split('/').map(encodeURIComponent).join('/');
+      const kind = escapeHTML(note.kind || note.pass || 'Note');
       const pdfLink = note.pdf
-        ? ' · <a href="https://github.com/eqan/Sentinel-R/blob/main/' + note.pdf.split('/').map(encodeURIComponent).join('/') + '" target="_blank" rel="noopener noreferrer">PDF</a>'
+        ? '<a href="https://github.com/eqan/Sentinel-R/blob/main/' + note.pdf.split('/').map(encodeURIComponent).join('/') + '" target="_blank" rel="noopener noreferrer">PDF</a>'
         : '';
-      return '<li><a href="' + escapeHTML(markdownUrl) + '" target="_blank" rel="noopener noreferrer">' +
-        escapeHTML(note.title) + '</a>' + pdfLink + '</li>';
+      return '<li class="exercise-note-item"><div class="exercise-note-heading"><span class="exercise-note-kind">' + kind +
+        '</span><a class="exercise-note-title" href="' + escapeHTML(markdownUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        escapeHTML(note.title) + '</a></div><div class="exercise-note-formats"><a href="' + escapeHTML(markdownUrl) +
+        '" target="_blank" rel="noopener noreferrer">Markdown</a>' + pdfLink + '</div></li>';
     }).join('');
-    slot.innerHTML = '<details class="exercise-notes"><summary>My notes (' + notes.length + ')</summary><ul>' + items + '</ul></details>';
+    slot.innerHTML = '<details class="exercise-notes"><summary>My exercise notes · ' + notes.length + '</summary><ul>' + items + '</ul></details>';
   });
 }
 

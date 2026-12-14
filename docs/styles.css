@@ -228,10 +228,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .prep-learning-resources li { display: grid; grid-template-columns: 17px 58px minmax(0,1fr); gap: 5px; align-items: start; }
 .resource-kind { padding-top: 2px; color: var(--orange); font: 8px 'DM Mono',monospace; text-transform: uppercase; }
 .exercise-note-slot:empty { display: none; }
-.exercise-notes { margin-top: 7px; border: 1px solid var(--line); border-radius: 3px; padding: 5px 7px; background: color-mix(in srgb,var(--panel) 84%,var(--lime)); }
+.exercise-notes { margin-top: 8px; border: 1px solid var(--line); border-radius: 4px; padding: 7px 8px; background: color-mix(in srgb,var(--panel) 84%,var(--lime)); }
 .exercise-notes summary { color: var(--green); cursor: pointer; font: 9px 'DM Mono',monospace; }
-.exercise-notes ul { margin: 6px 0 2px; padding-left: 16px; }
-.exercise-notes li { margin: 4px 0; color: var(--muted); font-size: 9px; }
+.exercise-notes ul { display: grid; gap: 6px; margin: 7px 0 1px; padding: 0; list-style: none; }
+.exercise-notes .exercise-note-item { margin: 0; padding: 7px 8px; border-left: 2px solid var(--lime); background: color-mix(in srgb,var(--panel) 75%,var(--paper)); }
+.exercise-note-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.exercise-note-kind { color: var(--orange); font: 700 7px 'DM Mono',monospace; letter-spacing: .04em; text-transform: uppercase; }
+.exercise-note-title { color: var(--ink) !important; font-size: 9px; font-weight: 700; line-height: 1.45; }
+.exercise-note-formats { display: flex; gap: 11px; margin-top: 4px; font: 8px 'DM Mono',monospace; }
 .exercise-notes a { color: var(--green); text-underline-offset: 2px; }
 .first-pass .exercise-note-slot { margin-top: 8px; }
 .tracked-link { display: inline-flex; align-items: center; gap: 5px; }

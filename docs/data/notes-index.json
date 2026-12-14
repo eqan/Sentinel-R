@@ -8,6 +8,7 @@
       "exerciseId": "ch01-s01-mental-model",
       "chapter": "01",
       "pass": "first-pass",
+      "kind": "First pass",
       "created": "2026-12-07",
       "path": "notes/module-01-exercise-01.md",
       "pdf": "notes/module-01-exercise-01.pdf"
@@ -19,6 +20,7 @@
       "exerciseId": "ch01-s01-mental-model",
       "chapter": "01",
       "pass": "second-pass",
+      "kind": "Second pass",
       "created": "2026-12-10",
       "path": "notes/module-01-exercise-01-second-pass-review.md",
       "pdf": "notes/module-01-exercise-01-second-pass-review.pdf"
@@ -30,27 +32,31 @@
       "exerciseId": "ch01-s02-message-patterns",
       "chapter": "01",
       "pass": "first-pass",
+      "kind": "First pass",
       "created": "2026-12-13",
       "path": "notes/module-01-part-02-question-01-first-pass.md",
       "pdf": "notes/module-01-part-02-question-01-first-pass.pdf"
     },
     {
       "id": "ch01-umd-exercise-01-conceptual-ros2-graph",
-      "title": "University of Maryland · Exercise 1: Conceptual ROS 2 Graph — Review notes",
+      "title": "University of Maryland · Exercise 1: Concepts & math",
       "owner": "eqan",
       "exerciseId": "umd-enpm702-exercise-01-conceptual-ros2-graph",
       "chapter": "01",
       "pass": "review",
+      "kind": "Concepts & math",
       "created": "2026-12-14",
-      "path": "notes/ch01-umd-exercise-01-conceptual-ros2-graph.md"
+      "path": "notes/ch01-umd-exercise-01-conceptual-ros2-graph.md",
+      "pdf": "notes/ch01-umd-exercise-01-conceptual-ros2-graph.pdf"
     },
     {
       "id": "ch01-umd-exercise-01-handwritten-graph-review",
-      "title": "Maryland Exercise 1 · Handwritten graph review",
+      "title": "University of Maryland · Exercise 1: Sketch feedback",
       "owner": "eqan",
       "exerciseId": "umd-enpm702-exercise-01-conceptual-ros2-graph",
       "chapter": "01",
       "pass": "review",
+      "kind": "Sketch feedback",
       "created": "2026-12-15",
       "path": "notes/ch01-umd-exercise-01-handwritten-graph-review.md",
       "pdf": "notes/ch01-umd-exercise-01-handwritten-graph-review.pdf"

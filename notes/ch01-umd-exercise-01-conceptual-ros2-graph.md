@@ -1,7 +1,8 @@
 <!-- note-meta
 {
   "id": "ch01-umd-exercise-01-conceptual-ros2-graph",
-  "title": "University of Maryland · Exercise 1: Conceptual ROS 2 Graph — Review notes",
+  "title": "University of Maryland · Exercise 1: Concepts & math",
+  "kind": "Concepts & math",
   "owner": "eqan",
   "exerciseId": "umd-enpm702-exercise-01-conceptual-ros2-graph",
   "chapter": "01",
@@ -10,7 +11,7 @@
 }
 -->
 
-# University of Maryland · Exercise 1: Conceptual ROS 2 Graph — Review notes
+# University of Maryland · Exercise 1: Concepts & math
 
 These are study notes for the existing [University of Maryland Exercise 1: Conceptual ROS 2 Graph](https://enpm702-fall-2025-ros.readthedocs.io/en/latest/lecture10/exercises.html#exercise-1-conceptual-ros-2-graph-nodes-topics-messages). They refine the control-and-localization explanation without replacing the exercise or claiming to reproduce its official answer.
 
@@ -22,11 +23,9 @@ ROS 2 is robotics middleware, not an operating system. A node is a software unit
 
 ## Three layers to keep distinct
 
-| Layer | Example | Meaning |
-| --- | --- | --- |
-| Motion intent | Teleoperation or Nav2 requests a forward speed and turn rate | The motion the robot should attempt, commonly carried on a velocity-command topic |
-| Control and actuation | `diff_drive_controller` and a `ros2_control` hardware interface | Convert body velocity into wheel commands and pass them to simulated or physical motors |
-| Measurement and estimation | Wheel feedback, IMU data, odometry, and an optional state estimator | Measure motion and estimate the robot's changing pose |
+- **Motion intent:** Teleoperation or Nav2 requests a forward speed and turn rate. This is the motion the robot should attempt, commonly sent on a velocity-command topic.
+- **Control and actuation:** `diff_drive_controller` converts body velocity into wheel commands and passes them through a `ros2_control` hardware interface to simulated or physical motors.
+- **Measurement and estimation:** Wheel feedback and IMU data support odometry and state estimation, which estimate the robot's changing pose.
 
 Velocity commands describe desired body motion, often linear velocity in m/s and angular velocity in rad/s. They are not PWM values or motor current. The controller translates them into wheel-level commands. In ROS 2, the hardware interface may carry those commands internally between the controller and simulator or motor driver; they need not be another ROS topic.
 
@@ -66,35 +65,50 @@ Keep the frames clear too: local odometry commonly describes `odom → base_link
 
 ## One possible ROS 2 graph
 
-This is a teaching example for identifying nodes, topics, message types, and hardware interfaces. Exact node names, topic names, and whether a velocity command uses `Twist` or `TwistStamped` depend on the robot and controller configuration.
+These two small views separate the command path from the state-estimation path. Together they show the same feedback system without compressing every node and label into one wide diagram. Exact topic names and whether a velocity command uses `Twist` or `TwistStamped` depend on the robot and controller configuration.
+
+### Motion command and actuation
 
 ```mermaid
-flowchart LR
-    TELEOP["Teleoperation node"]
-    NAV["Nav2 controller"]
-    MUX["Command selector / mux<br/>(if both sources are enabled)"]
+flowchart TB
+    TELEOP["Teleoperation"]
+    NAV["Nav2"]
+    MUX["Command selector<br/>(when both sources are enabled)"]
     DRIVE["diff_drive_controller"]
-    HW["ros2_control hardware interface<br/>+ Gazebo or motor driver"]
-    JSB["joint_state_broadcaster"]
-    RSP["robot_state_publisher"]
-    IMU["IMU driver"]
-    EKF["State estimator<br/>(optional EKF)"]
-    CONSUMERS["Nav2, RViz, and pose consumers"]
+    HW["ros2_control hardware interface<br/>Gazebo or motor driver"]
 
-    TELEOP -->|"/cmd_vel · geometry_msgs/msg/Twist or TwistStamped"| MUX
-    NAV -->|"/cmd_vel · configured command type"| MUX
-    MUX -->|"selected velocity command"| DRIVE
-    DRIVE <-->|"wheel command and wheel-state interfaces"| HW
-    HW -->|"joint state feedback"| JSB
-    JSB -->|"/joint_states · sensor_msgs/msg/JointState"| RSP
-    RSP -->|"/tf · link transforms"| CONSUMERS
-    DRIVE -->|"/odom · nav_msgs/msg/Odometry"| EKF
-    IMU -->|"/imu/data · sensor_msgs/msg/Imu"| EKF
-    EKF -->|"filtered odometry and TF"| CONSUMERS
-    CONSUMERS -.->|"estimated pose guides next goal"| NAV
+    TELEOP -->|"velocity request"| MUX
+    NAV -->|"velocity request"| MUX
+    MUX -->|"selected command"| DRIVE
+    DRIVE <-->|"wheel command and feedback"| HW
 ```
 
-The dotted return arrow is a conceptual feedback relationship: navigation uses an updated pose estimate to continue planning and control. It is not a direct `TF` message sent into a private Nav2 function. ROS 2 graph exercises should show the actual topic, service, or action edge where one exists; label internal hardware interfaces separately.
+The command topic may use `geometry_msgs/msg/Twist` or `geometry_msgs/msg/TwistStamped`, depending on the controller configuration. The controller-to-hardware path is an interface, not a ROS topic.
+
+### Wheel feedback and pose estimate
+
+```mermaid
+flowchart TB
+    HW["Gazebo or motor hardware"]
+    DRIVE["diff_drive_controller"]
+    IMU["IMU driver"]
+    EKF["State estimator<br/>(optional EKF)"]
+    JSB["joint_state_broadcaster"]
+    RSP["robot_state_publisher"]
+    NAV["Nav2"]
+    VIEW["RViz / pose consumers"]
+
+    HW -->|"wheel feedback"| DRIVE
+    DRIVE -->|"/odom · Odometry"| EKF
+    IMU -->|"/imu/data · Imu"| EKF
+    HW -->|"joint feedback"| JSB
+    JSB -->|"/joint_states"| RSP
+    RSP -->|"/tf · link transforms"| VIEW
+    EKF -->|"filtered pose and TF"| NAV
+    EKF -->|"pose estimate"| VIEW
+```
+
+Here, `/odom` uses `nav_msgs/msg/Odometry`, `/imu/data` uses `sensor_msgs/msg/Imu`, and `/joint_states` uses `sensor_msgs/msg/JointState`. The updated pose helps Nav2 plan and control the next movement. That feedback is an estimate consumed by navigation, not a direct `TF` message sent into a private Nav2 function. In both diagrams, wheel command and feedback paths cross a hardware interface; the named topic paths are ROS 2 communication.
 
 ## Check your exercise sketch
 

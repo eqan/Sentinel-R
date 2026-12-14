@@ -88,13 +88,15 @@ for the current secret-key format and handling requirements.
 ## Add exercise notes
 
 Create notes with the helper so each Markdown file has a hidden JSON metadata
-comment and an exercise ID, and the guide's note index stays in sync:
+comment, a visible note category, and an exercise ID, and the guide's note
+index stays in sync:
 
 ~~~sh
 python3 scripts/note_tool.py add \
   --chapter 01 \
   --exercise umd-enpm702-exercise-01-conceptual-ros2-graph \
   --title 'My review of the Maryland ROS 2 graph exercise' \
+  --kind 'Sketch feedback' \
   --owner eqan \
   --pass review
 ~~~

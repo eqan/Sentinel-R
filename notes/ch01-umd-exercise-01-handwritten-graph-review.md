@@ -1,7 +1,8 @@
 <!-- note-meta
 {
   "id": "ch01-umd-exercise-01-handwritten-graph-review",
-  "title": "Maryland Exercise 1 · Handwritten graph review",
+  "title": "University of Maryland · Exercise 1: Sketch feedback",
+  "kind": "Sketch feedback",
   "owner": "eqan",
   "exerciseId": "umd-enpm702-exercise-01-conceptual-ros2-graph",
   "chapter": "01",
@@ -10,13 +11,13 @@
 }
 -->
 
-# Maryland Exercise 1 · Handwritten graph review
+# University of Maryland · Exercise 1: Handwritten sketch feedback
 
 Review of the handwritten A–D graph against the [University of Maryland Exercise 1 instructions](https://enpm702-fall-2025-ros.readthedocs.io/en/latest/lecture10/exercises.html#exercise-1-conceptual-ros-2-graph-nodes-topics-messages).
 
 ## What the exercise asks for
 
-The exercise names four responsibilities: read wheel encoders and publish odometry; receive velocity commands and drive motors; provide teleoperation; estimate pose from odometry and an IMU. It asks for boxes for nodes, named topic arrows, message types where possible, and publisher/subscriber plus sensor-like or command-like labels for every topic. It also asks for a 4–6 sentence explanation of why modularity helps.
+The exercise names four responsibilities: read wheel encoders and publish odometry; receive velocity commands and drive motors; provide teleoperation; estimate pose from odometry and an IMU. It asks for node boxes, named topic arrows, message types where possible, publisher/subscriber and flow labels, plus a short explanation of why modularity helps.
 
 ## Assessment of my A–D sketch
 
@@ -49,6 +50,8 @@ The exercise names four responsibilities: read wheel encoders and publish odomet
 A label by itself is not a topic connection, and no publisher is identified. Remove it. Mark A as publisher on its outgoing odometry edge and identify the subscriber on that same edge.
 
 Your boxes already capture the four requested functions. The main correction is to follow who creates each piece of data: C creates velocity commands, A creates odometry, the IMU supplies inertial data, and D creates a fused pose estimate.
+
+<!-- pdf:pagebreak -->
 
 ## Inputs and outputs to account for
 
@@ -84,6 +87,8 @@ flowchart TB
 ```
 
 The last arrow is an explicit design choice because the exercise names the estimator but does not identify who consumes its result. You can replace `POSE` with C if you state that C displays pose feedback.
+
+<!-- pdf:pagebreak -->
 
 ## Topic classification
 
