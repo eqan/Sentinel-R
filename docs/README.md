@@ -87,9 +87,9 @@ for the current secret-key format and handling requirements.
 
 ## Add exercise notes
 
-Create notes with the helper so each Markdown file has a hidden JSON metadata
-comment, a visible note category, and an exercise ID, and the guide's note
-index stays in sync:
+Use `add` for an empty note template. When the note content is ready, use
+`import` to standardize its metadata, verify its exercise link, render its PDF,
+and update the guide index:
 
 ~~~sh
 python3 scripts/note_tool.py add \
@@ -108,11 +108,33 @@ has an ID, title, owner, chapter, exercise ID, and creation date in its hidden
 metadata comment. The helper creates `notes/chNN-<title-slug>.md` and rebuilds
 `docs/data/notes-index.json`; the website uses the exercise ID and owner to
 place the note, and its kind to label it. A sibling PDF is linked automatically
-when it exists. Use `python3 scripts/note_tool.py index` to validate note
-metadata and rebuild the index after manual edits. Link a note to a first-pass
-exercise with `firstPassExerciseId` in its chapter JSON, or to a linked course
-exercise with `exerciseId` on that resource. The site shows a collapsed
-**My exercise notes** disclosure only after the matching GitHub user signs in.
+when it exists. The importer accepts Markdown from a file or standard input:
+
+~~~sh
+python3 scripts/note_tool.py import \
+  --source - \
+  --chapter 01 \
+  --exercise umd-enpm702-exercise-01-conceptual-ros2-graph \
+  --title 'University of Maryland Exercise 1 · Sketch feedback' \
+  --kind sketch-review \
+  --owner eqan \
+  --pass review <<'MARKDOWN'
+## My sketch
+
+Paste the AI-prepared, cleaned-up note content here.
+MARKDOWN
+~~~
+
+The assistant can interpret an uploaded image or pasted transcription and
+prepare the Markdown in chat. The script does not call an AI model; it adds and
+validates the standard metadata, checks that the exercise ID exists in the
+guide, writes the Markdown, renders the sibling PDF, and rebuilds the index.
+Use `--no-pdf` to skip PDF output, or `python3 scripts/note_tool.py index` to
+rebuild the index after manual edits. Link a note to a first-pass exercise with
+`firstPassExerciseId` in its chapter JSON, or to a linked course exercise with
+`exerciseId` on that resource. The site shows a collapsed **My exercise notes**
+disclosure only after the matching GitHub user signs in. Commit and push the
+note, PDF, and index for the hosted guide to pick them up.
 
 To make a readable PDF of a note, use the helper's Chromium print layout. It
 handles Mermaid diagrams and hides note metadata comments:

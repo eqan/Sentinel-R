@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create exercise-linked Markdown notes and rebuild the guide's note index."""
+"""Create or import exercise notes, render PDFs, and rebuild the guide index."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parents[1]
 NOTES_DIR = ROOT / "notes"
 INDEX_PATH = ROOT / "docs" / "data" / "notes-index.json"
+CHAPTER_DATA = ROOT / "docs" / "data" / "chapters"
 COMMENT_METADATA = re.compile(r"\A<!-- note-meta\s*\n(.*?)\n-->\s*(?:\n|$)", re.DOTALL)
 LEGACY_FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", re.DOTALL)
 REQUIRED = ("id", "title", "owner", "exerciseId", "chapter", "pass", "kind", "created")
@@ -37,6 +38,32 @@ KIND_LABELS = {
 def slugify(value: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
     return slug or "note"
+
+
+def guide_exercise_ids() -> set[str]:
+    exercise_ids: set[str] = set()
+
+    def collect(value: object) -> None:
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key in {"exerciseId", "firstPassExerciseId"} and isinstance(child, str):
+                    exercise_ids.add(child)
+                collect(child)
+        elif isinstance(value, list):
+            for child in value:
+                collect(child)
+
+    for path in sorted(CHAPTER_DATA.glob("*.json")):
+        collect(json.loads(path.read_text(encoding="utf-8")))
+    return exercise_ids
+
+
+def validate_exercise_id(exercise_id: str) -> None:
+    if exercise_id not in guide_exercise_ids():
+        raise ValueError(
+            f"unknown exercise ID '{exercise_id}'; choose an exerciseId or firstPassExerciseId "
+            "from docs/data/chapters/*.json"
+        )
 
 
 def note_metadata(path: Path) -> dict:
@@ -183,11 +210,15 @@ hr {{ border:0; border-top:1px solid #ccd2cc; margin:12pt 0; }}
 def rebuild_index() -> int:
     notes = []
     errors = []
+    exercise_ids = guide_exercise_ids()
     for path in sorted(NOTES_DIR.glob("*.md")):
         try:
             metadata = note_metadata(path)
         except (OSError, ValueError, json.JSONDecodeError) as error:
             errors.append(str(error))
+            continue
+        if metadata["exerciseId"] not in exercise_ids:
+            errors.append(f"{path.relative_to(ROOT)} references unknown exercise ID '{metadata['exerciseId']}'")
             continue
         entry = {
             "id": metadata["id"],
@@ -217,6 +248,7 @@ def add_note(args: argparse.Namespace) -> Path:
     chapter = str(args.chapter).zfill(2)
     if not re.fullmatch(r"\d{2}", chapter):
         raise ValueError("chapter must be a two-digit chapter number, such as 01")
+    validate_exercise_id(args.exercise)
     slug = slugify(args.slug or args.title)
     note_id = f"ch{chapter}-{slug}"
     path = NOTES_DIR / f"{note_id}.md"
@@ -249,6 +281,65 @@ def add_note(args: argparse.Namespace) -> Path:
     return path
 
 
+def import_note(args: argparse.Namespace) -> tuple[Path, Path | None]:
+    chapter = str(args.chapter).zfill(2)
+    if not re.fullmatch(r"\d{2}", chapter):
+        raise ValueError("chapter must be a two-digit chapter number, such as 01")
+    if not args.title.strip():
+        raise ValueError("title cannot be empty")
+    validate_exercise_id(args.exercise)
+
+    if args.source == "-":
+        source = sys.stdin.read()
+    else:
+        source_path = Path(args.source).expanduser().resolve()
+        source = source_path.read_text(encoding="utf-8")
+    match = COMMENT_METADATA.match(source) or LEGACY_FRONTMATTER.match(source)
+    body = source[match.end():].strip() if match else source.strip()
+    if not body:
+        raise ValueError("note content is empty")
+
+    first_heading = re.match(r"\A#\s+(.+?)\s*\n+", body)
+    if first_heading:
+        heading = first_heading.group(1).strip()
+        normalized_heading = re.sub(r"\s+", " ", heading).casefold()
+        normalized_title = re.sub(r"\s+", " ", args.title.strip()).casefold()
+        if normalized_heading == normalized_title:
+            body = body[first_heading.end():].lstrip()
+        else:
+            body = "## " + heading + "\n\n" + body[first_heading.end():].lstrip()
+
+    slug = slugify(args.slug or args.title)
+    note_id = f"ch{chapter}-{slug}"
+    path = NOTES_DIR / f"{note_id}.md"
+    if path.exists():
+        raise FileExistsError(f"Refusing to overwrite existing note: {path.relative_to(ROOT)}")
+    metadata = {
+        "id": note_id,
+        "title": args.title.strip(),
+        "kind": args.kind,
+        "owner": args.owner.lower(),
+        "exerciseId": args.exercise,
+        "chapter": chapter,
+        "pass": args.pass_name,
+        "created": date.today().isoformat(),
+    }
+    document = (
+        "<!-- note-meta\n" + json.dumps(metadata, ensure_ascii=False, indent=2) + "\n-->\n\n"
+        f"# {metadata['title']}\n\n"
+        f"**Note type:** {KIND_LABELS[args.kind]}  \n"
+        f"**Exercise pass:** {args.pass_name}\n\n"
+        + body.rstrip() + "\n"
+    )
+    NOTES_DIR.mkdir(parents=True, exist_ok=True)
+    path.write_text(document, encoding="utf-8")
+    rebuild_index()
+    if args.no_pdf:
+        return path, None
+    pdf_path = render_note_pdf(argparse.Namespace(note=str(path), output=None))
+    return path, pdf_path
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -260,6 +351,16 @@ def main() -> int:
     add.add_argument("--pass", dest="pass_name", choices=("first-pass", "second-pass", "review", "reference"), default="review")
     add.add_argument("--kind", choices=KIND_LABELS, required=True, help="consistent note category displayed by the guide")
     add.add_argument("--slug", help="optional filename slug")
+    importer = subparsers.add_parser("import", help="standardize pasted or AI-prepared Markdown, then index and render it")
+    importer.add_argument("--source", required=True, help="Markdown file to import, or '-' to read pasted Markdown from stdin")
+    importer.add_argument("--chapter", required=True, help="chapter number, e.g. 01")
+    importer.add_argument("--exercise", required=True, help="stable exercise ID from the guide")
+    importer.add_argument("--title", required=True)
+    importer.add_argument("--owner", default="eqan", help="GitHub username allowed to see this note in the guide")
+    importer.add_argument("--pass", dest="pass_name", choices=("first-pass", "second-pass", "review", "reference"), default="review")
+    importer.add_argument("--kind", choices=KIND_LABELS, required=True, help="consistent note category displayed by the guide")
+    importer.add_argument("--slug", help="optional filename slug")
+    importer.add_argument("--no-pdf", action="store_true", help="write and index the Markdown note without rendering a PDF")
     subparsers.add_parser("index", help="validate notes and rebuild docs/data/notes-index.json")
     pdf = subparsers.add_parser("pdf", help="render a note to a readable PDF with Chromium and Mermaid")
     pdf.add_argument("note", help="Markdown note path inside notes/")
@@ -269,6 +370,13 @@ def main() -> int:
         if args.command == "add":
             path = add_note(args)
             print(f"Created {path.relative_to(ROOT)} and linked it to {args.exercise}.")
+        elif args.command == "import":
+            path, pdf_path = import_note(args)
+            print(f"Imported {path.relative_to(ROOT)} and linked it to {args.exercise}.")
+            if pdf_path:
+                print(f"Rendered {pdf_path.relative_to(ROOT)} and updated the note index.")
+            else:
+                print("Updated the note index; PDF rendering was skipped.")
         elif args.command == "pdf":
             path = render_note_pdf(args)
             print(f"Rendered {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path} and updated the note index.")
