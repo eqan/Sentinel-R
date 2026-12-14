@@ -45,9 +45,11 @@ sequence, deliverables and evidence.
 
 <!-- README_PROGRESS_START -->
 **Sentinel-R implementation:** `░░░░░░░░░░` **0/8 milestones complete (0%)**
+
 **Field Guide chapters:** `░░░░░░░░░░` **0/9 chapter checkpoints complete (0%)**
 
 **Current stage:** Milestone 0 — ROS 2 workflow and interfaces.
+
 **Current chapter:** Chapter 01 — Think in nodes, topics and tasks.
 
 ### Sentinel-R milestones
