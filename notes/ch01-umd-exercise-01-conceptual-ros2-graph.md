@@ -2,7 +2,7 @@
 {
   "id": "ch01-umd-exercise-01-conceptual-ros2-graph",
   "title": "University of Maryland · Exercise 1: Concepts & math",
-  "kind": "Concepts & math",
+  "kind": "concept-guide",
   "owner": "eqan",
   "exerciseId": "umd-enpm702-exercise-01-conceptual-ros2-graph",
   "chapter": "01",

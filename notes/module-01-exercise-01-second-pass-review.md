@@ -6,6 +6,7 @@
   "exerciseId": "ch01-s01-mental-model",
   "chapter": "01",
   "pass": "second-pass",
+  "kind": "second-pass",
   "created": "2026-12-10"
 }
 -->

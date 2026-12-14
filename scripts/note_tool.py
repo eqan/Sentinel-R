@@ -22,13 +22,14 @@ NOTES_DIR = ROOT / "notes"
 INDEX_PATH = ROOT / "docs" / "data" / "notes-index.json"
 COMMENT_METADATA = re.compile(r"\A<!-- note-meta\s*\n(.*?)\n-->\s*(?:\n|$)", re.DOTALL)
 LEGACY_FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", re.DOTALL)
-REQUIRED = ("id", "title", "owner", "exerciseId", "chapter", "pass", "created")
+REQUIRED = ("id", "title", "owner", "exerciseId", "chapter", "pass", "kind", "created")
 MERMAID_BLOCK = re.compile(r"```mermaid\s*\n(.*?)\n```", re.DOTALL | re.IGNORECASE)
 PDF_PAGE_BREAK = re.compile(r"<!--\s*pdf:pagebreak\s*-->", re.IGNORECASE)
-PASS_LABELS = {
+KIND_LABELS = {
     "first-pass": "First pass",
     "second-pass": "Second pass",
-    "review": "Review",
+    "concept-guide": "Concepts & math",
+    "sketch-review": "Sketch feedback",
     "reference": "Reference",
 }
 
@@ -47,6 +48,11 @@ def note_metadata(path: Path) -> dict:
     missing = [key for key in REQUIRED if not data.get(key)]
     if missing:
         raise ValueError(f"{path.relative_to(ROOT)} is missing metadata: {', '.join(missing)}")
+    if data["kind"] not in KIND_LABELS:
+        raise ValueError(
+            f"{path.relative_to(ROOT)} has unsupported kind '{data['kind']}'; "
+            f"choose one of: {', '.join(KIND_LABELS)}"
+        )
     return data
 
 
@@ -105,7 +111,7 @@ def render_note_pdf(args: argparse.Namespace) -> Path:
         converted = converted.replace(token, replacement, 1)
 
     title = html.escape(str(metadata["title"]))
-    kind = html.escape(str(metadata.get("kind") or PASS_LABELS.get(metadata["pass"], metadata["pass"])))
+    kind = html.escape(KIND_LABELS[metadata["kind"]])
     document = f'''<!doctype html>
 <html><head><meta charset="utf-8"><title>{title}</title>
 <style>
@@ -190,7 +196,7 @@ def rebuild_index() -> int:
             "exerciseId": metadata["exerciseId"],
             "chapter": str(metadata["chapter"]).zfill(2),
             "pass": metadata["pass"],
-            "kind": metadata.get("kind") or PASS_LABELS.get(metadata["pass"], metadata["pass"]),
+            "kind": KIND_LABELS[metadata["kind"]],
             "created": metadata["created"],
             "path": path.relative_to(ROOT).as_posix(),
         }
@@ -223,15 +229,15 @@ def add_note(args: argparse.Namespace) -> Path:
         "exerciseId": args.exercise,
         "chapter": chapter,
         "pass": args.pass_name,
+        "kind": args.kind,
         "created": date.today().isoformat(),
     }
-    if args.kind:
-        metadata["kind"] = args.kind
     template = (
         "<!-- note-meta\n" + json.dumps(metadata, ensure_ascii=False, indent=2) + "\n-->\n\n"
         f"# {args.title}\n\n"
         f"**Exercise ID:** `{args.exercise}`  \n"
-        f"**Pass:** {args.pass_name}\n\n"
+        f"**Note type:** {KIND_LABELS[args.kind]}  \n"
+        f"**Exercise pass:** {args.pass_name}\n\n"
         "## My notes\n\n"
         "Add observations, diagrams, calculations, uncertainties, and questions here.\n\n"
         "## Revisit after studying\n\n"
@@ -252,7 +258,7 @@ def main() -> int:
     add.add_argument("--title", required=True)
     add.add_argument("--owner", default="eqan", help="GitHub username allowed to see this note in the guide")
     add.add_argument("--pass", dest="pass_name", choices=("first-pass", "second-pass", "review", "reference"), default="review")
-    add.add_argument("--kind", help="short note category shown beside its title, e.g. 'Concept guide'")
+    add.add_argument("--kind", choices=KIND_LABELS, required=True, help="consistent note category displayed by the guide")
     add.add_argument("--slug", help="optional filename slug")
     subparsers.add_parser("index", help="validate notes and rebuild docs/data/notes-index.json")
     pdf = subparsers.add_parser("pdf", help="render a note to a readable PDF with Chromium and Mermaid")

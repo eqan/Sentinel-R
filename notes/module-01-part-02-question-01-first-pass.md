@@ -6,6 +6,7 @@
   "exerciseId": "ch01-s02-message-patterns",
   "chapter": "01",
   "pass": "first-pass",
+  "kind": "first-pass",
   "created": "2026-12-13"
 }
 -->

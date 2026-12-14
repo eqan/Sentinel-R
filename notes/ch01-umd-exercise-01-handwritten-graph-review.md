@@ -1,8 +1,8 @@
 <!-- note-meta
 {
   "id": "ch01-umd-exercise-01-handwritten-graph-review",
-  "title": "University of Maryland · Exercise 1: Sketch feedback",
-  "kind": "Sketch feedback",
+  "title": "University of Maryland · Exercise 1: Handwritten sketch feedback",
+  "kind": "sketch-review",
   "owner": "eqan",
   "exerciseId": "umd-enpm702-exercise-01-conceptual-ros2-graph",
   "chapter": "01",
@@ -19,19 +19,28 @@ Review of the handwritten A–D graph against the [University of Maryland Exerci
 
 The exercise names four responsibilities: read wheel encoders and publish odometry; receive velocity commands and drive motors; provide teleoperation; estimate pose from odometry and an IMU. It asks for node boxes, named topic arrows, message types where possible, publisher/subscriber and flow labels, plus a short explanation of why modularity helps.
 
+## My handwritten edge labels
+
+The original sketch labels these two edges:
+
+- **A → B:** `nav_msgs/msg/low_level`
+- **A → D:** `nav_msgs/msg/odometry`
+
+My earlier review transcribed A → B incorrectly as odometry. This section keeps your actual label separate from the recommended graph below.
+
 ## Assessment of my A–D sketch
 
-### A → B: `nav_msgs/msg/Odometry`
+### A → B: `nav_msgs/msg/low_level` (as drawn)
 
-**Assessment:** This direction and receiver do not fit the stated roles. B subscribes to velocity commands; the exercise does not say it subscribes to odometry.
+**Assessment:** This is the label in your drawing, but `nav_msgs/msg/low_level` is not a standard ROS 2 `nav_msgs` message. The standard package includes `Odometry`, `Path`, and map-related messages; it has no `LowLevel` message. See the [ROS 2 Jazzy `nav_msgs` interface list](https://docs.ros.org/en/jazzy/p/nav_msgs/).
 
-**Revise:** Remove this edge. B gets its motion request from C. Its motor output goes through a hardware/controller interface, not an odometry topic.
+The direction also conflicts with the exercise's responsibilities: A reads wheel encoders and publishes odometry; B receives a velocity request and produces low-level motor commands. So a low-level motor command should leave B toward its motor or `ros2_control` hardware interface, not leave A for B. Unless the course defines a custom message, remove A → B from the ROS topic graph.
 
-### A → D: `nav_msgs/msg/Odometry`
+### A → D: `nav_msgs/msg/odometry` (as drawn)
 
-**Assessment:** This connection is sound: A publishes wheel odometry and D uses odometry to estimate pose.
+**Assessment:** The connection is sound: A publishes wheel odometry and D uses odometry to estimate pose. The message's canonical, case-sensitive ROS 2 type name is `nav_msgs/msg/Odometry`.
 
-**Revise:** Keep it. Add a topic name such as `/odom_raw` and classify it as a repeating sensor/state stream.
+**Revise:** Keep it, write the canonical type, and add a topic name such as `/odom_raw`. Mark it as a repeating sensor/state stream.
 
 ### B → C: `geometry_msgs/Twist`
 
@@ -50,8 +59,6 @@ The exercise names four responsibilities: read wheel encoders and publish odomet
 A label by itself is not a topic connection, and no publisher is identified. Remove it. Mark A as publisher on its outgoing odometry edge and identify the subscriber on that same edge.
 
 Your boxes already capture the four requested functions. The main correction is to follow who creates each piece of data: C creates velocity commands, A creates odometry, the IMU supplies inertial data, and D creates a fused pose estimate.
-
-<!-- pdf:pagebreak -->
 
 ## Inputs and outputs to account for
 
@@ -87,8 +94,6 @@ flowchart TB
 ```
 
 The last arrow is an explicit design choice because the exercise names the estimator but does not identify who consumes its result. You can replace `POSE` with C if you state that C displays pose feedback.
-
-<!-- pdf:pagebreak -->
 
 ## Topic classification
 

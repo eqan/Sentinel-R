@@ -96,18 +96,23 @@ python3 scripts/note_tool.py add \
   --chapter 01 \
   --exercise umd-enpm702-exercise-01-conceptual-ros2-graph \
   --title 'My review of the Maryland ROS 2 graph exercise' \
-  --kind 'Sketch feedback' \
+  --kind sketch-review \
   --owner eqan \
   --pass review
 ~~~
 
-The helper creates a file under `notes/` and rebuilds
-`docs/data/notes-index.json`. Use `python3 scripts/note_tool.py index` to
-validate existing note metadata and rebuild the index after manual edits. Link
-a note to a first-pass exercise with `firstPassExerciseId` in its chapter JSON,
-or to a linked course exercise with `exerciseId` on that resource. The site
-shows a collapsed **My notes** disclosure only after the matching GitHub user
-signs in.
+The `--kind` value is required and comes from a fixed set: `first-pass`,
+`second-pass`, `concept-guide`, `sketch-review`, or `reference`. `--pass` records
+when the note was made; `--kind` records what the note contains. Every note also
+has an ID, title, owner, chapter, exercise ID, and creation date in its hidden
+metadata comment. The helper creates `notes/chNN-<title-slug>.md` and rebuilds
+`docs/data/notes-index.json`; the website uses the exercise ID and owner to
+place the note, and its kind to label it. A sibling PDF is linked automatically
+when it exists. Use `python3 scripts/note_tool.py index` to validate note
+metadata and rebuild the index after manual edits. Link a note to a first-pass
+exercise with `firstPassExerciseId` in its chapter JSON, or to a linked course
+exercise with `exerciseId` on that resource. The site shows a collapsed
+**My exercise notes** disclosure only after the matching GitHub user signs in.
 
 To make a readable PDF of a note, use the helper's Chromium print layout. It
 handles Mermaid diagrams and hides note metadata comments:
