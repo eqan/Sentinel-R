@@ -1,4 +1,4 @@
----
+<!-- note-meta
 {
   "id": "ch01-ex1-first-pass",
   "title": "Module 1 · Exercise 1: First-pass system sketch",
@@ -8,7 +8,7 @@
   "pass": "first-pass",
   "created": "2026-12-07"
 }
----
+-->
 
 # Module 1 · Exercise 1: First-pass system sketch
 

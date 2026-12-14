@@ -1,4 +1,4 @@
----
+<!-- note-meta
 {
   "id": "ch01-ex1-second-pass-review",
   "title": "Module 1 · Exercise 1: Second-pass review",
@@ -8,7 +8,7 @@
   "pass": "second-pass",
   "created": "2026-12-10"
 }
----
+-->
 
 # Module 1 · Exercise 1: Second-pass review
 

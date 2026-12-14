@@ -1,4 +1,4 @@
----
+<!-- note-meta
 {
   "id": "ch01-s02-q01-first-pass",
   "title": "Module 1 · Part 2 · Question 1: First-pass sketch",
@@ -8,7 +8,7 @@
   "pass": "first-pass",
   "created": "2026-12-13"
 }
----
+-->
 
 # Module 01 · Part 02 · Question 01: Message-pattern sketch
 

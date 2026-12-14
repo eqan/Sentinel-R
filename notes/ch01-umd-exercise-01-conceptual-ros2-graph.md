@@ -1,4 +1,4 @@
----
+<!-- note-meta
 {
   "id": "ch01-umd-exercise-01-conceptual-ros2-graph",
   "title": "University of Maryland · Exercise 1: Conceptual ROS 2 Graph — Review notes",
@@ -8,7 +8,7 @@
   "pass": "review",
   "created": "2026-12-14"
 }
----
+-->
 
 # University of Maryland · Exercise 1: Conceptual ROS 2 Graph — Review notes
 

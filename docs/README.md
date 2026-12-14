@@ -87,8 +87,8 @@ for the current secret-key format and handling requirements.
 
 ## Add exercise notes
 
-Create notes with the helper so each Markdown file has standard JSON front
-matter and an exercise ID, and the guide's note index stays in sync:
+Create notes with the helper so each Markdown file has a hidden JSON metadata
+comment and an exercise ID, and the guide's note index stays in sync:
 
 ~~~sh
 python3 scripts/note_tool.py add \
@@ -106,6 +106,18 @@ a note to a first-pass exercise with `firstPassExerciseId` in its chapter JSON,
 or to a linked course exercise with `exerciseId` on that resource. The site
 shows a collapsed **My notes** disclosure only after the matching GitHub user
 signs in.
+
+To make a readable PDF of a note, use the helper's Chromium print layout. It
+handles Mermaid diagrams and hides note metadata comments:
+
+~~~sh
+python3 scripts/note_tool.py pdf notes/ch01-umd-exercise-01-handwritten-graph-review.md
+~~~
+
+This writes a sibling PDF and refreshes the note index. It needs `cmark-gfm`,
+Chromium, and network access to load Mermaid from its CDN when the note has a
+Mermaid diagram. Avoid piping notes through a generic Markdown-to-groff
+converter: that can print metadata comments as content and distort diagrams.
 
 The account check controls what the guide displays; it does not make files
 private. This repository is public, so Markdown and PDF notes under `notes/`

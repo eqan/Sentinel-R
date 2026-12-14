@@ -4,18 +4,26 @@
 from __future__ import annotations
 
 import argparse
+import html
 import json
+import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote
 
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTES_DIR = ROOT / "notes"
 INDEX_PATH = ROOT / "docs" / "data" / "notes-index.json"
-FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", re.DOTALL)
+COMMENT_METADATA = re.compile(r"\A<!-- note-meta\s*\n(.*?)\n-->\s*(?:\n|$)", re.DOTALL)
+LEGACY_FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", re.DOTALL)
 REQUIRED = ("id", "title", "owner", "exerciseId", "chapter", "pass", "created")
+MERMAID_BLOCK = re.compile(r"```mermaid\s*\n(.*?)\n```", re.DOTALL | re.IGNORECASE)
 
 
 def slugify(value: str) -> str:
@@ -24,14 +32,135 @@ def slugify(value: str) -> str:
 
 
 def note_metadata(path: Path) -> dict:
-    match = FRONTMATTER.match(path.read_text(encoding="utf-8"))
+    text = path.read_text(encoding="utf-8")
+    match = COMMENT_METADATA.match(text) or LEGACY_FRONTMATTER.match(text)
     if not match:
-        raise ValueError(f"{path.relative_to(ROOT)} has no JSON front matter")
+        raise ValueError(f"{path.relative_to(ROOT)} has no note metadata block")
     data = json.loads(match.group(1))
     missing = [key for key in REQUIRED if not data.get(key)]
     if missing:
         raise ValueError(f"{path.relative_to(ROOT)} is missing metadata: {', '.join(missing)}")
     return data
+
+
+def markdown_body(path: Path) -> str:
+    text = path.read_text(encoding="utf-8")
+    match = COMMENT_METADATA.match(text) or LEGACY_FRONTMATTER.match(text)
+    return text[match.end():].lstrip() if match else text
+
+
+def find_executable(name: str, fallbacks: tuple[str, ...] = ()) -> str:
+    executable = shutil.which(name)
+    if executable:
+        return executable
+    for candidate in fallbacks:
+        if Path(candidate).is_file():
+            return candidate
+    raise FileNotFoundError(f"Required program '{name}' was not found in PATH")
+
+
+def render_note_pdf(args: argparse.Namespace) -> Path:
+    note_path = Path(args.note).expanduser().resolve()
+    try:
+        note_path.relative_to(NOTES_DIR.resolve())
+    except ValueError as error:
+        raise ValueError("PDF export only accepts Markdown notes inside the notes/ directory") from error
+    if note_path.suffix.lower() != ".md" or not note_path.is_file():
+        raise ValueError(f"Markdown note not found: {note_path}")
+
+    metadata = note_metadata(note_path)
+    cmark = find_executable("cmark-gfm")
+    chromium = find_executable(
+        "chromium", ("/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome")
+    )
+    body = markdown_body(note_path)
+    diagrams: list[str] = []
+
+    def mark_diagram(match: re.Match[str]) -> str:
+        diagrams.append(match.group(1))
+        return f"\n\nSENTINEL_MERMAID_DIAGRAM_{len(diagrams) - 1}\n\n"
+
+    body = MERMAID_BLOCK.sub(mark_diagram, body)
+    converted = subprocess.run(
+        [cmark, "--to", "html", "--unsafe", "--extension", "table", "--extension", "strikethrough"],
+        input=body,
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    ).stdout
+    for index, diagram in enumerate(diagrams):
+        token = f"<p>SENTINEL_MERMAID_DIAGRAM_{index}</p>"
+        replacement = f'<pre class="mermaid">{html.escape(diagram)}</pre>'
+        if token not in converted:
+            raise ValueError(f"Could not place Mermaid diagram {index + 1} in rendered note")
+        converted = converted.replace(token, replacement, 1)
+
+    title = html.escape(str(metadata["title"]))
+    document = f'''<!doctype html>
+<html><head><meta charset="utf-8"><title>{title}</title>
+<style>
+@page {{ size:A4; margin:13mm 16mm 15mm; @bottom-right {{ content:counter(page); color:#666; font:8.5pt sans-serif; }} }}
+* {{ box-sizing:border-box; }}
+body {{ color:#20252b; font-family:Arial,"DejaVu Sans",sans-serif; font-size:9.7pt; line-height:1.36; }}
+h1 {{ font-size:21pt; line-height:1.12; margin:0 0 8pt; }}
+h2 {{ font-size:14pt; margin:15pt 0 5pt; color:#263b32; break-after:avoid; }}
+h3 {{ font-size:11pt; margin:10pt 0 3pt; color:#263b32; break-after:avoid; }}
+p {{ margin:4pt 0 6pt; }}
+ul,ol {{ padding-left:20pt; margin:4pt 0 7pt; }}
+li {{ margin:2pt 0; }}
+blockquote {{ border-left:3px solid #9bae75; margin:8pt 0; padding:3pt 9pt; color:#4e5b54; }}
+code {{ font-family:"DejaVu Sans Mono",monospace; font-size:8.4pt; overflow-wrap:anywhere; }}
+pre:not(.mermaid) {{ white-space:pre-wrap; overflow-wrap:anywhere; background:#f3f4f2; border:1px solid #ddd; padding:7pt; font-size:8pt; }}
+a {{ color:#155b48; overflow-wrap:anywhere; }}
+hr {{ border:0; border-top:1px solid #ccd2cc; margin:12pt 0; }}
+.mermaid {{ text-align:center; margin:7pt 0; break-inside:avoid; }}
+.mermaid svg {{ max-width:100%; height:auto; }}
+.mermaid .label,.mermaid foreignObject {{ font-family:Arial,"DejaVu Sans",sans-serif; }}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>window.addEventListener('load',async()=>{{try{{mermaid.initialize({{startOnLoad:false,theme:'neutral',flowchart:{{htmlLabels:true,curve:'linear',useMaxWidth:true,nodeSpacing:24,rankSpacing:28}}}});await mermaid.run({{querySelector:'.mermaid'}});document.body.dataset.mermaid='ready'}}catch(e){{document.body.dataset.mermaid='failed';document.body.dataset.mermaidError=String(e)}}}});</script>
+</head><body>{converted}</body></html>'''
+
+    destination = Path(args.output).expanduser().resolve() if args.output else note_path.with_suffix(".pdf")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="sentinel-note-pdf-") as temp_name:
+        temp_dir = Path(temp_name)
+        html_path = temp_dir / "note.html"
+        check_pdf = temp_dir / "check.pdf"
+        html_path.write_text(document, encoding="utf-8")
+        url = "file://" + quote(str(html_path))
+        common = [
+            chromium, "--headless", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
+            "--allow-file-access-from-files", "--virtual-time-budget=15000", "--no-pdf-header-footer",
+        ]
+        dom = subprocess.run(
+            [*common, "--dump-dom", url], check=True, capture_output=True, text=True, encoding="utf-8", timeout=90
+        ).stdout
+        if diagrams and 'data-mermaid="ready"' not in dom:
+            raise RuntimeError("Mermaid did not render. Check the network connection and Mermaid CDN access, then retry.")
+        subprocess.run(
+            [*common, f"--print-to-pdf={check_pdf}", url],
+            check=True,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=90,
+        )
+        if not check_pdf.is_file() or check_pdf.stat().st_size < 1000:
+            raise RuntimeError("Chromium did not produce a valid PDF")
+        with tempfile.NamedTemporaryFile(
+            prefix=f".{destination.stem}-", suffix=".pdf", dir=destination.parent, delete=False
+        ) as staged_file:
+            staged_path = Path(staged_file.name)
+        try:
+            shutil.copyfile(check_pdf, staged_path)
+            os.replace(staged_path, destination)
+        finally:
+            staged_path.unlink(missing_ok=True)
+
+    rebuild_index()
+    return destination
 
 
 def rebuild_index() -> int:
@@ -85,7 +214,7 @@ def add_note(args: argparse.Namespace) -> Path:
         "created": date.today().isoformat(),
     }
     template = (
-        "---\n" + json.dumps(metadata, ensure_ascii=False, indent=2) + "\n---\n\n"
+        "<!-- note-meta\n" + json.dumps(metadata, ensure_ascii=False, indent=2) + "\n-->\n\n"
         f"# {args.title}\n\n"
         f"**Exercise ID:** `{args.exercise}`  \n"
         f"**Pass:** {args.pass_name}\n\n"
@@ -111,16 +240,25 @@ def main() -> int:
     add.add_argument("--pass", dest="pass_name", choices=("first-pass", "second-pass", "review", "reference"), default="review")
     add.add_argument("--slug", help="optional filename slug")
     subparsers.add_parser("index", help="validate notes and rebuild docs/data/notes-index.json")
+    pdf = subparsers.add_parser("pdf", help="render a note to a readable PDF with Chromium and Mermaid")
+    pdf.add_argument("note", help="Markdown note path inside notes/")
+    pdf.add_argument("--output", help="PDF output path (defaults to the note's sibling .pdf)")
     args = parser.parse_args()
     try:
         if args.command == "add":
             path = add_note(args)
             print(f"Created {path.relative_to(ROOT)} and linked it to {args.exercise}.")
+        elif args.command == "pdf":
+            path = render_note_pdf(args)
+            print(f"Rendered {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path} and updated the note index.")
         else:
             count = rebuild_index()
             print(f"Indexed {count} exercise-linked notes in {INDEX_PATH.relative_to(ROOT)}.")
-    except (OSError, ValueError, FileExistsError, json.JSONDecodeError) as error:
+    except (OSError, ValueError, FileExistsError, RuntimeError, subprocess.SubprocessError, json.JSONDecodeError) as error:
         print(f"note_tool: {error}", file=sys.stderr)
+        details = getattr(error, "stderr", None)
+        if details:
+            print(str(details).strip(), file=sys.stderr)
         return 1
     return 0
 
