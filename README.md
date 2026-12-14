@@ -68,20 +68,20 @@ sequence, deliverables and evidence.
 
 ### Field Guide chapters
 
-| Chapter checkpoint | Status |
-| --- | --- |
-| Chapter 01 · Think in nodes, topics and tasks | ▶ Current |
-| Chapter 02 · Describe the machine before driving it | ◯ Planned |
-| Chapter 03 · Give every measurement a frame | ◯ Planned |
-| Chapter 04 · Turn wheel speeds into robot motion | ◯ Planned |
-| Chapter 05 · Treat sensor readings as evidence | ◯ Planned |
-| Chapter 06 · Build a map, then navigate in it | ◯ Planned |
-| Chapter 07 · Turn an image pixel into a 3D target | ◯ Planned |
-| Chapter 08 · Move to improve the observation | ◯ Planned |
-| Chapter 09 · Prove what the robot can do | ◯ Planned |
+| Chapter | Checklist progress | Status |
+| --- | ---: | --- |
+| Chapter 01 · Think in nodes, topics and tasks | 8/33 (24%) | ▶ In progress |
+| Chapter 02 · Describe the machine before driving it | 0/36 (0%) | ◯ Not started |
+| Chapter 03 · Give every measurement a frame | 0/35 (0%) | ◯ Not started |
+| Chapter 04 · Turn wheel speeds into robot motion | 0/37 (0%) | ◯ Not started |
+| Chapter 05 · Treat sensor readings as evidence | 0/39 (0%) | ◯ Not started |
+| Chapter 06 · Build a map, then navigate in it | 0/39 (0%) | ◯ Not started |
+| Chapter 07 · Turn an image pixel into a 3D target | 0/34 (0%) | ◯ Not started |
+| Chapter 08 · Move to improve the observation | 0/47 (0%) | ◯ Not started |
+| Chapter 09 · Prove what the robot can do | 0/32 (0%) | ◯ Not started |
 
 Progress synced from the field-guide GitHub account `@eqan` · 2026-12-11 UTC.
-Chapter and milestone status comes from build-checkpoint checkboxes; individual lesson, exercise and resource checkmarks remain private.
+Chapter counts include saved study, course, build and evidence checkboxes. Individual checkmarks and quiz answers are not published.
 <!-- README_PROGRESS_END -->
 
 See [how to enable account-linked README syncing](docs/README.md#sync-chapter-progress-to-the-repository-readme).
