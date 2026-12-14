@@ -19,14 +19,35 @@ Review of the handwritten A–D graph against the [University of Maryland Exerci
 
 The exercise names four responsibilities: read wheel encoders and publish odometry; receive velocity commands and drive motors; provide teleoperation; estimate pose from odometry and an IMU. It asks for node boxes, named topic arrows, message types where possible, publisher/subscriber and flow labels, plus a short explanation of why modularity helps.
 
-## My handwritten edge labels
+## My handwritten graph, transcribed accurately
 
-The original sketch labels these two edges:
+The arrow directions in the sketch are:
+
+- **A → {B, D}**
+- **B → C**
+- **D → C**
+
+The edge labels are:
 
 - **A → B:** `nav_msgs/msg/low_level`
 - **A → D:** `nav_msgs/msg/odometry`
+- **B → C:** `geometry_msgs/msg/Twist`
+- **D → C:** no message label shown
 
-My earlier review transcribed A → B incorrectly as odometry. This section keeps your actual label separate from the recommended graph below.
+```mermaid
+flowchart TB
+    A["A · encoder reader / odometry publisher"]
+    B["B · velocity receiver / motor command"]
+    D["D · pose estimator"]
+    C["C · teleoperation"]
+
+    A -->|"nav_msgs/msg/low_level"| B
+    A -->|"nav_msgs/msg/odometry"| D
+    B -->|"geometry_msgs/msg/Twist"| C
+    D -->|"unlabeled in sketch"| C
+```
+
+The assessment below compares this graph with the responsibilities written beside the nodes.
 
 ## Assessment of my A–D sketch
 
@@ -44,7 +65,7 @@ The direction also conflicts with the exercise's responsibilities: A reads wheel
 
 ### B → C: `geometry_msgs/Twist`
 
-**Assessment:** The direction is reversed, and the ROS 2 type spelling is incomplete. A teleop node creates the command; the base controller receives it.
+**Assessment:** This records your B → C arrow. The ROS 2 type is written canonically as `geometry_msgs/msg/Twist`, but its direction conflicts with the stated node roles: C is the teleoperation interface that creates the velocity command, while B receives velocity commands.
 
 **Revise:** Reverse to C → B and write `/cmd_vel · geometry_msgs/msg/Twist` (or use `TwistStamped` only if the chosen controller expects it). Classify it as command-like.
 
@@ -97,26 +118,15 @@ The last arrow is an explicit design choice because the exercise names the estim
 
 ## Topic classification
 
-- **`/cmd_vel` — C publishes, B subscribes:** Command-like; repeated while teleoperation is active.
-- **`/odom_raw` — A publishes, D subscribes:** Sensor/state-like; repeated as encoder odometry updates.
-- **`/imu/data` — IMU source publishes, D subscribes:** Sensor-like; repeated at the IMU rate.
-- **Estimated pose — D publishes, chosen pose consumer subscribes:** Sensor/state-like; repeated as the estimate updates.
-
-The controller-to-motor and encoder-to-A paths are hardware interfaces in this four-node sketch, not ROS topic arrows. If you decide to model a motor driver as its own ROS node, add that node and name the topic or service you intend it to use.
+`/cmd_vel` from C to B is a repeating command stream. `/odom_raw` from A to D, `/imu/data` from the IMU to D, and D's estimated pose are repeating sensor/state streams. The controller-to-motor and encoder-to-A paths are hardware interfaces, not ROS topics; add a motor-driver node only if you also define its ROS interface.
 
 ## Finish the written deliverables
 
-For the graph, ensure every topic has a name, message type when known, arrow direction, publisher, subscriber, and flow classification. For the 4–6 sentence paragraph, explain in your own words:
-
-1. How separate nodes let you inspect a fault at the teleop, controller, odometry, or estimator boundary.
-2. How replacing teleoperation with Nav2 can preserve the controller's command interface.
-3. How a simulated base can replace real hardware behind the controller interface.
-4. What must remain compatible when swapping a node: topic names, message types, and expected behavior.
+Complete the required 4–6 sentence explanation: cover fault isolation between nodes, replacing teleoperation with Nav2 at the same command interface, swapping simulated and real hardware behind the controller interface, and keeping topic/type/behavior contracts compatible.
 
 ## Questions to answer before calling the diagram complete
 
-1. Why does the command arrow begin at C rather than B?
-2. Which exact nodes publish and subscribe to `/odom_raw`?
-3. What additional input must reach D for its stated function to be possible?
-4. Does C really display pose feedback, or did I draw D → C only to connect the boxes?
-5. Which arrows are ROS topics, and which cross a hardware interface?
+1. Given the node roles, who should publish velocity commands and who should receive them?
+2. Which inputs must reach D, and what pose estimate should D publish?
+3. Does C display pose feedback, or should D's output go to another consumer?
+4. Which arrows are ROS topics, and which cross a hardware interface?
