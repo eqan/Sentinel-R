@@ -233,9 +233,11 @@ def render_progress(github_login, checks, updated_at, indices, chapters):
         [
             START_MARKER,
             f"**Sentinel-R implementation:** `{bar}` **{completed}/{total} milestones complete ({percent}%)**",
+            "",
             f"**Field Guide chapters:** `{chapter_bar}` **{completed_chapters}/{chapter_total} chapter checkpoints complete ({chapter_percent}%)**",
             "",
             current_stage,
+            "",
             current_chapter,
             "",
             "### Sentinel-R milestones",
