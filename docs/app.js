@@ -4,6 +4,7 @@ const fallbackTheme = 'light';
 let lessons = [];
 let diagramData = {};
 let projectModules = [];
+let noteIndex = { notes: [] };
 let sceneController = null;
 let activeDrive = null;
 let activeViewpoint = null;
@@ -142,6 +143,12 @@ function linkMarkup(resources, chapterIndex) {
   ).join('');
 }
 
+function exerciseNoteSlot(exerciseId) {
+  return exerciseId
+    ? '<div class="exercise-note-slot" data-exercise-id="' + escapeHTML(exerciseId) + '"></div>'
+    : '';
+}
+
 function preparationStepMarkup(item, chapterIndex, itemIndex) {
   const firstPassQuestions = (item.firstPassQuestions || []).map((question) =>
     '<li>' + escapeHTML(question) + '</li>'
@@ -162,7 +169,7 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     'Mark “' + resource.label + '” complete') + '<span class="resource-kind">' + escapeHTML(resource.kind) + '</span><div><a href="' +
     escapeHTML(resource.url) + '" target="_blank" rel="noopener noreferrer">' +
     escapeHTML(resource.label) + ' ' + uiIcon('external') + '</a><p>' +
-    escapeHTML(resource.purpose) + '</p></div></li>'
+    escapeHTML(resource.purpose) + '</p>' + exerciseNoteSlot(resource.exerciseId) + '</div></li>'
   ).join('');
   const implementationReferences = (item.implementationReferences || []).map(([label, url], referenceIndex) =>
     trackedLink('c' + chapterIndex + '-s' + itemIndex + '-impl-' + referenceIndex, label, url)
@@ -194,7 +201,8 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     '<aside class="prep-exercise first-pass"><span class="prep-detail-title">First pass · sketch before studying</span><p>' +
     escapeHTML(item.firstPass) + '</p><p class="exercise-guidance">If you get stuck, use these questions to explore different angles. They are prompts, not expected answers.</p><ul class="first-pass-questions">' +
     firstPassQuestions + '</ul><p class="exercise-guidance">Mark your guesses and unknowns, then note questions to investigate in the study material below.</p>' +
-    progressTask('c' + chapterIndex + '-s' + itemIndex + '-first', 'I made a rough first pass and noted my questions') + '</aside>' +
+    progressTask('c' + chapterIndex + '-s' + itemIndex + '-first', 'I made a rough first pass and noted my questions') +
+    exerciseNoteSlot(item.firstPassExerciseId) + '</aside>' +
     '<section class="prep-detail"><span class="prep-detail-title">Why learn this now?</span><p>' +
     escapeHTML(item.why) + '</p></section>' +
     '<section class="prep-detail"><span class="prep-detail-title">Build the concept first</span><p>' +
@@ -742,6 +750,35 @@ function setSyncStatus(message) {
   }
 }
 
+function githubUsername() {
+  if (!syncUser) return '';
+  const identity = syncUser.identities?.find((item) => item.provider === 'github')?.identity_data;
+  return String(syncUser.user_metadata?.user_name || syncUser.user_metadata?.preferred_username ||
+    identity?.user_name || identity?.preferred_username || identity?.login || '').toLowerCase();
+}
+
+function renderExerciseNotes() {
+  const username = githubUsername();
+  $$('.exercise-note-slot').forEach((slot) => {
+    const notes = (noteIndex.notes || []).filter((note) =>
+      note.exerciseId === slot.dataset.exerciseId && String(note.owner || '').toLowerCase() === username
+    );
+    if (!notes.length) {
+      slot.innerHTML = '';
+      return;
+    }
+    const items = notes.map((note) => {
+      const markdownUrl = 'https://github.com/eqan/Sentinel-R/blob/main/' + note.path.split('/').map(encodeURIComponent).join('/');
+      const pdfLink = note.pdf
+        ? ' · <a href="https://github.com/eqan/Sentinel-R/blob/main/' + note.pdf.split('/').map(encodeURIComponent).join('/') + '" target="_blank" rel="noopener noreferrer">PDF</a>'
+        : '';
+      return '<li><a href="' + escapeHTML(markdownUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        escapeHTML(note.title) + '</a>' + pdfLink + '</li>';
+    }).join('');
+    slot.innerHTML = '<details class="exercise-notes"><summary>My notes (' + notes.length + ')</summary><ul>' + items + '</ul></details>';
+  });
+}
+
 function updateSyncControls() {
   const button = $('#syncButton');
   const signOut = $('#syncSignOut');
@@ -916,6 +953,7 @@ function initializeCloudSync() {
       syncUser = nextUser;
     }
     updateSyncControls();
+    renderExerciseNotes();
     if (syncUser) window.setTimeout(() => { void syncProgressFromCloud(syncUser); }, 0);
   });
   window.addEventListener('focus', () => {
@@ -1165,11 +1203,12 @@ function animate(timestamp) {
 
 async function startBook() {
   try {
-    const [contentResponse, diagramsResponse] = await Promise.all([
-      fetch('./data/guide.json'), fetch('./data/diagrams.json')
+    const [contentResponse, diagramsResponse, notesResponse] = await Promise.all([
+      fetch('./data/guide.json'), fetch('./data/diagrams.json'), fetch('./data/notes-index.json')
     ]);
     if (!contentResponse.ok || !diagramsResponse.ok) throw new Error('Could not load the guide manifest or diagram data.');
     const guide = await contentResponse.json();
+    noteIndex = notesResponse.ok ? await notesResponse.json() : { notes: [] };
     projectModules = guide.projectModules || [];
     const diagramFile = await diagramsResponse.json();
     const chapterResponses = await Promise.all(guide.chapterFiles.map((file) => fetch('./data/' + file)));

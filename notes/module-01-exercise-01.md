@@ -1,3 +1,15 @@
+---
+{
+  "id": "ch01-ex1-first-pass",
+  "title": "Module 1 · Exercise 1: First-pass system sketch",
+  "owner": "eqan",
+  "exerciseId": "ch01-s01-mental-model",
+  "chapter": "01",
+  "pass": "first-pass",
+  "created": "2026-12-07"
+}
+---
+
 # Module 1 · Exercise 1: First-pass system sketch
 
 These are the original rough notes, recorded before the ROS 2 lessons. Keep them as the first pass; add revisions separately so the learning progress stays visible.

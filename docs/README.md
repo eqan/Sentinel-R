@@ -85,6 +85,33 @@ secret store; the workflow does not write it to repository files or logs.
 See Supabase's [API key guide](https://supabase.com/docs/guides/getting-started/api-keys)
 for the current secret-key format and handling requirements.
 
+## Add exercise notes
+
+Create notes with the helper so each Markdown file has standard JSON front
+matter and an exercise ID, and the guide's note index stays in sync:
+
+~~~sh
+python3 scripts/note_tool.py add \
+  --chapter 01 \
+  --exercise umd-enpm702-exercise-01-conceptual-ros2-graph \
+  --title 'My review of the Maryland ROS 2 graph exercise' \
+  --owner eqan \
+  --pass review
+~~~
+
+The helper creates a file under `notes/` and rebuilds
+`docs/data/notes-index.json`. Use `python3 scripts/note_tool.py index` to
+validate existing note metadata and rebuild the index after manual edits. Link
+a note to a first-pass exercise with `firstPassExerciseId` in its chapter JSON,
+or to a linked course exercise with `exerciseId` on that resource. The site
+shows a collapsed **My notes** disclosure only after the matching GitHub user
+signs in.
+
+The account check controls what the guide displays; it does not make files
+private. This repository is public, so Markdown and PDF notes under `notes/`
+can be opened by anyone with their GitHub link. Do not put sensitive material
+there.
+
 ## Edit the book
 
 - Edit one chapter at a time in data/chapters/NN-slug.json. Keep the `id` and

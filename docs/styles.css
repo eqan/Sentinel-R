@@ -227,6 +227,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .prep-learning-resources { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .prep-learning-resources li { display: grid; grid-template-columns: 17px 58px minmax(0,1fr); gap: 5px; align-items: start; }
 .resource-kind { padding-top: 2px; color: var(--orange); font: 8px 'DM Mono',monospace; text-transform: uppercase; }
+.exercise-note-slot:empty { display: none; }
+.exercise-notes { margin-top: 7px; border: 1px solid var(--line); border-radius: 3px; padding: 5px 7px; background: color-mix(in srgb,var(--panel) 84%,var(--lime)); }
+.exercise-notes summary { color: var(--green); cursor: pointer; font: 9px 'DM Mono',monospace; }
+.exercise-notes ul { margin: 6px 0 2px; padding-left: 16px; }
+.exercise-notes li { margin: 4px 0; color: var(--muted); font-size: 9px; }
+.exercise-notes a { color: var(--green); text-underline-offset: 2px; }
+.first-pass .exercise-note-slot { margin-top: 8px; }
 .tracked-link { display: inline-flex; align-items: center; gap: 5px; }
 .tracked-link .progress-check { width: 14px; height: 14px; flex-basis: 14px; }
 .prep-course-line { margin: 0 0 4px !important; }

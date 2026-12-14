@@ -1,3 +1,15 @@
+---
+{
+  "id": "ch01-s02-q01-first-pass",
+  "title": "Module 1 · Part 2 · Question 1: First-pass sketch",
+  "owner": "eqan",
+  "exerciseId": "ch01-s02-message-patterns",
+  "chapter": "01",
+  "pass": "first-pass",
+  "created": "2026-12-13"
+}
+---
+
 # Module 01 · Part 02 · Question 01: Message-pattern sketch
 
 **Pass:** First pass, before studying Chapter 01's message-pattern material.

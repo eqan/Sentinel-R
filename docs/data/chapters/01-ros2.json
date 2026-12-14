@@ -59,6 +59,7 @@
     "steps": [
       {
         "topic": "Build a mental model of the ROS graph",
+        "firstPassExerciseId": "ch01-s01-mental-model",
         "course": "Robots in Motion v2 · Level 1 lessons 1.1–1.7",
         "courseUrl": "https://www.ros2lab.com/course.html",
         "why": "A robot is a cooperating system. Start by understanding what each part knows and exchanges so the design stays explainable as packages grow.",
@@ -126,6 +127,7 @@
       },
       {
         "topic": "Understand message patterns and application structure",
+        "firstPassExerciseId": "ch01-s02-message-patterns",
         "course": "Level 1 lessons 1.8–1.17: topics, services, interfaces, parameters and launch",
         "courseUrl": "https://www.ros2lab.com/course.html",
         "why": "Choose an interface because its timing and ownership fit the task, not because an API sample happened to use it.",
@@ -168,6 +170,7 @@
           },
           {
             "kind": "LAB",
+            "exerciseId": "umd-enpm702-exercise-01-conceptual-ros2-graph",
             "label": "University of Maryland · Exercise 1: Conceptual ROS 2 Graph",
             "url": "https://enpm702-fall-2025-ros.readthedocs.io/en/latest/lecture10/exercises.html#exercise-1-conceptual-ros-2-graph-nodes-topics-messages",
             "purpose": "Complete the existing mobile-robot exercise: draw nodes and named topic arrows, label message types, and identify publishers and subscribers. Then compare those system boundaries with Sentinel-R. This exercise is conceptual and does not require its later Humble setup steps."

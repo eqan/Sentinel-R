@@ -1,3 +1,15 @@
+---
+{
+  "id": "ch01-ex1-second-pass-review",
+  "title": "Module 1 · Exercise 1: Second-pass review",
+  "owner": "eqan",
+  "exerciseId": "ch01-s01-mental-model",
+  "chapter": "01",
+  "pass": "second-pass",
+  "created": "2026-12-10"
+}
+---
+
 # Module 1 · Exercise 1: Second-pass review
 
 This note reviews the written feedback about the diagram and gives a reference model to compare against. It is a guide, not the only acceptable design. The original first-pass notes remain in [module-01-exercise-01.md](module-01-exercise-01.md).
