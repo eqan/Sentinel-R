@@ -169,7 +169,7 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     'Mark “' + resource.label + '” complete') + '<span class="resource-kind">' + escapeHTML(resource.kind) + '</span><div><a href="' +
     escapeHTML(resource.url) + '" target="_blank" rel="noopener noreferrer">' +
     escapeHTML(resource.label) + ' ' + uiIcon('external') + '</a><p>' +
-    escapeHTML(resource.purpose) + '</p>' + exerciseNoteSlot(resource.exerciseId) + '</div></li>'
+    escapeHTML(resource.purpose) + '</p></div>' + exerciseNoteSlot(resource.exerciseId) + '</li>'
   ).join('');
   const implementationReferences = (item.implementationReferences || []).map(([label, url], referenceIndex) =>
     trackedLink('c' + chapterIndex + '-s' + itemIndex + '-impl-' + referenceIndex, label, url)
