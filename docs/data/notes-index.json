@@ -43,6 +43,16 @@
       "pass": "review",
       "created": "2026-12-14",
       "path": "notes/ch01-umd-exercise-01-conceptual-ros2-graph.md"
+    },
+    {
+      "id": "ch01-umd-exercise-01-handwritten-graph-review",
+      "title": "Maryland Exercise 1 · Handwritten graph review",
+      "owner": "eqan",
+      "exerciseId": "umd-enpm702-exercise-01-conceptual-ros2-graph",
+      "chapter": "01",
+      "pass": "review",
+      "created": "2026-12-15",
+      "path": "notes/ch01-umd-exercise-01-handwritten-graph-review.md"
     }
   ]
 }
