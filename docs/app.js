@@ -10,6 +10,7 @@ let activeViewpoint = null;
 let syncClient = null;
 let syncUser = null;
 let accountProgress = null;
+let accountProgressSyncedFor = null;
 let cloudWriteQueue = Promise.resolve();
 let cloudWritesPending = 0;
 let lastSyncedUserId = null;
@@ -81,12 +82,24 @@ function saveState(update) {
       checks: state.checks || {},
       checkTimestamps: state.checkTimestamps || {}
     };
-    delete storedState.checks;
-    delete storedState.checkTimestamps;
-    delete storedState.cloudOwner;
+    if (accountProgressSyncedFor === syncUser.id) {
+      delete storedState.checks;
+      delete storedState.checkTimestamps;
+      delete storedState.cloudOwner;
+    }
   }
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(storedState)); } catch { /* Storage may be disabled. */ }
   return state;
+}
+
+function clearLocalProgress() {
+  try {
+    const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    delete state.checks;
+    delete state.checkTimestamps;
+    delete state.cloudOwner;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch { /* Storage may be unavailable. */ }
 }
 
 function leaveCloudAccount() {
@@ -96,6 +109,7 @@ function leaveCloudAccount() {
   const previousUserId = syncUser?.id || '';
   syncUser = null;
   accountProgress = null;
+  accountProgressSyncedFor = null;
   lastSyncedUserId = null;
   if (savedProgress) {
     saveState({
@@ -797,6 +811,8 @@ async function writeCloudProgress(user = syncUser) {
         updated_at: new Date().toISOString()
       }, { onConflict: 'user_id' });
       if (error) throw error;
+      accountProgressSyncedFor = user.id;
+      clearLocalProgress();
       refreshProgressCheckboxes();
       if (cloudWritesPending === 1) setSyncStatus('Progress synced directly to Supabase just now.');
       return true;
@@ -896,6 +912,7 @@ function initializeCloudSync() {
       leaveCloudAccount();
     } else {
       if (accountProgress && accountProgress.userId !== nextUser.id) accountProgress = null;
+      if (accountProgressSyncedFor && accountProgressSyncedFor !== nextUser.id) accountProgressSyncedFor = null;
       syncUser = nextUser;
     }
     updateSyncControls();

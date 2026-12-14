@@ -23,15 +23,16 @@ the page from fetching its JSON data files when opened directly as file://.
 
 The checkboxes update the page immediately. When signed in, each change is sent
 directly to Supabase and merged with the account's latest saved checkboxes.
-Signed-in progress is held in memory and in the account row, not persisted in
-browser storage. On first sign-in, any older browser-saved progress is merged
-once; while signed out, progress is saved in that browser. To sync between
-devices, the guide uses Supabase Auth with GitHub sign-in and a per-user
-Postgres row protected by row-level security. The synced record contains
-checkbox states and timestamps, not notes, answers, or uploaded evidence. A plain GitHub Pages site
-cannot safely commit to its own repository from a browser: that would require
-exposing a repository write token to every visitor. The Supabase browser key is
-a publishable key; never put a Supabase secret or service-role key in the website.
+After a successful account write, signed-in progress is held in memory and in
+the account row, not persisted in browser storage. Older browser-saved progress
+is merged on first sign-in and kept until that write succeeds; while signed out,
+progress is saved in that browser. To sync between devices, the guide uses
+Supabase Auth with GitHub sign-in and a per-user Postgres row protected by
+row-level security. The synced record contains checkbox states and timestamps,
+not notes, answers, or uploaded evidence. A plain GitHub Pages site cannot
+safely commit to its own repository from a browser: that would require exposing
+a repository write token to every visitor. The Supabase browser key is a
+publishable key; never put a Supabase secret or service-role key in the website.
 
 To enable cloud sync for this guide:
 
