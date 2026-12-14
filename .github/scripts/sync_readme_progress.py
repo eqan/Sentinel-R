@@ -136,6 +136,50 @@ def chapter_indices(chapter_files):
     return indices
 
 
+def chapter_check_ids(chapter_index, chapter):
+    prefix = f"c{chapter_index}"
+    check_ids = []
+
+    for resource_index, _resource in enumerate(chapter.get("resources", [])):
+        check_ids.append(f"{prefix}-further-{resource_index}")
+
+    preparation = chapter.get("preparation") or {}
+    for step_index, step in enumerate(preparation.get("steps", [])):
+        step_prefix = f"{prefix}-s{step_index}"
+        check_ids.extend(
+            [
+                f"{step_prefix}-first",
+                f"{step_prefix}-course",
+                f"{step_prefix}-understood",
+                f"{step_prefix}-hand",
+            ]
+        )
+        for topic_index, topic in enumerate(step.get("mathTopics", [])):
+            check_ids.append(f"{step_prefix}-math-{topic_index}")
+            for resource_index, _resource in enumerate(topic.get("resources", [])):
+                check_ids.append(
+                    f"{step_prefix}-math-{topic_index}-r{resource_index}"
+                )
+        for resource_index, _resource in enumerate(step.get("learningResources", [])):
+            check_ids.append(f"{step_prefix}-learn-{resource_index}")
+        for reference_index, _reference in enumerate(
+            step.get("implementationReferences", [])
+        ):
+            check_ids.append(f"{step_prefix}-impl-{reference_index}")
+
+    for step_index, _step in enumerate(chapter.get("steps", [])):
+        check_ids.append(f"{prefix}-build-{step_index}")
+    for evidence_index, _item in enumerate(chapter.get("evidence", [])):
+        check_ids.append(f"{prefix}-evidence-{evidence_index}")
+    for reading_index, _reading in enumerate(chapter.get("extraReadings", [])):
+        check_ids.append(f"{prefix}-extra-{reading_index}")
+
+    check_ids.append(f"{prefix}-checkpoint")
+    if chapter.get("quiz"):
+        check_ids.append(f"{prefix}-quiz")
+    return check_ids
+
+
 def chapter_progress(chapter_files, checks):
     chapters = []
     for index, relative_path in enumerate(chapter_files):
@@ -148,12 +192,16 @@ def chapter_progress(chapter_files, checks):
         title = chapter.get("title")
         if not isinstance(chapter_id, str) or not isinstance(title, str):
             raise RuntimeError(f"Chapter data for {relative_path} has no valid id or title.")
+        check_ids = chapter_check_ids(index, chapter)
+        completed = sum(checks.get(check_id) is True for check_id in check_ids)
         chapters.append(
-            (
-                chapter_id,
-                title,
-                checks.get(f"c{index}-checkpoint") is True,
-            )
+            {
+                "id": chapter_id,
+                "title": title,
+                "completed": completed,
+                "total": len(check_ids),
+                "checkpoint_complete": checks.get(f"c{index}-checkpoint") is True,
+            }
         )
     if not chapters:
         raise RuntimeError("guide.json has no chapter files to report.")
@@ -194,15 +242,17 @@ def render_progress(github_login, checks, updated_at, indices, chapters):
     else:
         current_stage = "**Current stage:** All eight implementation milestones are complete."
 
-    completed_chapters = sum(complete for _number, _title, complete in chapters)
+    completed_chapters = sum(
+        chapter["checkpoint_complete"] for chapter in chapters
+    )
     chapter_total = len(chapters)
     chapter_percent = round(completed_chapters / chapter_total * 100)
     chapter_filled = round(completed_chapters / chapter_total * 10)
     chapter_bar = "█" * chapter_filled + "░" * (10 - chapter_filled)
     next_chapter = next(
-        (number, title)
-        for number, title, complete in chapters
-        if not complete
+        (chapter["id"], chapter["title"])
+        for chapter in chapters
+        if not chapter["checkpoint_complete"]
     ) if completed_chapters < chapter_total else None
     if next_chapter:
         current_chapter = f"**Current chapter:** Chapter {next_chapter[0]} — {next_chapter[1]}."
@@ -220,14 +270,23 @@ def render_progress(github_login, checks, updated_at, indices, chapters):
         milestone_rows.append(f"| Milestone {number} · {title} | {status} |")
 
     chapter_rows = []
-    for number, title, complete in chapters:
-        if complete:
-            status = "✅ Complete"
+    for chapter in chapters:
+        number = chapter["id"]
+        title = chapter["title"]
+        completed_items = chapter["completed"]
+        item_total = chapter["total"]
+        item_percent = round(completed_items / item_total * 100) if item_total else 0
+        if chapter["checkpoint_complete"]:
+            status = "✅ Checkpoint complete"
+        elif completed_items:
+            status = "▶ In progress"
         elif next_chapter and number == next_chapter[0]:
             status = "▶ Current"
         else:
-            status = "◯ Planned"
-        chapter_rows.append(f"| Chapter {number} · {title} | {status} |")
+            status = "◯ Not started"
+        chapter_rows.append(
+            f"| Chapter {number} · {title} | {completed_items}/{item_total} ({item_percent}%) | {status} |"
+        )
 
     return "\n".join(
         [
@@ -249,12 +308,12 @@ def render_progress(github_login, checks, updated_at, indices, chapters):
             "",
             "### Field Guide chapters",
             "",
-            "| Chapter checkpoint | Status |",
-            "| --- | --- |",
+            "| Chapter | Checklist progress | Status |",
+            "| --- | ---: | --- |",
             *chapter_rows,
             "",
             f"Progress synced from the field-guide GitHub account `@{github_login}` · {format_updated_date(updated_at)}.",
-            "Chapter and milestone status comes from build-checkpoint checkboxes; individual lesson, exercise and resource checkmarks remain private.",
+            "Chapter counts include saved study, course, build and evidence checkboxes. Individual checkmarks and quiz answers are not published.",
             END_MARKER,
         ]
     )

@@ -57,12 +57,12 @@ documented in its [database security guide](https://supabase.com/docs/guides/dat
 
 ## Sync chapter progress to the repository README
 
-The `Sync README progress` GitHub Actions workflow reads the build-checkpoint
-checkboxes for the repository owner's GitHub-linked Supabase account and
-updates both chapter-by-chapter completion and the related Sentinel-R
-milestones in the root README. It runs every six hours and can also be started
-from the repository's **Actions** tab. It publishes checkpoint statuses only;
-individual lesson, exercise and resource checkmarks remain private.
+The `Sync README progress` GitHub Actions workflow reads saved checkboxes for
+the repository owner's GitHub-linked Supabase account and updates each
+chapter's completed/available checklist count, chapter checkpoint status and
+related Sentinel-R milestones in the root README. It runs every six hours and
+can also be started from the repository's **Actions** tab. The README publishes
+aggregate counts, not individual checkmarks or quiz answers.
 
 Because row-level security prevents the public browser key from reading an
 account's record, add a Supabase **secret API key** (starts with `sb_secret_`)
