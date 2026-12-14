@@ -41,24 +41,12 @@
       "https://docs.nav2.org/getting_started/index.html"
     ],
     [
-      "SLAM in ROS2 · beginner Medium explainer",
-      "https://medium.com/@sadhanasharma0026/slam-in-ros2-7a4b5207628f"
-    ],
-    [
       "Nav2 Jazzy autonomous navigation video",
       "https://www.youtube.com/watch?v=YzTMROP4qos"
     ],
     [
       "SLAM mapping · Jazzy video",
       "https://www.youtube.com/watch?v=TL_UyEli0FE"
-    ],
-    [
-      "SLAM overview video by Cyrill Stachniss",
-      "https://www.youtube.com/watch?v=0I30M6yTklo"
-    ],
-    [
-      "Mobile robotics training",
-      "https://www.ipb.uni-bonn.de/online-training-robotics/index.html"
     ]
   ],
   "quiz": {
@@ -101,14 +89,14 @@
             "resources": [
               {
                 "kind": "PRACTICE",
-                "label": "Khan Academy · conditional probability",
-                "url": "https://www.khanacademy.org/math/statistics-probability/probability-library/e",
-                "purpose": "Refresh how evidence changes a probability. Imagine successive laser observations as evidence about whether a map cell is free or occupied; a single reading is not certainty."
+                "label": "Khan Academy · calculate conditional probability (practice)",
+                "url": "https://www.khanacademy.org/e/calculating-conditional-probability",
+                "purpose": "Practice updating the probability of a map-cell state after conditioning on a sensor observation."
               },
               {
                 "kind": "WATCH",
                 "label": "Cyrill Stachniss · occupancy grids, 5-minute lesson",
-                "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
+                "url": "https://www.youtube.com/watch?v=8ckhPViqneg",
                 "purpose": "Watch “Occupancy Grid – 5 Minutes” to see how sensor evidence updates a probability for each map cell."
               }
             ]
@@ -119,9 +107,9 @@
             "resources": [
               {
                 "kind": "WATCH",
-                "label": "Cyrill Stachniss · localization and SLAM lessons",
-                "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
-                "purpose": "Start with “Localization – 5 Minutes,” then “SLAM – 5 Minutes”; identify the robot pose and map as coupled unknowns."
+                "label": "Cyrill Stachniss · localization in 5 minutes",
+                "url": "https://www.youtube.com/watch?v=TLe4otkRAts",
+                "purpose": "Watch the localization overview and identify the pose estimate, map and sensor measurements in the estimation problem."
               }
             ]
           }
@@ -134,22 +122,10 @@
             "purpose": "Watch this five-minute SLAM overview first, then continue with the detailed mapping lectures on the official training page."
           },
           {
-            "kind": "READ",
-            "label": "Cyrill Stachniss · online mobile robotics lectures",
-            "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
-            "purpose": "On this page, follow Occupancy Grid (five-minute overview, then lecture) → Bayes Filter → Introduction to SLAM. Draw what each observation changes."
-          },
-          {
             "kind": "ARTICLE",
             "label": "Medium · SLAM in ROS 2, beginner overview",
             "url": "https://medium.com/@sadhanasharma0026/slam-in-ros2-7a4b5207628f",
             "purpose": "Read this project narrative for the checkpoint; identify the physical/modeling decision being made and why."
-          },
-          {
-            "kind": "WATCH",
-            "label": "3Blue1Brown · Bayes theorem, visually",
-            "url": "https://www.youtube.com/watch?v=HZGCoVF3YvM",
-            "purpose": "Watch the linked Bayes theorem visual; identify prior, evidence and posterior, then connect the update to information gain."
           }
         ],
         "implementationReferences": [],
@@ -215,15 +191,9 @@
         "learningResources": [
           {
             "kind": "WATCH",
-            "label": "Cyrill Stachniss · A* motion planning lecture",
-            "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
-            "purpose": "Find Robot Motion Planning using A*; trace g, h and f on the same grid as the pencil exercise."
-          },
-          {
-            "kind": "LECTURE",
-            "label": "Prof. Olivier Kermorgant · mobile robot localization/planning/control teaching page",
-            "url": "https://pagesperso.ls2n.fr/~kermorgant-o/teaching.html",
-            "purpose": "Open the Mobile Robots section/slides; focus on motion constraints, planning and control diagrams."
+            "label": "Cyrill Stachniss · robot motion planning with A*",
+            "url": "https://www.youtube.com/watch?v=HR1TNa8Lp7w",
+            "purpose": "Follow how A* expands graph nodes using path cost plus heuristic, then relate that search to a grid costmap."
           },
           {
             "kind": "WATCH",

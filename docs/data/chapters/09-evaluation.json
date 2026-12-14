@@ -35,20 +35,7 @@
     "Generate a report with target locations, evidence snapshots, confidence, trajectory and inspection status."
   ],
   "done": "A reader can reproduce at least one comparison and tell from your report where the robot succeeded, failed and lacked enough evidence.",
-  "resources": [
-    [
-      "ROS 2 Jazzy rosbag tutorial",
-      "https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data.html"
-    ],
-    [
-      "Nav2 concepts and metrics context",
-      "https://docs.nav2.org/getting_started/index.html"
-    ],
-    [
-      "Modern Robotics: mobile robots",
-      "https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-1-wheeled-mobile-robots/"
-    ]
-  ],
+  "resources": [],
   "quiz": {
     "question": "What is the strongest way to claim that a controller change improved navigation?",
     "options": [
@@ -77,9 +64,9 @@
             "resources": [
               {
                 "kind": "PRACTICE",
-                "label": "Khan Academy · residual plots",
-                "url": "https://www.khanacademy.org/e/residual-plots",
-                "purpose": "Calculate observed-minus-predicted error and inspect whether a residual pattern reveals a model error or sensor bias."
+                "label": "Khan Academy · introduction to residuals and least-squares regression",
+                "url": "https://www.khanacademy.org/math/ap-statistics/bivariate-data-ap/xfb5d8e68%3Aresiduals/v/regression-residual-intro",
+                "purpose": "Calculate observed-minus-predicted residuals before summarizing their size with RMSE."
               }
             ]
           },
@@ -108,14 +95,7 @@
             ]
           }
         ],
-        "learningResources": [
-          {
-            "kind": "READ",
-            "label": "Robots in Motion v2 · full course syllabus",
-            "url": "https://www.ros2lab.com/course.html",
-            "purpose": "Read the lesson names and learning outcome for this level; use them to connect the theory to the hands-on check."
-          }
-        ],
+        "learningResources": [],
         "implementationReferences": [
           [
             "ROS 2 Jazzy · rosbag record and playback",
@@ -184,21 +164,9 @@
         "learningResources": [
           {
             "kind": "READ",
-            "label": "Modern Robotics · mobile robot kinematics and odometry",
-            "url": "https://modernrobotics.northwestern.edu/chapters/chapter13/",
-            "purpose": "Study Modern Robotics 13.1 on wheeled mobile robots; follow the wheel constraint and odometry derivation before the controller."
-          },
-          {
-            "kind": "READ",
-            "label": "Cyrill Stachniss · mobile robotics and mapping lectures",
-            "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
-            "purpose": "Use the odometry/mapping lectures to understand how wheel motion becomes a trajectory estimate; StatQuest is the separate statistics primer for this chapter."
-          },
-          {
-            "kind": "WATCH",
-            "label": "StatQuest · mean, variance and standard deviation",
-            "url": "https://www.youtube.com/watch?v=SzZ6GpcfoQY",
-            "purpose": "Watch the mean/variance explanation, then calculate a small sensor sample by hand."
+            "label": "Modern Robotics · Chapter 13.4: Odometry",
+            "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-4-odometry/",
+            "purpose": "Trace wheel increments through the chassis-motion estimate, integration and frame update; connect this derivation to the evaluation signals recorded in a run."
           }
         ],
         "implementationReferences": [

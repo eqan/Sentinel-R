@@ -37,24 +37,8 @@
   "done": "The same robot model appears in RViz and Gazebo, its wheels rotate around the intended axes, the sensor frames are placed where measured, and it spawns without visibly sinking or floating.",
   "resources": [
     [
-      "ROS 2 Jazzy URDF tutorials",
-      "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/URDF/URDF-Main.html"
-    ],
-    [
-      "Gazebo Harmonic tutorials",
-      "https://gazebosim.org/docs/harmonic/tutorials/"
-    ],
-    [
-      "Jazzy mobile robot build series · Part 1 (Medium)",
-      "https://medium.com/@affan905/building-a-robot-in-ros-2-from-scratch-part-1-the-chassis-the-wheels-and-a-fight-with-gazebo-2c859b03a119"
-    ],
-    [
       "Jazzy mobile robot in Gazebo video",
       "https://www.youtube.com/watch?v=campHHAPtyg"
-    ],
-    [
-      "Gazebo Harmonic · ROS 2 integration",
-      "https://gazebosim.org/docs/harmonic/ros2_integration/"
     ]
   ],
   "quiz": {
@@ -97,8 +81,8 @@
             "resources": [
               {
                 "kind": "PRACTICE",
-                "label": "Khan Academy · Trigonometry",
-                "url": "https://www.khanacademy.org/math/trigonometry",
+                "label": "Khan Academy · unit circle and radians",
+                "url": "https://www.khanacademy.org/math/trigonometry/v/unit-circle-definition-of-trig-functions-1",
                 "purpose": "Refresh radians, the unit circle, sine and cosine. Practice converting a joint angle and resolving a length into x/y offsets before editing URDF origins."
               }
             ]
@@ -125,15 +109,9 @@
           },
           {
             "kind": "WATCH",
-            "label": "3Blue1Brown · visual linear algebra playlist",
-            "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
-            "purpose": "Watch early Essence of Linear Algebra episodes on vectors, linear combinations, basis and transformations; redraw a Sentinel-R frame change."
-          },
-          {
-            "kind": "READ",
-            "label": "Khan Academy · unit circle and radians",
-            "url": "https://www.khanacademy.org/math/trigonometry/v/unit-circle-definition-of-trig-functions-1",
-            "purpose": "Work through the unit-circle/radian lesson; use sine and cosine to predict direction in the robot frame."
+            "label": "3Blue1Brown · Vectors, what even are they?",
+            "url": "https://www.youtube.com/watch?v=fNk_zzaMoSs",
+            "purpose": "Build geometric intuition for vectors as quantities with direction and magnitude, then relate a sensor offset to a vector in the robot frame."
           }
         ],
         "implementationReferences": [
@@ -183,7 +161,7 @@
               {
                 "kind": "WATCH + PRACTICE",
                 "label": "Khan Academy · rotational dynamics and inertia",
-                "url": "https://www.khanacademy.org/science/ap-college-physics-1",
+                "url": "https://www.khanacademy.org/science/ap-college-physics-1/xf557a762645cccc5%3Atorque-and-rotational-dynamics/xf557a762645cccc5%3Anewton-s-second-law-in-rotational-form/v/more-on-moment-of-inertia",
                 "purpose": "Focus on Unit 5: rotational kinematics, torque, rotational inertia and τ=Iα. Keep OpenStax beside it for the more detailed moment-of-inertia derivation."
               }
             ]

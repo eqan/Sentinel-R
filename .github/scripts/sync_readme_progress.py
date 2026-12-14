@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync public README milestone totals from the owner's private guide row."""
+"""Sync public README chapter and milestone progress from the owner's guide row."""
 
 import json
 import os
@@ -126,12 +126,38 @@ def fetch_progress(supabase_url, api_key, user_id):
 
 
 def chapter_indices(chapter_files):
+    if len(set(chapter_files)) != len(chapter_files):
+        raise RuntimeError("guide.json contains duplicate chapter file entries.")
     indices = {path: index for index, path in enumerate(chapter_files)}
     required = {path for _title, paths in MILESTONES for path in paths}
     missing = sorted(required - indices.keys())
     if missing:
         raise RuntimeError(f"Milestone mapping references chapters missing from guide.json: {', '.join(missing)}")
     return indices
+
+
+def chapter_progress(chapter_files, checks):
+    chapters = []
+    for index, relative_path in enumerate(chapter_files):
+        chapter_path = ROOT / "docs" / "data" / relative_path
+        try:
+            chapter = json.loads(chapter_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise RuntimeError(f"Could not read chapter data for {relative_path}.") from error
+        chapter_id = chapter.get("id")
+        title = chapter.get("title")
+        if not isinstance(chapter_id, str) or not isinstance(title, str):
+            raise RuntimeError(f"Chapter data for {relative_path} has no valid id or title.")
+        chapters.append(
+            (
+                chapter_id,
+                title,
+                checks.get(f"c{index}-checkpoint") is True,
+            )
+        )
+    if not chapters:
+        raise RuntimeError("guide.json has no chapter files to report.")
+    return chapters
 
 
 def format_updated_date(value):
@@ -146,7 +172,7 @@ def format_updated_date(value):
     return parsed.astimezone(timezone.utc).strftime("%Y-%m-%d UTC")
 
 
-def render_progress(github_login, checks, updated_at, indices):
+def render_progress(github_login, checks, updated_at, indices, chapters):
     statuses = []
     for milestone_number, (title, files) in enumerate(MILESTONES):
         complete = all(
@@ -168,7 +194,22 @@ def render_progress(github_login, checks, updated_at, indices):
     else:
         current_stage = "**Current stage:** All eight implementation milestones are complete."
 
-    rows = []
+    completed_chapters = sum(complete for _number, _title, complete in chapters)
+    chapter_total = len(chapters)
+    chapter_percent = round(completed_chapters / chapter_total * 100)
+    chapter_filled = round(completed_chapters / chapter_total * 10)
+    chapter_bar = "█" * chapter_filled + "░" * (10 - chapter_filled)
+    next_chapter = next(
+        (number, title)
+        for number, title, complete in chapters
+        if not complete
+    ) if completed_chapters < chapter_total else None
+    if next_chapter:
+        current_chapter = f"**Current chapter:** Chapter {next_chapter[0]} — {next_chapter[1]}."
+    else:
+        current_chapter = f"**Current chapter:** All {chapter_total} chapter checkpoints are complete."
+
+    milestone_rows = []
     for number, title, complete in statuses:
         if complete:
             status = "✅ Complete"
@@ -176,22 +217,42 @@ def render_progress(github_login, checks, updated_at, indices):
             status = "▶ Current"
         else:
             status = "◯ Planned"
-        rows.append(f"| Milestone {number} · {title} | {status} |")
+        milestone_rows.append(f"| Milestone {number} · {title} | {status} |")
+
+    chapter_rows = []
+    for number, title, complete in chapters:
+        if complete:
+            status = "✅ Complete"
+        elif next_chapter and number == next_chapter[0]:
+            status = "▶ Current"
+        else:
+            status = "◯ Planned"
+        chapter_rows.append(f"| Chapter {number} · {title} | {status} |")
 
     return "\n".join(
         [
             START_MARKER,
             f"**Sentinel-R implementation:** `{bar}` **{completed}/{total} milestones complete ({percent}%)**",
+            f"**Field Guide chapters:** `{chapter_bar}` **{completed_chapters}/{chapter_total} chapter checkpoints complete ({chapter_percent}%)**",
             "",
             current_stage,
+            current_chapter,
             "",
-            "| Stage | Status |",
+            "### Sentinel-R milestones",
+            "",
+            "| Project milestone | Status |",
             "| --- | --- |",
             "| Foundation · ROS environment, course workspace and development guide | ✅ Complete |",
-            *rows,
+            *milestone_rows,
+            "",
+            "### Field Guide chapters",
+            "",
+            "| Chapter checkpoint | Status |",
+            "| --- | --- |",
+            *chapter_rows,
             "",
             f"Progress synced from the field-guide GitHub account `@{github_login}` · {format_updated_date(updated_at)}.",
-            "Only chapter checkpoint completion is shown; individual lesson, exercise and resource checkmarks remain private.",
+            "Chapter and milestone status comes from build-checkpoint checkboxes; individual lesson, exercise and resource checkmarks remain private.",
             END_MARKER,
         ]
     )
@@ -234,7 +295,8 @@ def main():
 
     user = find_github_user(supabase_url, api_key, github_login)
     checks, updated_at = fetch_progress(supabase_url, api_key, user.get("id", ""))
-    update_readme(render_progress(github_login, checks, updated_at, indices))
+    chapters = chapter_progress(chapter_files, checks)
+    update_readme(render_progress(github_login, checks, updated_at, indices, chapters))
 
 
 if __name__ == "__main__":

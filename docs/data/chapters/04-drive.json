@@ -51,18 +51,6 @@
   "done": "Equal wheel speeds move straight, opposite wheel speeds turn in place, and the interactive model below follows the same equations.",
   "resources": [
     [
-      "Mobile robots, Modern Robotics",
-      "https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-1-wheeled-mobile-robots/"
-    ],
-    [
-      "ros2_control documentation · Jazzy",
-      "https://control.ros.org/jazzy/"
-    ],
-    [
-      "ROS 2 Jazzy: Zero to MoveIt 2 · lesson map",
-      "https://www.ros2lab.com/course.html"
-    ],
-    [
       "ros2_control from scratch · Jazzy video",
       "https://www.youtube.com/watch?v=uaF3Sx1JKzY"
     ]
@@ -95,9 +83,9 @@
             "resources": [
               {
                 "kind": "WATCH + PRACTICE",
-                "label": "Khan Academy · AP/College Physics 1",
-                "url": "https://www.khanacademy.org/science/ap-college-physics-1",
-                "purpose": "In Unit 5, study connecting linear and rotational motion. Derive v=rω with units, then use the wheel radius to interpret encoder angular velocity as rim speed."
+                "label": "OpenStax · rotation angle and angular velocity",
+                "url": "https://openstax.org/books/college-physics-ap-courses-2e/pages/6-1-rotation-angle-and-angular-velocity",
+                "purpose": "Study the derivation v=rω and its wheel example; check the units when converting wheel angular speed to rim speed."
               }
             ]
           },
@@ -119,9 +107,9 @@
             "resources": [
               {
                 "kind": "PRACTICE",
-                "label": "Khan Academy · Trigonometry",
-                "url": "https://www.khanacademy.org/math/trigonometry",
-                "purpose": "Practice resolving a speed vector at heading θ into x and y components. Check the signs in all four quadrants before tracing robot motion."
+                "label": "Khan Academy · unit-circle trigonometric functions",
+                "url": "https://www.khanacademy.org/math/trigonometry/unit-circle-trig-func/Trig-unit-circle",
+                "purpose": "Use the unit circle to resolve body-forward speed into world x/y components at heading θ."
               }
             ]
           }
@@ -138,12 +126,6 @@
             "label": "Prof. Olivier Kermorgant · mobile robot control/planning slides",
             "url": "https://box.ec-nantes.fr/index.php/s/bibJomHsJQbd3d6",
             "purpose": "Open the Mobile Robots section/slides; focus on motion constraints, planning and control diagrams."
-          },
-          {
-            "kind": "WATCH",
-            "label": "3Blue1Brown · vectors and linear algebra intuition",
-            "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
-            "purpose": "Watch early Essence of Linear Algebra episodes on vectors, linear combinations, basis and transformations; redraw a Sentinel-R frame change."
           }
         ],
         "implementationReferences": [],
@@ -177,7 +159,7 @@
               {
                 "kind": "PRACTICE",
                 "label": "Khan Academy · Calculus 1: derivatives and integrals",
-                "url": "https://www.khanacademy.org/math/calculus-1",
+                "url": "https://www.khanacademy.org/math/calculus-1/cs1-integrals",
                 "purpose": "Review derivatives as instantaneous rates and Unit 6 integrals/Riemann sums as accumulated change. Work the motion examples before treating odometry integration as a library call."
               },
               {
@@ -207,14 +189,8 @@
               {
                 "kind": "PRACTICE",
                 "label": "Khan Academy · Calculus 1",
-                "url": "https://www.khanacademy.org/math/calculus-1",
+                "url": "https://www.khanacademy.org/math/calculus-1/cs1-derivative-definition",
                 "purpose": "Review derivative and integral units: the derivative describes how fast error changes, while the integral accumulates error over time. Then use Brian Douglas to connect those ideas to PID control."
-              },
-              {
-                "kind": "READ",
-                "label": "University of Michigan · PID controller design",
-                "url": "https://ctms.engin.umich.edu/CTMS/index.php?example=Introduction&section=ControlPID",
-                "purpose": "Relate proportional, integral and derivative terms to present error, accumulated past error and error change over time."
               }
             ]
           }
@@ -225,12 +201,6 @@
             "label": "Brian Douglas · PID control video series",
             "url": "https://www.youtube.com/watch?v=UR0hOmjaHp0",
             "purpose": "Watch the PID explanation before changing gains; identify target, measurement, error and each term’s role."
-          },
-          {
-            "kind": "READ",
-            "label": "Robots in Motion v2 · course lesson map",
-            "url": "https://www.ros2lab.com/course.html",
-            "purpose": "Open the course syllabus and use the Level 3 lesson names to connect the motion/control model to controller-manager and Gazebo exercises."
           },
           {
             "kind": "WATCH",

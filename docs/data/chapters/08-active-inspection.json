@@ -37,16 +37,8 @@
   "done": "When a target is occluded or low-confidence, the robot selects another feasible pose, re-observes it and records why it stopped.",
   "resources": [
     [
-      "Nav2 behavior trees",
-      "https://docs.nav2.org/behavior_trees/index.html"
-    ],
-    [
       "MoveIt 2 Setup Assistant · Jazzy video (optional pan-tilt branch)",
       "https://www.youtube.com/watch?v=eWbAi8HUdE8"
-    ],
-    [
-      "Stachniss mobile robotics training",
-      "https://www.ipb.uni-bonn.de/online-training-robotics/index.html"
     ]
   ],
   "quiz": {
@@ -174,32 +166,8 @@
             ]
           }
         ],
-        "learningResources": [
-          {
-            "kind": "LECTURE",
-            "label": "Prof. Olivier Kermorgant · mobile robot planning/control slides",
-            "url": "https://box.ec-nantes.fr/index.php/s/bibJomHsJQbd3d6",
-            "purpose": "Open the Mobile Robots section/slides; focus on motion constraints, planning and control diagrams."
-          },
-          {
-            "kind": "READ",
-            "label": "Cyrill Stachniss · localization and mobile robotics lectures",
-            "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
-            "purpose": "On the page, focus on Bayes Filter, particle-filter localization and motion-planning lessons; ask how a new viewpoint changes uncertainty."
-          },
-          {
-            "kind": "WATCH",
-            "label": "3Blue1Brown · Bayes theorem and changing beliefs",
-            "url": "https://www.youtube.com/watch?v=HZGCoVF3YvM",
-            "purpose": "Watch the linked Bayes theorem visual; identify prior, evidence and posterior, then connect the update to information gain."
-          }
-        ],
-        "implementationReferences": [
-          [
-            "Nav2 behavior trees · implementation reference",
-            "https://docs.nav2.org/behavior_trees/index.html"
-          ]
-        ],
+        "learningResources": [],
+        "implementationReferences": [],
         "workedCheck": [
           "With weights (wᵥ,wᵢ,w_d,w_c)=(0.4,0.2,0.2,0.2), candidate A scores 0.4(0.9)+0.2(0.4)−0.2(0.1)−0.2(0.1)=0.40.",
           "Candidate B scores 0.4(0.7)+0.2(0.9)−0.2(0.4)−0.2(0.2)=0.34. Candidate C scores 0.4(0.8)+0.2(0.7)−0.2(0.4)−0.2(0.1)=0.36. A wins initially.",
@@ -261,18 +229,6 @@
           }
         ],
         "learningResources": [
-          {
-            "kind": "LECTURE",
-            "label": "Prof. Olivier Kermorgant · manipulator geometry and kinematics slides",
-            "url": "https://box.ec-nantes.fr/index.php/s/dIUhdgOsbYAloFf",
-            "purpose": "Study the direct-geometric-model, link and joint-frame illustrations; redraw the Sentinel-R chain and label transforms."
-          },
-          {
-            "kind": "READ",
-            "label": "Modern Robotics · rigid transforms and forward kinematics",
-            "url": "https://modernrobotics.northwestern.edu/chapters/chapter3/",
-            "purpose": "Study Chapter 3.2 rotation matrices and 3.3 homogeneous transforms; derive a transform and its inverse by hand."
-          },
           {
             "kind": "LECTURE",
             "label": "Prof. Olivier Kermorgant · manipulator modeling labs",

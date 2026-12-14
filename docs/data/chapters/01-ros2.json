@@ -41,10 +41,6 @@
       "https://docs.ros.org/en/jazzy/Tutorials.html"
     ],
     [
-      "ROS 2 Jazzy: Zero to MoveIt 2 · lesson map",
-      "https://www.ros2lab.com/course.html"
-    ],
-    [
       "Articulated Robotics mobile robot playlist",
       "https://www.youtube.com/playlist?list=PLunhqkrRNRhYAffV8JDiFOatQXuU-NnxT"
     ]
@@ -100,8 +96,8 @@
           {
             "kind": "LECTURE",
             "label": "Prof. Olivier Kermorgant · ROS 2 lecture slides",
-            "url": "https://box.ec-nantes.fr/index.php/s/dX339KDG2FSWyft",
-            "purpose": "Use the ROS diagrams/labs to visualize nodes and interfaces; redraw the data flow in Sentinel-R terms."
+            "url": "https://box.ec-nantes.fr/s/dX339KDG2FSWyft/download/okROS2.pdf",
+            "purpose": "Use this course deck to visualize nodes and interfaces; redraw the data flow in Sentinel-R terms."
           }
         ],
         "implementationReferences": [
@@ -151,31 +147,25 @@
             "resources": [
               {
                 "kind": "READ",
-                "label": "University of Washington · finite state machines",
-                "url": "https://staff.washington.edu/jon/z/fsm.html",
-                "purpose": "Use the state diagram and transition table to reason about event-triggered changes separately from continuously arriving topic data."
+                "label": "ROS 2 Jazzy · Topics vs Services vs Actions",
+                "url": "https://docs.ros.org/en/jazzy/How-To-Guides/Topics-Services-Actions.html",
+                "purpose": "Compare which interface fits continuous data, a short request/reply, or a long task with feedback and cancellation. Use these timing and control differences to label the arrows in your sketch."
               }
             ]
           }
         ],
         "learningResources": [
           {
-            "kind": "READ",
-            "label": "Course syllabus and full lesson names",
-            "url": "https://www.ros2lab.com/course.html",
-            "purpose": "Read the lesson names and learning outcome for this level; use them to connect the theory to the hands-on check."
+            "kind": "LECTURE",
+            "label": "University of Maryland · ROS 2 Fundamentals and Architecture",
+            "url": "https://enpm702-fall-2025-ros.readthedocs.io/en/latest/lecture10/ros2_fundamentals.html",
+            "purpose": "Review the course notes on nodes, topics, messages and services before attempting the graph exercise."
           },
           {
-            "kind": "LECTURE",
-            "label": "Prof. Olivier Kermorgant · ROS teaching page",
-            "url": "https://pagesperso.ls2n.fr/~kermorgant-o/teaching.html",
-            "purpose": "Open the ROS course section for node/interface diagrams and the linked labs; compare their system boundaries with the Sentinel-R graph."
-          },
-          {
-            "kind": "LECTURE",
-            "label": "Prof. Olivier Kermorgant · ROS 2 lab exercises (concept supplement)",
-            "url": "https://github.com/oKermorgant/ecn_ros2_labs",
-            "purpose": "Use the ROS diagrams/labs to visualize nodes and interfaces; redraw the data flow in Sentinel-R terms."
+            "kind": "LAB",
+            "label": "University of Maryland · Exercise 1: Conceptual ROS 2 Graph",
+            "url": "https://enpm702-fall-2025-ros.readthedocs.io/en/latest/lecture10/exercises.html#exercise-1-conceptual-ros-2-graph-nodes-topics-messages",
+            "purpose": "Complete the existing mobile-robot exercise: draw nodes and named topic arrows, label message types, and identify publishers and subscribers. Then compare those system boundaries with Sentinel-R. This exercise is conceptual and does not require its later Humble setup steps."
           }
         ],
         "implementationReferences": [

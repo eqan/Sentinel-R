@@ -51,10 +51,6 @@
   "done": "A target detected in the image appears at a plausible 3D location in RViz, and its error against simulator ground truth is measured.",
   "resources": [
     [
-      "OpenCV camera calibration",
-      "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html"
-    ],
-    [
       "Gazebo Harmonic sensors",
       "https://gazebosim.org/docs/harmonic/sensors/"
     ]
@@ -88,7 +84,7 @@
               {
                 "kind": "READ",
                 "label": "Robotics Notebook · pinhole camera model",
-                "url": "https://lihanlian.github.io/robotics-notebook/docs/Perception/pinhole_camera_model.html",
+                "url": "https://lihanlian.github.io/robotics-notebook/docs/Perception/pinhole_camera_model.html#overview",
                 "purpose": "Draw the camera center, image plane and 3D point; derive why projection divides lateral position by depth."
               }
             ]
@@ -100,7 +96,7 @@
               {
                 "kind": "READ",
                 "label": "OpenCV · camera calibration model and intrinsic matrix",
-                "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html",
+                "url": "https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html",
                 "purpose": "Locate focal lengths and principal point in the camera matrix, and distinguish camera-specific intrinsics from the camera pose."
               }
             ]
@@ -112,19 +108,13 @@
               {
                 "kind": "READ",
                 "label": "OpenCV · camera calibration and 3D reconstruction",
-                "url": "https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html",
+                "url": "https://lihanlian.github.io/robotics-notebook/docs/Perception/pinhole_camera_model.html#complete-camera-projection",
                 "purpose": "Use pixel coordinates, depth and intrinsics to recover a 3D point in camera coordinates; keep the units and frame explicit."
               }
             ]
           }
         ],
         "learningResources": [
-          {
-            "kind": "LECTURE",
-            "label": "Prof. Olivier Kermorgant · Vision for Robotics materials and syllabus",
-            "url": "https://pagesperso.ls2n.fr/~kermorgant-o/teaching.html",
-            "purpose": "Open Vision for Robotics; focus on perspective transforms and calibration, then connect the equations to the camera model."
-          },
           {
             "kind": "READ",
             "label": "Richard Szeliski · Computer Vision: Algorithms and Applications",
@@ -133,9 +123,9 @@
           },
           {
             "kind": "WATCH",
-            "label": "3Blue1Brown · vectors and coordinate transformations",
-            "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
-            "purpose": "Watch early Essence of Linear Algebra episodes on vectors, linear combinations, basis and transformations; redraw a Sentinel-R frame change."
+            "label": "3Blue1Brown · change of basis",
+            "url": "https://www.youtube.com/watch?v=P2LTAUO1TdA",
+            "purpose": "Build intuition for how coordinates change when the basis changes; connect that idea to expressing one camera point in another frame."
           }
         ],
         "implementationReferences": [],
@@ -168,9 +158,9 @@
             "resources": [
               {
                 "kind": "READ",
-                "label": "ROS REP 103 · standard coordinate conventions",
-                "url": "https://www.ros.org/reps/rep-0103.html",
-                "purpose": "Compare body-frame axes with camera optical-frame axes (right, down, forward) before transforming an image-derived point."
+                "label": "Robotics Notebook · image planes and camera coordinates",
+                "url": "https://lihanlian.github.io/robotics-notebook/docs/Perception/pinhole_camera_model.html#image-planes-and-coordinate-conventions",
+                "purpose": "Compare camera optical axes with image directions and explain why ROS camera frames use x-right, y-down, z-forward."
               }
             ]
           },
@@ -180,9 +170,9 @@
             "resources": [
               {
                 "kind": "WATCH",
-                "label": "Modern Robotics · homogeneous transformation matrices",
-                "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/",
-                "purpose": "Review the rotation-plus-translation matrix and label its source and destination frames for a link offset or camera point."
+                "label": "Robotics Notebook · world-to-camera extrinsic transform",
+                "url": "https://lihanlian.github.io/robotics-notebook/docs/Perception/pinhole_camera_model.html#extrinsic-parameters",
+                "purpose": "Follow how rotation and translation convert a world point into camera coordinates; label the source and destination frames before applying TF2."
               }
             ]
           },
@@ -193,19 +183,13 @@
               {
                 "kind": "READ",
                 "label": "Robotics Notebook · pinhole projection and depth",
-                "url": "https://lihanlian.github.io/robotics-notebook/docs/Perception/pinhole_camera_model.html",
+                "url": "https://lihanlian.github.io/robotics-notebook/docs/Perception/pinhole_camera_model.html#intrinsic-parameters",
                 "purpose": "Use X = (u − cx)Z/fx to reason why the same pixel uncertainty causes a larger metric position error at greater depth."
               }
             ]
           }
         ],
         "learningResources": [
-          {
-            "kind": "LECTURE",
-            "label": "Prof. Olivier Kermorgant · Vision for Robotics course page",
-            "url": "https://pagesperso.ls2n.fr/~kermorgant-o/teaching.html",
-            "purpose": "Open Vision for Robotics; focus on perspective transforms and calibration, then connect the equations to the camera model."
-          },
           {
             "kind": "LECTURE",
             "label": "Prof. Olivier Kermorgant · camera calibration lab templates",

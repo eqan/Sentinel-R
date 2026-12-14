@@ -41,18 +41,6 @@
   "done": "You can show one repeatable plot where raw and filtered estimates differ, and explain what information the filter assumes.",
   "resources": [
     [
-      "Kalman filter, 5 minutes",
-      "https://www.youtube.com/watch?v=o_HW6GnLqvg"
-    ],
-    [
-      "State Estimation for Robotics",
-      "https://www.cambridge.org/core/books/state-estimation-for-robotics/00E53274A2F1E6CC1A55CA5C3D1C9718"
-    ],
-    [
-      "ROS 2 sensor messages · Jazzy",
-      "https://docs.ros.org/en/jazzy/p/sensor_msgs/"
-    ],
-    [
       "Gazebo Harmonic · ROS 2 integration and ros_gz_bridge",
       "https://gazebosim.org/docs/harmonic/ros2_integration/"
     ]
@@ -124,12 +112,6 @@
             "purpose": "Watch the linked five-minute Kalman overview as a preview. The statistics lesson beside it is the math prerequisite; do the full filter derivation in the next study step."
           },
           {
-            "kind": "READ",
-            "label": "Robots in Motion v2 syllabus and learning outcomes",
-            "url": "https://www.ros2lab.com/course.html",
-            "purpose": "Read the lesson names and learning outcome for this level; use them to connect the theory to the hands-on check."
-          },
-          {
             "kind": "WATCH",
             "label": "StatQuest · mean, variance and standard deviation",
             "url": "https://www.youtube.com/watch?v=SzZ6GpcfoQY",
@@ -172,9 +154,15 @@
               },
               {
                 "kind": "WATCH",
-                "label": "Cyrill Stachniss · motion and observation models",
-                "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
-                "purpose": "Open “Motion Models” and “Observation Models” to connect state-transition and sensor-measurement equations to a mobile robot."
+                "label": "Cyrill Stachniss · motion model lecture",
+                "url": "https://www.youtube.com/watch?v=IVTV7vJgIkU",
+                "purpose": "Study how a motion model predicts state change from a control input, then identify what uncertainty the model leaves."
+              },
+              {
+                "kind": "WATCH",
+                "label": "Cyrill Stachniss · observation model lecture",
+                "url": "https://www.youtube.com/watch?v=SfwxLpdFB-o",
+                "purpose": "Study how a sensor measurement provides evidence about the robot state; distinguish prediction from measurement update."
               }
             ]
           },
@@ -208,20 +196,14 @@
             "resources": [
               {
                 "kind": "WATCH",
-                "label": "Cyrill Stachniss · Kalman filter and EKF lectures",
-                "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
-                "purpose": "Watch the five-minute Kalman overview, then the Kalman Filter & EKF lecture; track prediction uncertainty and measurement correction."
+                "label": "Cyrill Stachniss · Kalman filter and EKF lecture",
+                "url": "https://www.youtube.com/watch?v=E-6paM_Iwfc",
+                "purpose": "Follow the lecture derivation from prediction to measurement update, noting how covariance represents uncertainty."
               }
             ]
           }
         ],
         "learningResources": [
-          {
-            "kind": "READ",
-            "label": "Cyrill Stachniss · Kalman filter and EKF lecture",
-            "url": "https://www.ipb.uni-bonn.de/online-training-robotics/index.html",
-            "purpose": "On the linked page, follow Probability Primer, Bayes Filter, then Kalman/EKF; derive prediction and correction before filter configuration."
-          },
           {
             "kind": "READ",
             "label": "State Estimation for Robotics · textbook",

@@ -51,20 +51,8 @@
   "done": "You can trace a point from camera optical coordinates to map coordinates and explain why odom can drift while map remains globally corrected.",
   "resources": [
     [
-      "TF2 tutorials · Jazzy",
-      "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Tf2-Main.html"
-    ],
-    [
       "TF2 frame broadcaster · Jazzy video",
       "https://www.youtube.com/watch?v=lEsy15oC4rM"
-    ],
-    [
-      "REP 103: coordinate conventions",
-      "https://www.ros.org/reps/rep-0103.html"
-    ],
-    [
-      "REP 105: mobile robot frames",
-      "https://www.ros.org/reps/rep-0105.html"
     ],
     [
       "Modern Robotics",
@@ -100,7 +88,7 @@
               {
                 "kind": "PRACTICE",
                 "label": "Khan Academy · Linear algebra: vectors and spaces",
-                "url": "https://www.khanacademy.org/math/linear-algebra",
+                "url": "https://www.khanacademy.org/math/linear-algebra/alternate_bases/change_of_basis/v/linear-algebra-coordinates-with-respect-to-a-basis",
                 "purpose": "Study vector coordinates, unit vectors and bases; explain why the columns of a rotation matrix are the new axes expressed in the old frame."
               }
             ]
@@ -112,7 +100,7 @@
               {
                 "kind": "PRACTICE",
                 "label": "Khan Academy · matrix transformations",
-                "url": "https://www.khanacademy.org/math/linear-algebra",
+                "url": "https://www.khanacademy.org/v/rotation-in-r3-around-the-x-axis",
                 "purpose": "Use the Matrix transformations unit to apply a rotation to a vector, compose two transformations and check what the inverse does. Draw each step before multiplying."
               }
             ]
@@ -132,12 +120,6 @@
         ],
         "learningResources": [
           {
-            "kind": "LECTURE",
-            "label": "Prof. Olivier Kermorgant · manipulator geometry slides",
-            "url": "https://box.ec-nantes.fr/index.php/s/dIUhdgOsbYAloFf",
-            "purpose": "Study the direct-geometric-model, link and joint-frame illustrations; redraw the Sentinel-R chain and label transforms."
-          },
-          {
             "kind": "READ",
             "label": "Modern Robotics · Chapter 3 rigid-body motions and videos",
             "url": "https://modernrobotics.northwestern.edu/chapters/chapter3/",
@@ -145,9 +127,9 @@
           },
           {
             "kind": "WATCH",
-            "label": "3Blue1Brown · vectors and matrices, visual series",
-            "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
-            "purpose": "Watch early Essence of Linear Algebra episodes on vectors, linear combinations, basis and transformations; redraw a Sentinel-R frame change."
+            "label": "3Blue1Brown · linear combinations, span and basis vectors",
+            "url": "https://www.youtube.com/watch?v=k7RM-ot2NWY",
+            "purpose": "See how basis vectors generate coordinates; relate a rotation matrix’s columns to the axes of a changed frame."
           }
         ],
         "implementationReferences": [],
@@ -180,7 +162,7 @@
               {
                 "kind": "PRACTICE",
                 "label": "Khan Academy · matrix transformations and composition",
-                "url": "https://www.khanacademy.org/math/linear-algebra",
+                "url": "https://www.khanacademy.org/v/compositions-of-linear-transformations-1",
                 "purpose": "Practice matrix-vector products and compositions. Label the input and output frame on every transform so multiplication order has a physical meaning."
               }
             ]
@@ -191,9 +173,9 @@
             "resources": [
               {
                 "kind": "WATCH",
-                "label": "Modern Robotics · homogeneous transformations and inverse",
-                "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/",
-                "purpose": "Follow the derivation of the inverse transform and verify that reversing a frame change returns the original coordinates."
+                "label": "Robotics Notebook · rigid-body pose foundations",
+                "url": "https://lihanlian.github.io/robotics-notebook/docs/Kinematics/rigid_body_pose.html",
+                "purpose": "Review how pose combines position and orientation, then work through the composition and inverse-transform exercise by hand."
               }
             ]
           },
@@ -210,14 +192,7 @@
             ]
           }
         ],
-        "learningResources": [
-          {
-            "kind": "WATCH/READ",
-            "label": "Modern Robotics · Chapter 3 transforms",
-            "url": "https://modernrobotics.northwestern.edu/chapters/chapter3/",
-            "purpose": "Study Chapter 3.2 rotation matrices and 3.3 homogeneous transforms; derive a transform and its inverse by hand."
-          }
-        ],
+        "learningResources": [],
         "implementationReferences": [
           [
             "ROS 2 Jazzy · TF2 tutorials",
