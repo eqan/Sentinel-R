@@ -759,10 +759,16 @@ function githubUsername() {
 
 function renderExerciseNotes() {
   const username = githubUsername();
+  const passOrder = { reference: 0, 'first-pass': 1, review: 2, 'second-pass': 3 };
   $$('.exercise-note-slot').forEach((slot) => {
     const notes = (noteIndex.notes || []).filter((note) =>
       note.exerciseId === slot.dataset.exerciseId && String(note.owner || '').toLowerCase() === username
-    );
+    ).sort((a, b) => {
+      const dateOrder = String(b.createdAt || b.created || '').localeCompare(String(a.createdAt || a.created || ''));
+      if (dateOrder) return dateOrder;
+      const passOrderDiff = (passOrder[b.pass] || 0) - (passOrder[a.pass] || 0);
+      return passOrderDiff || String(b.id || b.title || '').localeCompare(String(a.id || a.title || ''));
+    });
     if (!notes.length) {
       slot.innerHTML = '';
       return;

@@ -12,7 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -33,6 +33,14 @@ KIND_LABELS = {
     "sketch-review": "Sketch feedback",
     "reference": "Reference",
 }
+PASS_ORDER = {"reference": 0, "first-pass": 1, "review": 2, "second-pass": 3}
+
+
+def created_timestamp(value: str) -> float:
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.timestamp()
 
 
 def slugify(value: str) -> str:
@@ -231,6 +239,8 @@ def rebuild_index() -> int:
             "created": metadata["created"],
             "path": path.relative_to(ROOT).as_posix(),
         }
+        if metadata.get("createdAt"):
+            entry["createdAt"] = metadata["createdAt"]
         pdf_path = path.with_suffix(".pdf")
         if pdf_path.exists():
             entry["pdf"] = pdf_path.relative_to(ROOT).as_posix()
@@ -238,7 +248,13 @@ def rebuild_index() -> int:
 
     if errors:
         raise ValueError("Cannot build note index:\n- " + "\n- ".join(errors))
-    notes.sort(key=lambda item: (item["chapter"], item["exerciseId"], item["created"], item["title"]))
+    notes.sort(key=lambda item: (
+        item["chapter"],
+        item["exerciseId"],
+        -created_timestamp(item.get("createdAt", item["created"])),
+        -PASS_ORDER.get(item["pass"], 0),
+        item["title"].casefold(),
+    ))
     INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
     INDEX_PATH.write_text(json.dumps({"version": 1, "notes": notes}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return len(notes)
@@ -263,6 +279,7 @@ def add_note(args: argparse.Namespace) -> Path:
         "pass": args.pass_name,
         "kind": args.kind,
         "created": date.today().isoformat(),
+        "createdAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     template = (
         "<!-- note-meta\n" + json.dumps(metadata, ensure_ascii=False, indent=2) + "\n-->\n\n"
@@ -323,6 +340,7 @@ def import_note(args: argparse.Namespace) -> tuple[Path, Path | None]:
         "chapter": chapter,
         "pass": args.pass_name,
         "created": date.today().isoformat(),
+        "createdAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     document = (
         "<!-- note-meta\n" + json.dumps(metadata, ensure_ascii=False, indent=2) + "\n-->\n\n"

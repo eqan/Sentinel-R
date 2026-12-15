@@ -110,6 +110,10 @@ metadata comment. The helper creates `notes/chNN-<title-slug>.md` and rebuilds
 place the note, and its kind to label it. A sibling PDF is linked automatically
 when it exists. The importer accepts Markdown from a file or standard input:
 
+Notes within each exercise are displayed newest first. New notes store a UTC
+creation timestamp for accurate ordering; older notes use their date, with
+second-pass notes first when dates tie.
+
 ~~~sh
 python3 scripts/note_tool.py import \
   --source - \
