@@ -70,27 +70,21 @@ The IMU driver/source is the ROS publisher for `/imu/data`; the physical IMU sen
 
 For the actual ROS 2 Jazzy project, `diff_drive_controller` subscribes to `geometry_msgs/msg/TwistStamped` on `~/cmd_vel`; use the controller’s configured interface when implementing it. The `Twist` type above follows the exercise’s example ([Jazzy controller interfaces](https://control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html)).
 
-## Graph with roles and data flows shown
+## Final unified graph
 
-### Command and actuation
-
-```mermaid
-flowchart LR
-    C["C · teleoperation<br/>Publisher"] -->|"/cmd_vel · geometry_msgs/msg/Twist<br/>command-like · repeats while active"| B["B · velocity controller<br/>Subscriber"]
-    B -.->|"Wheel/motor command<br/>hardware interface"| MOTORS["Motor hardware"]
-```
-
-### Sensor and pose estimation
+This single graph brings the command, hardware, sensor, and estimation paths together. The node labels show publisher/subscriber roles; each ROS topic arrow includes its name, message type, and flow class.
 
 ```mermaid
 flowchart TB
-    ENCODERS["Wheel encoder hardware"] -.->|"Encoder state feedback<br/>hardware interface"| A["A · odometry node<br/>Publisher: /odom"]
-    A -->|"/odom · nav_msgs/msg/Odometry<br/>sensor/state-like · repeats"| D["D · pose estimator<br/>Subscriber: /odom, /imu/data"]
-    IMU["IMU driver/source<br/>Publisher: /imu/data"] -->|"/imu/data · sensor_msgs/msg/Imu<br/>sensor-like · repeats"| D
-    D -.->|"Estimated-pose output<br/>topic and consumer TBD"| POSE["Optional pose consumer"]
+    C["Node C · teleoperation<br/>Publisher"] -->|"/cmd_vel · geometry_msgs/msg/Twist<br/>command-like · repeats while active"| B["Node B · velocity controller<br/>Subscriber"]
+    B -.->|"Wheel/motor command<br/>hardware interface"| MOTORS["Motor hardware"]
+
+    ENCODERS["Wheel encoder hardware"] -.->|"Encoder state feedback<br/>hardware interface"| A["Node A · encoder/odometry<br/>Publisher"]
+    A -->|"/odom · nav_msgs/msg/Odometry<br/>sensor/state-like · repeats"| D["Node D · pose estimator<br/>Subscribers: /odom, /imu/data<br/>Estimated-pose output: TBD"]
+    IMU["IMU driver/source<br/>Publisher"] -->|"/imu/data · sensor_msgs/msg/Imu<br/>sensor-like · repeats"| D
 ```
 
-Solid arrows are ROS topics. Dashed arrows cross hardware interfaces or mark an optional, undecided pose output. Each topic's publisher and subscriber are named in the map and on the graph.
+Solid arrows are ROS topics. Dashed arrows cross the hardware boundary. The exercise does not specify a topic or consumer for D's estimated pose, so that output stays **TBD** inside D rather than adding an invented connection.
 
 ## Short recall check
 
