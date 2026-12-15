@@ -750,19 +750,11 @@ function setSyncStatus(message) {
   }
 }
 
-function githubUsername() {
-  if (!syncUser) return '';
-  const identity = syncUser.identities?.find((item) => item.provider === 'github')?.identity_data;
-  return String(syncUser.user_metadata?.user_name || syncUser.user_metadata?.preferred_username ||
-    identity?.user_name || identity?.preferred_username || identity?.login || '').toLowerCase();
-}
-
 function renderExerciseNotes() {
-  const username = githubUsername();
   const passOrder = { reference: 0, 'first-pass': 1, review: 2, 'second-pass': 3 };
   $$('.exercise-note-slot').forEach((slot) => {
     const notes = (noteIndex.notes || []).filter((note) =>
-      note.exerciseId === slot.dataset.exerciseId && String(note.owner || '').toLowerCase() === username
+      note.exerciseId === slot.dataset.exerciseId && String(note.owner || '').toLowerCase() === 'eqan'
     ).sort((a, b) => {
       const dateOrder = String(b.createdAt || b.created || '').localeCompare(String(a.createdAt || a.created || ''));
       if (dateOrder) return dateOrder;
@@ -784,7 +776,7 @@ function renderExerciseNotes() {
         escapeHTML(note.title) + '</a></div><div class="exercise-note-formats"><a href="' + escapeHTML(markdownUrl) +
         '" target="_blank" rel="noopener noreferrer">Markdown</a>' + pdfLink + '</div></li>';
     }).join('');
-    slot.innerHTML = '<details class="exercise-notes"><summary>My exercise notes · ' + notes.length + '</summary><ul>' + items + '</ul></details>';
+    slot.innerHTML = '<details class="exercise-notes"><summary>Eqan\'s Notes · ' + notes.length + '</summary><ul>' + items + '</ul></details>';
   });
 }
 
@@ -962,7 +954,6 @@ function initializeCloudSync() {
       syncUser = nextUser;
     }
     updateSyncControls();
-    renderExerciseNotes();
     if (syncUser) window.setTimeout(() => { void syncProgressFromCloud(syncUser); }, 0);
   });
   window.addEventListener('focus', () => {
@@ -1233,6 +1224,7 @@ async function startBook() {
     $('#chapters').innerHTML = lessons.map((chapter, index) =>
       chapterMarkup(chapter, index, diagramData[chapter.slug])
     ).join('');
+    renderExerciseNotes();
     const hashMatch = window.location.hash.match(/^#chapter-(\d+)$/);
     const linkedChapter = hashMatch ? Number(hashMatch[1]) - 1 : -1;
     $$('.chapter-details').forEach((details, index) => { details.open = index === linkedChapter; });

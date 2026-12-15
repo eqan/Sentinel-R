@@ -106,9 +106,10 @@ The `--kind` value is required and comes from a fixed set: `first-pass`,
 when the note was made; `--kind` records what the note contains. Every note also
 has an ID, title, owner, chapter, exercise ID, and creation date in its hidden
 metadata comment. The helper creates `notes/chNN-<title-slug>.md` and rebuilds
-`docs/data/notes-index.json`; the website uses the exercise ID and owner to
-place the note, and its kind to label it. A sibling PDF is linked automatically
-when it exists. The importer accepts Markdown from a file or standard input:
+`docs/data/notes-index.json`; the website uses the exercise ID to place the note,
+the owner to determine which author's notes to publish, and the kind as its label.
+A sibling PDF is linked automatically when it exists. The importer accepts
+Markdown from a file or standard input:
 
 Notes within each exercise are displayed newest first. New notes store a UTC
 creation timestamp for accurate ordering; older notes use their date, with
@@ -136,9 +137,11 @@ guide, writes the Markdown, renders the sibling PDF, and rebuilds the index.
 Use `--no-pdf` to skip PDF output, or `python3 scripts/note_tool.py index` to
 rebuild the index after manual edits. Link a note to a first-pass exercise with
 `firstPassExerciseId` in its chapter JSON, or to a linked course exercise with
-`exerciseId` on that resource. The site shows a collapsed **My exercise notes**
-disclosure only after the matching GitHub user signs in. Commit and push the
-note, PDF, and index for the hosted guide to pick them up.
+`exerciseId` on that resource. The site shows a collapsed public **Eqan's Notes**
+disclosure to every visitor; no account is needed to read the notes. Progress
+sync remains tied to sign-in. Since the guide repository is public, the Markdown
+and PDF links are public as well. Commit and push the note, PDF, and index for
+the hosted guide to pick them up.
 
 To make a readable PDF of a note, use the helper's Chromium print layout. It
 handles Mermaid diagrams and hides note metadata comments:
