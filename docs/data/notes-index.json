@@ -60,6 +60,18 @@
       "created": "2026-12-15",
       "path": "notes/ch01-umd-exercise-01-handwritten-graph-review.md",
       "pdf": "notes/ch01-umd-exercise-01-handwritten-graph-review.pdf"
+    },
+    {
+      "id": "ch01-university-of-maryland-exercise-1-revised-graph-review",
+      "title": "University of Maryland · Exercise 1: Revised graph review",
+      "owner": "eqan",
+      "exerciseId": "umd-enpm702-exercise-01-conceptual-ros2-graph",
+      "chapter": "01",
+      "pass": "second-pass",
+      "kind": "Second pass",
+      "created": "2026-12-15",
+      "path": "notes/ch01-university-of-maryland-exercise-1-revised-graph-review.md",
+      "pdf": "notes/ch01-university-of-maryland-exercise-1-revised-graph-review.pdf"
     }
   ]
 }
