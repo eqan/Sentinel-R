@@ -70,7 +70,7 @@ sequence, deliverables and evidence.
 
 | Chapter | Checklist progress | Status |
 | --- | ---: | --- |
-| Chapter 01 · Think in nodes, topics and tasks | 17/34 (50%) | ▶ In progress |
+| Chapter 01 · Think in nodes, topics and tasks | 18/34 (53%) | ▶ In progress |
 | Chapter 02 · Describe the machine before driving it | 0/38 (0%) | ◯ Not started |
 | Chapter 03 · Give every measurement a frame | 0/37 (0%) | ◯ Not started |
 | Chapter 04 · Turn wheel speeds into robot motion | 0/39 (0%) | ◯ Not started |
