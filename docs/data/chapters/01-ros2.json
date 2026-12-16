@@ -181,6 +181,13 @@
             "label": "University of Maryland · Exercise 3: Minimal C++ Node with Logging",
             "url": "https://enpm702-fall-2025-ros.readthedocs.io/en/latest/lecture10/exercises.html#exercise-3-minimal-c-node-with-logging",
             "purpose": "Build and run a minimal rclcpp node, then explain why rclcpp::spin(node) is required for callbacks, timers, subscriptions, and other ROS events to execute."
+          },
+          {
+            "kind": "LAB",
+            "exerciseId": "umd-enpm702-exercise-04-string-publisher-subscriber",
+            "label": "University of Maryland · Exercise 4: String Publisher and Subscriber Pair",
+            "url": "https://enpm702-fall-2025-ros.readthedocs.io/en/latest/lecture10/exercises.html#exercise-4-string-publisher-and-subscriber-pair",
+            "purpose": "Extend the running-node exercise into communication between two nodes: publish std_msgs/msg/String on /chatter, subscribe from a separate node, and inspect the graph with ros2 node list, ros2 topic list, and ros2 topic info."
           }
         ],
         "implementationReferences": [
