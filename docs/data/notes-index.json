@@ -85,6 +85,19 @@
       "created": "2026-12-14",
       "path": "notes/ch01-umd-exercise-01-conceptual-ros2-graph.md",
       "pdf": "notes/ch01-umd-exercise-01-conceptual-ros2-graph.pdf"
+    },
+    {
+      "id": "ch01-university-of-maryland-exercise-3-why-rclcpp-spin-node-matters",
+      "title": "University of Maryland · Exercise 3: Why rclcpp::spin(node) matters",
+      "owner": "eqan",
+      "exerciseId": "umd-enpm702-exercise-03-minimal-cpp-node",
+      "chapter": "01",
+      "pass": "review",
+      "kind": "Concepts & math",
+      "created": "2026-12-16",
+      "path": "notes/ch01-university-of-maryland-exercise-3-why-rclcpp-spin-node-matters.md",
+      "createdAt": "2026-12-16T01:28:27+00:00",
+      "pdf": "notes/ch01-university-of-maryland-exercise-3-why-rclcpp-spin-node-matters.pdf"
     }
   ]
 }

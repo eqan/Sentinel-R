@@ -174,6 +174,13 @@
             "label": "University of Maryland · Exercise 1: Conceptual ROS 2 Graph",
             "url": "https://enpm702-fall-2025-ros.readthedocs.io/en/latest/lecture10/exercises.html#exercise-1-conceptual-ros-2-graph-nodes-topics-messages",
             "purpose": "Complete the existing mobile-robot exercise: draw nodes and named topic arrows, label message types, and identify publishers and subscribers. Then compare those system boundaries with Sentinel-R. This exercise is conceptual and does not require its later Humble setup steps."
+          },
+          {
+            "kind": "LAB",
+            "exerciseId": "umd-enpm702-exercise-03-minimal-cpp-node",
+            "label": "University of Maryland · Exercise 3: Minimal C++ Node with Logging",
+            "url": "https://enpm702-fall-2025-ros.readthedocs.io/en/latest/lecture10/exercises.html#exercise-3-minimal-c-node-with-logging",
+            "purpose": "Build and run a minimal rclcpp node, then explain why rclcpp::spin(node) is required for callbacks, timers, subscriptions, and other ROS events to execute."
           }
         ],
         "implementationReferences": [
