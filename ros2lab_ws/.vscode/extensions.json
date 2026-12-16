@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "Ranch-Hand-Robotics.rde-ros-2",
+    "Ranch-Hand-Robotics.urdf-editor",
+    "redhat.vscode-yaml",
+    "redhat.vscode-xml"
+  ]
+}

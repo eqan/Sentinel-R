@@ -4,6 +4,16 @@ install/
 log/
 .colcon/
 
+# Generated artifacts inside the local ROS 2 learning workspace
+/ros2lab_ws/**/build/
+/ros2lab_ws/**/install/
+/ros2lab_ws/**/log/
+/ros2lab_ws/**/.colcon/
+/ros2lab_ws/**/.ros/
+/ros2lab_ws/**/*.db3
+/ros2lab_ws/**/*.bag
+/ros2lab_ws/**/*.mcap
+
 # Python local environments and caches
 .venv/
 venv/

@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "colcon: build",
+      "type": "shell",
+      "command": "colcon build --packages-select ${input:pkg}",
+      "options": {
+        "cwd": "/home/e/ros2lab_ws"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "pkg",
+      "type": "promptString",
+      "description": "package to build"
+    }
+  ]
+}
