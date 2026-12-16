@@ -19,10 +19,13 @@ cd /home/e/ros2lab_ws
 
 publisher_pid=/tmp/enpm702_minimal_publisher.pid
 subscriber_pid=/tmp/enpm702_minimal_subscriber.pid
+minimal_node_pid=/tmp/enpm702_minimal_node.pid
 publisher_log=/tmp/enpm702_minimal_publisher.log
 subscriber_log=/tmp/enpm702_minimal_subscriber.log
+minimal_node_log=/tmp/enpm702_minimal_node.log
 publisher_bin=/home/e/ros2lab_ws/install/enpm702_l10_demo/lib/enpm702_l10_demo/minimal_publisher
 subscriber_bin=/home/e/ros2lab_ws/install/enpm702_l10_demo/lib/enpm702_l10_demo/minimal_subscriber
+minimal_node_bin=/home/e/ros2lab_ws/install/enpm702_l10_demo/lib/enpm702_l10_demo/minimal_node
 
 node_running() {
   local pid_file="$1"
@@ -33,7 +36,7 @@ node_running() {
 }
 
 stop_nodes() {
-  for pid_file in "$publisher_pid" "$subscriber_pid"; do
+  for pid_file in "$publisher_pid" "$subscriber_pid" "$minimal_node_pid"; do
     if [[ -f "$pid_file" ]]; then
       pid=$(<"$pid_file")
       kill "$pid" 2>/dev/null || true
@@ -45,6 +48,12 @@ stop_nodes() {
 status() {
   echo "--- nodes ---"
   ros2 node list || true
+  echo "--- minimal node ---"
+  if node_running "$minimal_node_pid"; then
+    echo "minimal_node is running"
+  else
+    echo "minimal_node is not running"
+  fi
   echo "--- chatter ---"
   ros2 topic info /chatter 2>/dev/null || echo "/chatter is not active"
 }
@@ -74,10 +83,16 @@ case "${ENPM702_ACTION:-start}" in
       echo $! >"$subscriber_pid"
     fi
 
+    if ! node_running "$minimal_node_pid"; then
+      nohup "$minimal_node_bin" >"$minimal_node_log" 2>&1 &
+      echo $! >"$minimal_node_pid"
+    fi
+
     sleep 2
     status
     echo
     echo "Subscriber log: $subscriber_log"
+    echo "Minimal node log: $minimal_node_log"
     echo "Stop with: ./run_enpm702_l10_demo.sh stop"
     ;;
 
