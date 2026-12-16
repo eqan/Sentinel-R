@@ -70,7 +70,7 @@ sequence, deliverables and evidence.
 
 | Chapter | Checklist progress | Status |
 | --- | ---: | --- |
-| Chapter 01 · Think in nodes, topics and tasks | 17/33 (52%) | ▶ In progress |
+| Chapter 01 · Think in nodes, topics and tasks | 17/34 (50%) | ▶ In progress |
 | Chapter 02 · Describe the machine before driving it | 0/38 (0%) | ◯ Not started |
 | Chapter 03 · Give every measurement a frame | 0/37 (0%) | ◯ Not started |
 | Chapter 04 · Turn wheel speeds into robot motion | 0/39 (0%) | ◯ Not started |
@@ -80,7 +80,7 @@ sequence, deliverables and evidence.
 | Chapter 08 · Move to improve the observation | 0/50 (0%) | ◯ Not started |
 | Chapter 09 · Prove what the robot can do | 0/34 (0%) | ◯ Not started |
 
-Progress synced from the field-guide GitHub account `@eqan` · 2026-12-15 UTC.
+Progress synced from the field-guide GitHub account `@eqan` · 2026-12-16 UTC.
 Chapter counts include saved study, course, build and evidence checkboxes. Individual checkmarks and quiz answers are not published.
 <!-- README_PROGRESS_END -->
 
