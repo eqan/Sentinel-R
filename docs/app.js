@@ -183,6 +183,7 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
       '<h4>' + escapeHTML(item.miniProject.title) + '</h4>' +
       '<p><strong>Build:</strong> ' + escapeHTML(item.miniProject.build) + '</p>' +
       '<p><strong>Evidence:</strong> ' + escapeHTML(item.miniProject.evidence) + '</p>' +
+      exerciseNoteSlot(item.miniProject.exerciseId) +
       progressTask('c' + chapterIndex + '-s' + itemIndex + '-mini',
       'I completed the mini-project “' + item.miniProject.title + '” and saved its evidence') + '</article>'
     : '';

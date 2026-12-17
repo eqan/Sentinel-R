@@ -121,6 +121,7 @@
         ],
         "miniProject": {
           "title": "Stream simulated range data through a ROS graph",
+          "exerciseId": "ch01-s01-range-stream",
           "build": "In a practice package, make one timer-based node publish a changing range value in meters and another node subscribe and report it. Draw the node graph before coding, then inspect the nodes and topic with ROS 2 CLI tools.",
           "evidence": "Your graph with arrow direction and message type, `ros2 topic info`, and the observed publish rate."
         }

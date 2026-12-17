@@ -4,7 +4,7 @@
   "title": "Stream simulated range data through a ROS graph",
   "kind": "sketch-review",
   "owner": "eqan",
-  "exerciseId": "ch01-s01-mental-model",
+  "exerciseId": "ch01-s01-range-stream",
   "chapter": "01",
   "pass": "review",
   "created": "2026-12-17",
