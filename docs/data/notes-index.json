@@ -2,6 +2,19 @@
   "version": 1,
   "notes": [
     {
+      "id": "ch01-stream-simulated-range-data-through-a-ros-graph",
+      "title": "Stream simulated range data through a ROS graph",
+      "owner": "eqan",
+      "exerciseId": "ch01-s01-mental-model",
+      "chapter": "01",
+      "pass": "review",
+      "kind": "Sketch feedback",
+      "created": "2026-12-17",
+      "path": "notes/ch01-stream-simulated-range-data-through-a-ros-graph.md",
+      "createdAt": "2026-12-17T01:13:36+00:00",
+      "pdf": "notes/ch01-stream-simulated-range-data-through-a-ros-graph.pdf"
+    },
+    {
       "id": "ch01-ex1-second-pass-review",
       "title": "Module 1 · Exercise 1: Second-pass review",
       "owner": "eqan",
