@@ -11,7 +11,8 @@
         "items": [
           ["ROS 2 project · Open Robotics", "https://docs.ros.org/", "ROS 2 concepts, tutorials and reference documentation."],
           ["Gazebo Harmonic", "https://gazebosim.org/docs/harmonic/", "Simulation, sensors and ROS integration."],
-          ["ROS2Lab · Robots in Motion v2", "https://www.ros2lab.com/course.html", "The Jazzy course curriculum and project lessons."],
+          ["ROS2Lab · ROS 2 Jazzy: Zero to MoveIt 2", "https://www.ros2lab.com/zero-to-moveit2.html", "The Jazzy course syllabus and project lessons."],
+          ["Princeton · Introduction to Robotics (ROB 345/549)", "https://irom-lab.princeton.edu/intro-to-robotics/", "Open lecture videos, slides and notes for planning, control, estimation, SLAM, robot learning, VLAs and agentic robots."],
           ["Olivier Kermorgant · Centrale Nantes / LS2N", "https://pagesperso.ls2n.fr/~kermorgant-o/teaching.html", "ROS 2, mobile robotics, manipulator geometry and vision lectures and labs."],
           ["Nav2 project", "https://docs.nav2.org/", "Navigation concepts, configuration and behavior trees."],
           ["ros2_control project", "https://control.ros.org/jazzy/", "Controller, hardware-interface and differential-drive documentation."],

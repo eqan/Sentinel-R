@@ -73,11 +73,11 @@
     "steps": [
       {
         "topic": "Understand what a frame and a transform mean",
-        "course": "Review Level 2 lessons 2.1–2.2: see TFs in RViz and understand the TF tree",
-        "courseUrl": "https://www.ros2lab.com/course.html",
+        "course": "Review Level 2 lessons 2.1–2.2b: see TFs in RViz, understand the TF tree and frames/rotations",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "Every sensor value is meaningful only from its viewpoint. Derive frame changes before asking TF2 to do them at runtime.",
         "concept": "A frame is an origin plus oriented axes. The same point has different coordinates in different frames. A rigid transform combines rotation and translation.",
-        "courseCoverage": "2.1 shows frames in RViz and 2.2 explains the TF tree. Revisit 2.4–2.9 for how joint origins and robot_state_publisher create the transforms.",
+        "courseCoverage": "2.1 shows frames in RViz, 2.2 explains the TF tree and 2.2b covers radians, RPY and quaternions. Revisit 2.3–2.9 for URDF links/joints, origins, robot_state_publisher, package/launch and Xacro.",
         "projectUse": "sentinel_description defines camera_link/optical frame; sentinel_perception transforms detections into base_link or map.",
         "workByHand": "Take point (1,0) in a camera frame, rotate 90° counter-clockwise, then translate by (2,1). Calculate and draw the parent-frame point.",
         "mathTopics": [
@@ -158,11 +158,11 @@
       },
       {
         "topic": "Compose, invert and check transforms",
-        "course": "Review Level 2 lessons 2.4–2.9: joint origins, robot_state_publisher, package and Xacro",
-        "courseUrl": "https://www.ros2lab.com/course.html",
+        "course": "Review Level 2 lessons 2.3–2.9: URDF links/joints, robot_state_publisher, package and Xacro",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "Transform direction/order errors cause consistently wrong behavior. Work through a chain by hand, then compare it with the published tree.",
         "concept": "If p_B is in frame B, T_A_B converts it to A. A camera point moves camera→base_link→odom→map. Direction and timestamp are part of the data’s meaning.",
-        "courseCoverage": "Revisit 2.4–2.6 for joint origins/types, 2.7 for robot_state_publisher, 2.8 package/launch and 2.9 Xacro. These lessons show where the transform values come from.",
+        "courseCoverage": "Revisit 2.3–2.6 for URDF links, joints and origins, 2.7 for robot_state_publisher, 2.8 package/launch and 2.9 Xacro. These lessons show where the transform values come from.",
         "projectUse": "sentinel_bringup publishes the model tree; sentinel_perception transforms stamped points; Nav2 receives goals in its configured frame.",
         "workByHand": "Write T_map_camera=T_map_base×T_base_camera. Multiply a simple rotation/translation pair, invert it, then compose it back and check for identity.",
         "mathTopics": [
@@ -244,8 +244,8 @@
         }
       }
     ],
-    "resume": "After this frame checkpoint, resume at Level 2 lesson 2.13 (DiffDrive, bridge and teleoperation).",
-    "resumeUrl": "https://www.ros2lab.com/course.html"
+    "resume": "After this frame checkpoint, resume at Level 2 lesson 2.13 (DiffDrive and teleoperation). Lessons 2.10–2.12 should already be covered in the robot-model checkpoint.",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
   },
   "projectAlignment": [
     {

@@ -70,10 +70,10 @@
       {
         "topic": "See the pinhole camera geometry",
         "course": "Use Level 2 lessons 2.1–2.9 and 2.15 for frames, sensor mounting and Gazebo data; the course does not teach RGB-D projection",
-        "courseUrl": "https://www.ros2lab.com/course.html",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "A pixel gives a direction through the camera, not a 3D location. Understand projection before consuming depth or sending a target to the robot.",
         "concept": "The pinhole model maps a 3D point to pixels using focal lengths/principal point. Depth turns a pixel ray into a 3D point; calibration estimates camera parameters.",
-        "courseCoverage": "2.1–2.9 provide frame/model setup and 2.10–2.15 add Gazebo integration and LiDAR. This transfers sensor/TF skills; the course does not teach RGB-D or pinhole projection.",
+        "courseCoverage": "2.1–2.2b and 2.3–2.9 provide frame/model setup; 2.10–2.15 add Gazebo integration and LiDAR. Optional Level 2 Go deeper G8 adds more sensor examples and Level 4 lesson 4.15 introduces color perception for a pick. These transfer sensor/TF skills; RGB-D geometry and pinhole projection remain outside the course.",
         "projectUse": "sentinel_perception back-projects into camera_optical_frame, then TF2 converts to base_link/map; axes, calibration and depth units must be explicit.",
         "workByHand": "Use fx=fy=500 px, (cx,cy)=(320,240), pixel (370,290), Z=2 m. Calculate X=(u−cx)Z/fx and Y=(v−cy)Z/fy; explain the ray.",
         "mathTopics": [
@@ -132,6 +132,12 @@
             "label": "Rose-Hulman · CSSE 461 Homework 1, Problem 1: pinhole projection",
             "url": "https://www.rose-hulman.edu/class/csse/csse461/assignments/hw1/hw1.html#problem-1-pinhole-camera-model",
             "purpose": "Solve the two point-projection questions and explain why doubling both lateral position and depth changes the image point as it does. Show the similar-triangle derivation before substituting values."
+          },
+          {
+            "kind": "LECTURE · OPTIONAL",
+            "label": "Princeton ROB 345/549 · Lecture 9 slides: Optical flow",
+            "url": "https://www.dropbox.com/scl/fi/yjkah2nhv83fdbnf6ea5a/Lecture9_slides.pdf?dl=0&rlkey=d83o8wcmk8oczkogd2tpuogq3",
+            "purpose": "Use optical flow as a university-level extension on image motion and camera observations. This lecture does not cover RGB-D back-projection; use the pinhole and depth resources above for that Sentinel-R requirement."
           }
         ],
         "implementationReferences": [],
@@ -155,11 +161,11 @@
       },
       {
         "topic": "Calibrate, back-project and change frames",
-        "course": "Revisit Level 2 lessons 2.1–2.2 for TF and 2.10–2.15 for simulated sensors",
-        "courseUrl": "https://www.ros2lab.com/course.html",
+        "course": "Revisit Level 2 lessons 2.1–2.2b for TF and 2.10–2.15 for simulated sensors; optional Go deeper G8 and 4.15 for sensor/perception examples",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "After deriving a camera point, account for calibration, depth convention and robot transform. Validate each error source separately.",
         "concept": "Depth can mean optical-axis Z or radial range; image y usually points down. Recover the optical-frame point first, then transform it and compare against simulator truth.",
-        "courseCoverage": "Revisit 2.1–2.2 for TF and 2.10–2.15 for model/sensor integration. Use the lessons to mount and publish a sensor; derive pixel-to-3D geometry from the vision sources.",
+        "courseCoverage": "Revisit 2.1–2.2b for TF and rotations and 2.10–2.15 for model/sensor integration; optional Level 2 Go deeper G8 covers more sensors and Level 4 4.15 covers cube-color perception. Use the lessons to mount and publish a sensor; derive RGB-D pixel-to-3D geometry from the vision sources.",
         "projectUse": "sentinel_simulation bridges simulated camera data into ROS; sentinel_perception validates known points at multiple pixels and depths, then publishes stamped target poses in the required frames.",
         "workByHand": "Hold depth fixed and move a target right from image center; predict X. Double depth at the same pixel offset and show how X/Y scale.",
         "mathTopics": [
@@ -251,8 +257,8 @@
         }
       }
     ],
-    "resume": "RGB-D projection is outside the course. Continue with the linked camera geometry references; resume the course at Level 4 lesson 4.1 only for a moving pan-tilt joint or arm.",
-    "resumeUrl": "https://www.ros2lab.com/course.html"
+    "resume": "RGB-D projection is outside the course. Continue with the linked camera geometry references; resume at Level 4 lesson 4.1 only for a moving pan-tilt joint or arm. Optional lesson 4.15 is a color-perception example for the arm's pick-and-place task.",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
   },
   "projectAlignment": [
     {

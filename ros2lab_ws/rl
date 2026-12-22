@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# rl: one-step access to the ROS 2 Jazzy container and this workspace.
+# Enters the container, sources ROS and the workspace, then runs the command.
+# Run `rl help` for the list of commands.
+
+CONTAINER="sentinel-ros2-jazzy"
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+WS="$(dirname "$SELF")"
+
+# On the host: re-run this same script inside the container.
+if [[ -z "$RL_INSIDE" && -z "$CONTAINER_ID" ]]; then
+  if ! command -v distrobox >/dev/null; then
+    echo "rl: distrobox was not found on the host." >&2
+    exit 1
+  fi
+  exec distrobox enter "$CONTAINER" -- env RL_INSIDE=1 "$SELF" "$@"
+fi
+
+# Inside the container: environment first.
+source "$WS/rl-env.sh"
+
+# Stop the exercise nodes. The [x] pattern stops pkill matching itself.
+stop_nodes() {
+  pkill -f "[t]urtlesim_node" 2>/dev/null
+  pkill -f "[t]urtle_spawner" 2>/dev/null
+  pkill -f "[r]ound_up_controller" 2>/dev/null
+  ros2 daemon stop >/dev/null 2>&1   # clear stale node names
+  return 0
+}
+
+usage() {
+  cat <<'EOF'
+rl                         open a shell with ROS and the workspace ready
+rl build [pkg ...]         colcon build --symlink-install (all, or the named packages)
+rl sim                     start turtlesim, spawner and controller (Ctrl+C stops all)
+rl stop                    stop those three nodes
+rl run <pkg> <exe> [args]  start one node, e.g. rl run my_py_pkg turtle_spawner
+rl nodes                   list nodes
+rl topics                  list topics
+rl services                list services
+rl info <topic>            type and publisher/subscriber count
+rl echo <topic>            print messages
+rl hz <topic>              measured publish rate
+rl pose                    echo /turtle1/pose
+rl alive                   echo /alive_turtles
+rl <anything else>         passed straight to ros2, e.g. rl pkg list
+EOF
+}
+
+cmd="${1:-shell}"
+[[ $# -gt 0 ]] && shift
+
+case "$cmd" in
+  shell)
+    # Interactive shell; the env is already sourced, so plain `ros2 ...` works.
+    export PS1='(ros2lab) \w \$ '
+    exec bash --norc -i ;;
+  help|-h|--help) usage ;;
+  build)
+    if [[ $# -gt 0 ]]; then
+      colcon build --symlink-install --packages-select "$@"
+    else
+      colcon build --symlink-install
+    fi ;;
+  sim)
+    stop_nodes
+    sleep 1
+    trap 'stop_nodes; exit 0' INT TERM
+    ros2 run turtlesim turtlesim_node &
+    sleep 3
+    ros2 run my_py_pkg turtle_spawner &
+    ros2 run my_py_pkg round_up_controller &
+    wait ;;
+  stop)     stop_nodes; echo "rl: stopped" ;;
+  run)      ros2 run "$@" ;;
+  nodes)    ros2 node list ;;
+  topics)   ros2 topic list ;;
+  services) ros2 service list ;;
+  info)     ros2 topic info "$@" ;;
+  echo)     ros2 topic echo "$@" ;;
+  hz)       ros2 topic hz "$@" ;;
+  pose)     ros2 topic echo /turtle1/pose ;;
+  alive)    ros2 topic echo /alive_turtles ;;
+  *)        ros2 "$cmd" "$@" ;;
+esac

@@ -63,11 +63,11 @@
     "steps": [
       {
         "topic": "Understand maps and localization before launching Nav2",
-        "course": "Course prerequisite: Level 2 lessons 2.13–2.16 and project 2.20; the course does not teach SLAM or Nav2",
-        "courseUrl": "https://www.ros2lab.com/course.html",
+        "course": "Prerequisite: Level 2 mobile-base lessons 2.13–2.16b and optional project 2.20; optional Level 2B lessons 2.22–2.29 cover SLAM and Nav2",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "Keep map, localization and SLAM distinct before launching a stack: the map describes the world, localization estimates pose, and SLAM estimates map and pose together.",
         "concept": "Occupancy grids discretize space and store uncertain evidence. Odometry predicts motion but drifts. Range observations constrain pose; SLAM estimates trajectory and map together.",
-        "courseCoverage": "2.13–2.16 and optional project 2.20 provide the mobile-base, LiDAR and odometry prerequisites. The course explicitly excludes SLAM and Nav2, so this chapter adds that theory track.",
+        "courseCoverage": "2.13–2.16b and optional project 2.20 provide the mobile-base, LiDAR and odometry prerequisites. Optional Level 2B lessons 2.22–2.24 cover SLAM Toolbox and saving a map; 2.25–2.29 cover AMCL, costmaps, Python goals/waypoints and a frame fault drill. Sentinel-R adapts those skills to its own robot and inspection scenario.",
         "projectUse": "sentinel_navigation uses slam_toolbox to map, localization for map→odom, then Nav2 to plan/control. Correct sensors, odometry and frames precede tuning.",
         "workByHand": "Draw a 5×5 grid and a laser beam. Mark free/occupied evidence; shift the robot pose slightly and predict how the scan lands differently.",
         "mathTopics": [
@@ -138,6 +138,12 @@
             "label": "Brown · Assignment 2, Question 2: discrete Bayes localization",
             "url": "https://github.com/CSCI-1952D-Intelligent-Robotics/Assignment-2#question-2-discrete-bayes-localization",
             "purpose": "Work through the assignment’s prediction and laser-based correction of a pose belief on a known occupancy map. Identify the belief state, motion model and observation model before reading the implementation notes. Its ROS 2/MuJoCo setup is optional for this theory pass."
+          },
+          {
+            "kind": "LECTURE · OPTIONAL",
+            "label": "Princeton ROB 345/549 · Lecture 13 slides: Occupancy-grid SLAM",
+            "url": "https://www.dropbox.com/scl/fi/cixkuxjf0bpcjjaa2jygb/Lecture13_slides.pdf?dl=0&rlkey=hylob4bn6e2sq73yeaf7y996s",
+            "purpose": "Follow the occupancy-grid SLAM derivation and connect pose uncertainty, range observations and map evidence. The lecture supplies theory; use ROS2Lab's optional Level 2B lessons and Jazzy documentation for the Sentinel-R implementation."
           }
         ],
         "implementationReferences": [],
@@ -254,8 +260,8 @@
         }
       }
     ],
-    "resume": "Robots in Motion v2 does not cover SLAM or Nav2. Continue with the linked Nav2/SLAM lessons; return to course Level 4 lesson 4.1 only if you add a pan-tilt unit or arm.",
-    "resumeUrl": "https://www.ros2lab.com/course.html"
+    "resume": "Continue with optional Level 2B lessons 2.22–2.29 for the course's SLAM and Nav2 sequence. Return to Level 3 arm lessons and Level 4 lesson 4.1 only if adding a pan-tilt unit or arm.",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
   },
   "projectAlignment": [
     {

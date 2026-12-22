@@ -55,11 +55,11 @@
     "steps": [
       {
         "topic": "Represent a long-running mission as an action",
-        "course": "Optional Level 1 lessons 1.G1.1–1.G1.2: action goals, feedback and cancellation",
-        "courseUrl": "https://www.ros2lab.com/course.html",
+        "course": "Optional Level 1 lessons 1.11.2–1.11.3: action goals, feedback and cancellation",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "A mission takes time, can fail and must be observable. Design states/transitions before choosing an action or behavior-tree API.",
         "concept": "Inspection moves observe→select view→navigate→observe→accept/retry/stop. A state machine makes decisions explicit; an action carries goal, progress, result and cancellation.",
-        "courseCoverage": "Optional 1.G1.1–1.G1.2 teach long-running actions, feedback and cancellation. Level 2 provides the sensors and frames that the mission coordinates; Nav2 behavior trees are separate.",
+        "courseCoverage": "Optional 1.11.2–1.11.3 teach an action server/client, feedback and cancellation. Level 2 provides sensors and frames; optional Level 2B lessons 2.27–2.28 add Python navigation goals/waypoints and a frame fault drill. Sentinel-R's inspection state machine and viewpoint scoring are project extensions.",
         "projectUse": "sentinel_inspection owns mission goal/result, calls Nav2 and perception, and handles timeout, cancellation and recovery explicitly.",
         "workByHand": "Draw mission states/arrows. Label each trigger and failure path; walk one successful run and one invisible-target retry.",
         "mathTopics": [
@@ -132,11 +132,11 @@
       },
       {
         "topic": "Score viewpoints with a rule you can explain",
-        "course": "Level 2 lessons 2.13–2.16 as motion/sensor prerequisites; no course lesson on active inspection",
-        "courseUrl": "https://www.ros2lab.com/course.html",
+        "course": "Level 2 lessons 2.13–2.16b as motion/sensor prerequisites; Level 2B 2.27–2.28 for Nav2 goals and fault handling; no course lesson on active target inspection",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "Viewpoint choice is optimization under uncertainty. A score matters only if each term has physical meaning and weight changes are understandable.",
         "concept": "Trade visibility/expected information against distance/risk. Information gain is expected uncertainty reduction; a weighted score is an interpretable model, not a universal law.",
-        "courseCoverage": "The course does not teach active inspection. Reuse Level 2 motion (2.13–2.16) and sensor (2.15) exercises; build the information-gain and viewpoint-selection model here.",
+        "courseCoverage": "The course does not teach active target inspection. Reuse Level 2 motion (2.13–2.16b) and sensor (2.15) lessons plus optional Level 2B navigation goals (2.27) and fault handling (2.28); build the information-gain and viewpoint-selection model here.",
         "projectUse": "sentinel_inspection scores candidate base poses, asks Nav2 to reach one, then uses camera evidence to accept or retry the inspection.",
         "workByHand": "Use weights (wᵥ,wᵢ,w_d,w_c)=(0.4,0.2,0.2,0.2). Score A=(V=.9,I=.4,d=.1,C=.1), B=(.7,.9,.4,.2), and C=(.8,.7,.4,.1) with S=wᵥV+wᵢI−w_d d−w_c C. Then double only wᵢ and recompute; explain why the winner can change.",
         "mathTopics": [
@@ -207,10 +207,10 @@
       {
         "topic": "Add MoveIt only for a moving camera joint or arm",
         "course": "If adding pan-tilt or an arm, study Level 4 lessons 4.1–4.8: FK/IK, collision geometry, Setup Assistant, MoveIt and motion commands",
-        "courseUrl": "https://www.ros2lab.com/course.html",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "MoveIt matters when a camera joint/arm moves under collision constraints. Learn geometric models before using planning setup screens.",
         "concept": "Forward kinematics maps joint angles to camera/tool pose. Inverse kinematics asks which angles reach a pose; there can be zero, one or many solutions subject to limits/collisions.",
-        "courseCoverage": "Level 4 4.1 introduces MoveIt and FK/IK; 4.2 prepares collision geometry; 4.3–4.4 set up and inspect the generated package; 4.5–4.8 add gripper, bringup and motion commands. Do Level 3 arm-control lessons as needed first.",
+        "courseCoverage": "Level 4 4.1 introduces MoveIt and FK/IK; 4.2 prepares collision geometry; 4.3–4.4 set up and inspect the generated package; 4.5–4.8 add gripper, bringup and motion commands. Lesson 4.7b adds point goals and 3-D frames; 4.9–4.11 build the pick-and-place capstone. Do Level 3 arm-control lessons as needed first; action lesson 1.11.2 is a prerequisite.",
         "projectUse": "sentinel_control exposes pan/tilt joints; sentinel_inspection requests orientation only when useful. Add MoveIt when multi-joint/collision constraints justify it.",
         "workByHand": "For a pan joint, point to target (x,y) using θ=atan2(y,x). Draw how joint axes change the camera frame before attempting inverse kinematics.",
         "mathTopics": [
@@ -307,8 +307,8 @@
         }
       }
     ],
-    "resume": "For a mobile-base-only mission, continue to the evaluation checkpoint. If adding pan-tilt or an arm, return to the Level 3 arm lessons, then take Level 4 lessons 4.1–4.11; project 4.12 is optional.",
-    "resumeUrl": "https://www.ros2lab.com/course.html"
+    "resume": "For a mobile-base-only mission, continue to the evaluation checkpoint after Level 2B navigation practice. If adding pan-tilt or an arm, return to the Level 3 arm lessons, then take Level 4 lessons 4.1–4.11; project 4.12 and perception lesson 4.15 are optional.",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
   },
   "projectAlignment": [
     {
@@ -352,6 +352,51 @@
       "why": "It explains a modular, reactive way to organize a long-running mission with conditions, sequences, retries and recovery, rather than hiding mission logic inside one large callback.",
       "takeaway": "Read a behavior tree’s running, success and failure flow, then sketch how navigation, a fresh observation, acceptance and bounded retry fit Sentinel-R’s inspection mission.",
       "readingGuide": "Use Chapter 1 only for the first pass: read the motivation, basic node semantics and one robot example. Draw a small tree and trace success, failure and retry by hand. This is a book preprint for learning, not a requirement to implement a tree before the mission design is clear."
+    },
+    {
+      "kind": "Optional advanced university lecture",
+      "title": "Princeton ROB 345 · Lecture 22: Agentic robots",
+      "citation": "Anirudha Majumdar · Princeton University, Fall 2026",
+      "url": "https://www.youtube.com/watch?v=Q7IP9KK2ZsQ",
+      "why": "Use this after the bounded Sentinel-R state machine works to explore how a language-model-based agent could interpret a task, select robot capabilities and revise a plan from feedback.",
+      "takeaway": "Keep the agent at the task level: convert its output into validated intents and existing typed ROS actions, with limits, explicit failure results and a human-help path.",
+      "readingGuide": "Watch the lecture, then sketch a narrow extension in which an agent may choose among inspect-target, navigate-to-safe-view and ask-operator actions. Write checks for ambiguous targets, unreachable goals, bad model output and cancellation. Do not connect free-form model output to velocity commands."
+    },
+    {
+      "kind": "Optional advanced lecture slides",
+      "title": "Princeton ROB 345 · Lecture 22 slides: Agentic robots",
+      "citation": "Anirudha Majumdar · Princeton University, Fall 2026",
+      "url": "https://www.dropbox.com/scl/fi/6jcdq3zp43kocrm20iyhg/Lecture22.pdf?dl=0&rlkey=0uhsc951bbjh5tcv3ik4oyr36",
+      "why": "Read the slides alongside the lecture video and map the agent's tools, state and feedback to Sentinel-R's inspection mission interfaces.",
+      "takeaway": "An agentic planner can sit above perception and navigation; its plans still need to pass through explicit capability and safety checks.",
+      "readingGuide": "Mark where the agent observes, plans, calls a capability and receives an outcome. Compare those boundaries with the Sentinel-R graph and identify which node owns goal validation and stop/retry decisions."
+    },
+    {
+      "kind": "Optional advanced lecture slides",
+      "title": "Princeton ROB 345 · Lecture 18 slides: Vision-language-action models",
+      "citation": "Princeton University · Fall 2026",
+      "url": "https://www.dropbox.com/scl/fi/lscr1u97yt6s7uysws7ey/Lecture18_slides.pdf?dl=0&rlkey=05nfn1oe3cbqy0enq80cs3ca0",
+      "why": "This gives a research-level comparison point for systems that learn perception-to-action behavior from robot data, beyond a tool-using task planner.",
+      "takeaway": "Separate high-level language planning from policies that consume visual observations and produce robot actions; they have different data, runtime and evaluation needs.",
+      "readingGuide": "Review the model inputs, action representation and training data. Relate the lecture to Sentinel-R's RGB-D target estimate and typed inspection action, while keeping learned direct control outside the baseline build."
+    },
+    {
+      "kind": "Optional research paper · uncertainty-aware LLM planning",
+      "title": "Robots That Ask for Help: Uncertainty Alignment for Large Language Model Planners",
+      "citation": "Allen Z. Ren et al. · Conference on Robot Learning, 2023",
+      "url": "https://proceedings.mlr.press/v229/ren23a.html",
+      "why": "Its KnowNo method studies when an LLM-based robot planner should ask a person for clarification instead of proceeding with an uncertain plan.",
+      "takeaway": "Connect model uncertainty to explicit operator intervention; in Sentinel-R, low-confidence perception or ambiguous target instructions should end in a clear question or safe stop.",
+      "readingGuide": "Read the abstract, method overview and experiments. Compare the paper's uncertainty/help threshold with Sentinel-R's perception confidence, retry limit and terminal outcomes; treat its statistical assumptions as part of the design, not as a generic confidence score."
+    },
+    {
+      "kind": "Optional advanced lecture slides · safety",
+      "title": "Princeton ROB 345 · Lecture 23 slides: Safety, fairness and jobs",
+      "citation": "Princeton University · Fall 2026",
+      "url": "https://www.dropbox.com/scl/fi/fcwlunpl19eeft2goy2i1/Lecture23.pdf?dl=0&rlkey=eijcckcdbcx0eeyvkmp3055zf",
+      "why": "Use this broader discussion to review the human and system consequences of giving a robot agent more autonomy.",
+      "takeaway": "Document the operator's control, safe-stop behavior, failure reporting and limits of the agent alongside its task success.",
+      "readingGuide": "After the lecture, write a short review for the Sentinel-R agent extension: allowed capabilities, prohibited outputs, escalation conditions, cancellation path and evidence needed to claim it behaved safely."
     }
   ]
 }

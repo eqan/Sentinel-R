@@ -1,0 +1,74 @@
+#compdef rl
+# Tab completion for the `rl` helper (see ros2lab_ws/rl).
+# Package and executable names come from the workspace's install/ folder, so
+# they appear instantly. Topic names need the running ROS graph, so they take
+# a moment because they are read from inside the container.
+
+_rl() {
+  local rl_bin=${commands[rl]:A}
+  local ws=${rl_bin:h}
+  local -a subcommands pkgs execs topics
+  local pkg
+
+  subcommands=(
+    'shell:open a shell with ROS and the workspace ready'
+    'build:colcon build --symlink-install'
+    'sim:start turtlesim, spawner and controller'
+    'stop:stop the exercise nodes'
+    'run:start one node (package, then executable)'
+    'nodes:list nodes'
+    'topics:list topics'
+    'services:list services'
+    'info:topic type and publisher/subscriber counts'
+    'echo:print messages from a topic'
+    'hz:measure a topic publish rate'
+    'pose:echo /turtle1/pose'
+    'alive:echo /alive_turtles'
+    'help:show the command list'
+  )
+
+  # Packages that have been built into this workspace, plus turtlesim.
+  pkgs=(${ws}/install/*/share/ament_index/resource_index/packages/*(N:t) turtlesim)
+  pkgs=(${(u)pkgs})
+
+  case $CURRENT in
+    2)
+      _describe -t commands 'rl command' subcommands
+      ;;
+    3)
+      case $words[2] in
+        run)
+          _wanted packages expl 'package' compadd -a pkgs ;;
+        build)
+          # Packages in src/ (anything with a package.xml).
+          local -a srcpkgs
+          srcpkgs=(${ws}/src/*/package.xml(N:h:t))
+          _wanted packages expl 'package to build' compadd -a srcpkgs ;;
+        info|echo|hz)
+          _message -r 'reading topics from the container...'
+          topics=(${(f)"$(rl topics 2>/dev/null)"})
+          _wanted topics expl 'topic' compadd -a topics ;;
+      esac
+      ;;
+    4)
+      if [[ $words[2] == run ]]; then
+        pkg=$words[3]
+        if [[ $pkg == turtlesim ]]; then
+          execs=(turtlesim_node turtle_teleop_key draw_square mimic)
+        else
+          execs=(${ws}/install/$pkg/lib/$pkg/*(N.x:t))
+        fi
+        _wanted executables expl 'executable' compadd -a execs
+      fi
+      ;;
+    *)
+      [[ $words[2] == build ]] && {
+        local -a srcpkgs
+        srcpkgs=(${ws}/src/*/package.xml(N:h:t))
+        _wanted packages expl 'package to build' compadd -a srcpkgs
+      }
+      ;;
+  esac
+}
+
+_rl "$@"

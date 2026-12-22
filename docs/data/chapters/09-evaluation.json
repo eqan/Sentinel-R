@@ -50,11 +50,11 @@
     "steps": [
       {
         "topic": "Learn to record and replay evidence",
-        "course": "Optional Level 1 lesson 1.G3: bags; optional 1.G5: package and launch tests; Level 2 outcome: compare Gazebo pose with odometry",
-        "courseUrl": "https://www.ros2lab.com/course.html",
+        "course": "Optional Level 1 lesson 1.11.6: bags; optional 1.11.8: package and launch tests; Level 3 lesson 3.6b compares Gazebo motion with odometry",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "A successful demo is not reliability evidence. Record synchronized inputs/outcomes so behavior can be explained and reproduced.",
         "concept": "A rosbag records time-stamped messages. A repeatable experiment also needs map, parameters, initial pose, goal and simulator setup.",
-        "courseCoverage": "Optional 1.G3 records/replays bags; 1.G5 adds package/launch tests. Level 2 teaches comparing Gazebo pose and odometry, making a repeatable measurement possible.",
+        "courseCoverage": "Optional 1.11.6 records/replays bags and 1.11.8 adds package/launch tests. Level 2 lesson 2.16b and Level 3 lesson 3.6b build motion/odometry comparisons for repeatable measurement.",
         "projectUse": "sentinel_bringup provides repeatable launches; record /tf, /odom, /scan, camera and mission results to replay failures.",
         "workByHand": "Write a run sheet. At matched timestamps subtract estimated pose from Gazebo truth; retain x/y/heading residual signs.",
         "mathTopics": [
@@ -128,11 +128,11 @@
       },
       {
         "topic": "Choose metrics that answer a project question",
-        "course": "Level 2 outcome and project 2.20: compare Gazebo pose with odometry; use Level 3 project 3.10 for a system-debugging exercise",
-        "courseUrl": "https://www.ros2lab.com/course.html",
+        "course": "Level 2 lesson 2.16b and Level 3 lesson 3.6b: compare motion with odometry; optional Level 2 project 2.20 and Level 3 project 3.10",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "Metrics turn a claim into a checkable result. Choose one that answers a question, state units/reference and report variation over trials.",
         "concept": "RMSE gives typical error scale and penalizes large misses; success rate is successes/attempts. Mean/std summarize variation; show failures too.",
-        "courseCoverage": "Optional project 2.20 compares odometry with truth; optional 3.10 is a controller/debugging challenge. Extend those comparisons with navigation success and target-localization error.",
+        "courseCoverage": "Lessons 2.16b and 3.6b compare commanded/actual motion and odometry. Optional project 2.20 is the Inspection cart; optional project 3.10 takes over a bringup. Extend the course evidence with navigation success and target-localization error.",
         "projectUse": "Evaluation scripts report navigation success/time, pose error and target-localization error; store each result with map/configuration.",
         "workByHand": "For position errors 0.1, 0.1 and 0.2 m, calculate RMSE. For 2/3 successful runs, report fraction and percent; explain one more failure. Then say what additional repeated trials and an interval would be needed before claiming the success rate generalizes.",
         "mathTopics": [
@@ -212,8 +212,8 @@
         }
       }
     ],
-    "resume": "For full course completion, return to any deferred Level 3 arm lessons and then Level 4 lessons 4.1–4.11; Level 2 project 2.20, Level 3 project 3.10 and Level 4 project 4.12 are optional.",
-    "resumeUrl": "https://www.ros2lab.com/course.html"
+    "resume": "For full course completion, return to deferred Level 2 arm lessons 2.17–2.19, Level 3 arm lessons 3.7–3.9b and Level 4 lessons 4.1–4.11. Optional projects are 2.20, 3.10 and 4.12; optional Go deeper and Level 5 hardware lessons are separate extensions.",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
   },
   "projectAlignment": [
     {

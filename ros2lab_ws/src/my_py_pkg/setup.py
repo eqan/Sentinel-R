@@ -26,6 +26,7 @@ setup(
         'console_scripts': [
             # "<command> = <module>:<function>", run with `ros2 run my_py_pkg`
             "round_up_controller = my_py_pkg.round_up_controller:main",
+            "turtle_spawner = my_py_pkg.turtle_spawner:main",
             "py_test = my_py_pkg.my_first_node:main",
         ],
     },

@@ -59,11 +59,11 @@
     "steps": [
       {
         "topic": "Learn how noise and bias differ",
-        "course": "Level 2 lessons 2.15–2.16: LiDAR data and measured motion; revisit 2.20 project for pose-versus-odometry comparison",
-        "courseUrl": "https://www.ros2lab.com/course.html",
+        "course": "Level 2 lessons 2.15–2.16b: LiDAR and closed-loop motion; Level 3 lesson 3.6b compares motion and odometry; optional project 2.20",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "Sensor values are evidence with limitations. Learn noise and bias so a poor model is not mistaken for a software bug.",
         "concept": "Noise varies sample to sample; bias shifts readings together. Encoders accumulate scale/slip error, gyros integrate bias, and simulator truth provides a reference.",
-        "courseCoverage": "2.15 introduces LiDAR scans; 2.16 compares commanded open-loop motion with measured motion; optional project 2.20 explicitly compares Gazebo pose and odometry.",
+        "courseCoverage": "2.15 introduces LiDAR scans; 2.16 and 2.16b exercise open- and closed-loop motion; 3.6b compares a Gazebo drive with odometry. Optional project 2.20 applies the Level 2 mobile-robot skills.",
         "projectUse": "sentinel_simulation configures Gazebo-to-ROS sensor bridges; sentinel_state_estimation records encoder, IMU and simulator-truth streams with timestamps so plots expose bias, drift and scatter before filtering.",
         "workByHand": "Record ten stationary readings. Estimate mean/spread, add a constant offset to all, and explain why more samples reduce noise but not bias.",
         "mathTopics": [
@@ -145,11 +145,11 @@
       },
       {
         "topic": "Build intuition for state estimation",
-        "course": "Optional Level 1 lesson 1.G3: record and replay a bag; use the sensor and odometry skills from Level 2",
-        "courseUrl": "https://www.ros2lab.com/course.html",
+        "course": "Optional Level 1 lesson 1.11.6: record and replay a bag; use the sensor and odometry skills from Levels 2–3",
+        "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "State estimation combines a motion prediction with uncertain measurements. Learn probability first; an EKF API cannot validate its assumptions or frames.",
         "concept": "State is what you want to know; controls predict change; sensors observe noisily. Bayesian filtering balances prediction/evidence by uncertainty. Kalman is linear-Gaussian; EKF locally linearizes nonlinear models.",
-        "courseCoverage": "Optional 1.G3 records/replays a bag. Level 2 supplies LiDAR and odometry comparison; the course does not derive IMU fusion or EKF design.",
+        "courseCoverage": "Optional 1.11.6 records/replays a bag. Level 2 supplies LiDAR and motion exercises and Level 3.6b compares odometry; the course does not derive IMU fusion or EKF design.",
         "projectUse": "sentinel_state_estimation validates wheel odometry and IMU separately, then fuses them into odom→base_link; global corrections stay in localization.",
         "workByHand": "First explain P(x|z) ∝ P(z|x)P(x) in words. For a scalar Gaussian update, use prior x=0 m with variance P=4 m² and measurement z=2 m with variance R=1 m². Calculate K=P/(P+R), the updated mean x+K(z−x), and updated variance (1−K)P; explain why the more certain source gets more weight.",
         "mathTopics": [
@@ -232,6 +232,12 @@
             "label": "University of Washington · CSE 571 Homework 2: EKF and particle-filter localization",
             "url": "https://courses.cs.washington.edu/courses/cse571/22sp/homeworks/A2.pdf#page=1",
             "purpose": "Start with the written motion-model and observation-model Jacobians, then study the EKF and particle-filter implementation and their noise experiments. Focus on deriving prediction and correction from the model before looking at code; the supplied simulator is separate from Sentinel-R."
+          },
+          {
+            "kind": "LECTURE · OPTIONAL",
+            "label": "Princeton ROB 345/549 · Lecture 12 slides: Kalman and particle filtering",
+            "url": "https://www.dropbox.com/scl/fi/4lirieq70wdevvyp5eo9w/Lecture12.pdf?dl=0&rlkey=wueuh3pj08qpncxxkd4pylujm",
+            "purpose": "Use the lecture slides to deepen the state-estimation model behind the scalar update. Focus on prediction, measurement correction and uncertainty; derive Sentinel-R's wheel/IMU models separately. The Princeton course page also links Lectures 10–11 on nondeterministic and Bayes filtering."
           }
         ],
         "implementationReferences": [
@@ -259,8 +265,8 @@
         }
       }
     ],
-    "resume": "The course covers LiDAR in lesson 2.15, but not IMU fusion/EKF. If you have not done it, resume at optional project 2.20; then use the linked state-estimation material for Sentinel-R.",
-    "resumeUrl": "https://www.ros2lab.com/course.html"
+    "resume": "The course covers LiDAR in 2.15 and motion/odometry comparison in 3.6b, but not IMU fusion/EKF. Optional project 2.20 provides another mobile-robot practice task; use the linked state-estimation material for Sentinel-R.",
+    "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
   },
   "projectAlignment": [
     {
