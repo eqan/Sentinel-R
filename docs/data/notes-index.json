@@ -51,6 +51,19 @@
       "pdf": "notes/module-01-part-02-question-01-first-pass.pdf"
     },
     {
+      "id": "ch01-build-a-configurable-target-alarm",
+      "title": "Build a configurable target alarm",
+      "owner": "eqan",
+      "exerciseId": "ch01-s02-target-alarm",
+      "chapter": "01",
+      "pass": "reference",
+      "kind": "Concepts & math",
+      "created": "2026-12-22",
+      "path": "notes/ch01-build-a-configurable-target-alarm.md",
+      "createdAt": "2026-12-22T17:18:49+00:00",
+      "pdf": "notes/ch01-build-a-configurable-target-alarm.pdf"
+    },
+    {
       "id": "ch01-university-of-maryland-exercise-1-publisher-subscriber-pass",
       "title": "University of Maryland · Exercise 1: Publisher/subscriber pass",
       "owner": "eqan",

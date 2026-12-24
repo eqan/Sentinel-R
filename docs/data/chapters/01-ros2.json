@@ -129,11 +129,11 @@
       {
         "topic": "Understand message patterns and application structure",
         "firstPassExerciseId": "ch01-s02-message-patterns",
-        "course": "Level 1 modules 1.4–1.8: topics, services, interfaces, parameters and launch",
+        "course": "Level 1 modules 1.4–1.8: topics, services, interfaces, parameters and launch; optional Level 2 lesson 2.G1 on QoS",
         "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "Choose an interface because its timing and ownership fit the task, not because an API sample happened to use it.",
         "concept": "Topics are asynchronous streams; services are bounded request/response; actions are long tasks with progress/cancel; parameters configure a node. Launch assembles these responsibilities.",
-        "courseCoverage": "1.4.1–1.4.3 cover publishers, subscribers, remapping and closed-loop turtlesim; 1.5.1 builds a service server/client; 1.6.1 defines a message; 1.7.1 covers parameters/YAML; 1.8.1 launches the application. Compare each communication contract with the robot task.",
+        "courseCoverage": "1.4.1–1.4.3 cover publishers, subscribers, remapping and closed-loop turtlesim; 1.5.1 builds a service server/client; 1.6.1 defines a message; 1.7.1 covers parameters/YAML; 1.8.1 launches the application. Optional Level 2 lesson 2.G1 diagnoses a QoS mismatch when a topic exists but a subscriber receives nothing. Compare each communication contract with the robot task.",
         "projectUse": "Use topics for /scan, /odom and detections; services for bounded setup; actions for Nav2/inspection goals; parameters for thresholds and frame names.",
         "workByHand": "Classify /scan, save-map, navigate-to-pose and detector confidence by repetition, response, feedback/cancel and ownership.",
         "mathTopics": [
@@ -215,6 +215,7 @@
         ],
         "miniProject": {
           "title": "Build a configurable target alarm",
+          "exerciseId": "ch01-s02-target-alarm",
           "build": "Extend the range stream with a detector node whose threshold is a parameter, whose detected state is a topic, and whose reset is a short service. Start the nodes from one launch file; explain why each interface fits its timing.",
           "evidence": "A changed threshold changes detections; a service call resets the state; include the graph and the interface names/types."
         }

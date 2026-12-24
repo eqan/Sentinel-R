@@ -69,11 +69,11 @@
     "steps": [
       {
         "topic": "Derive differential-drive motion from wheel geometry",
-        "course": "Level 2 lessons 2.13–2.16b: DiffDrive, bridge, worlds, LiDAR and closed-loop motion; then Level 3 lesson 3.1 introduces ros2_control",
+        "course": "Level 2 lessons 2.13–2.16b: DiffDrive, bridge, worlds, LiDAR and closed-loop motion; optional Go deeper G7 adds PID/lidar-avoidance/twist-mux projects; then Level 3 introduces ros2_control",
         "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "Wheel geometry determines which motions the base can make. Derive wheel-to-body motion before tuning or debugging a command topic.",
         "concept": "Each wheel rim speed is radius × angular speed. The average moves forward; the difference turns. Equal speeds go straight, opposite speeds turn in place, one stopped wheel makes an arc.",
-        "courseCoverage": "2.13 and 2.13b drive my_bot with DiffDrive, a bridge, odometry and TF; 2.14 adds a world; 2.15 adds LiDAR; 2.16 and 2.16b exercise open- and closed-loop motion. Then study 3.1 Why ros2_control before its controller setup.",
+        "courseCoverage": "2.13 and 2.13b drive my_bot with DiffDrive, a bridge, odometry and TF; 2.14 adds a world; 2.15 adds LiDAR; 2.16 and 2.16b exercise open- and closed-loop motion. Optional Level 2 Go deeper G7 has PID, lidar-avoidance and twist-mux projects. Then study 3.1 Why ros2_control before its controller setup.",
         "projectUse": "sentinel_description supplies wheel radius/separation and axes; sentinel_control configures diff_drive_controller; Gazebo motion is checked against prediction.",
         "workByHand": "Use r=0.05 m, b=0.30 m, ωL=4 rad/s and ωR=6 rad/s. Calculate rim speeds, forward speed and yaw rate; predict turn direction.",
         "mathTopics": [
@@ -155,11 +155,11 @@
       },
       {
         "topic": "Connect kinematics to control and ros2_control",
-        "course": "Level 3 lessons 3.1–3.6b: why ros2_control, controller tag/YAML, start/debug and Gazebo integration",
+        "course": "Level 3 lessons 3.1–3.6b: why ros2_control, controller tag/YAML, start/debug and Gazebo integration; optional 3.12 tunes a PID loop",
         "courseUrl": "https://www.ros2lab.com/zero-to-moveit2.html",
         "why": "Motion evolves over time and actuators do not respond perfectly. Learn integration and feedback before changing gains.",
         "concept": "Pose integrates velocity. A controller compares target/measured wheel speed; P, I and D respond to present, accumulated and changing error. ros2_control supplies interfaces/lifecycle around the control problem.",
-        "courseCoverage": "3.1 motivates ros2_control; 3.2 adds the tag; 3.3 configures joint_state_broadcaster/diff_drive_controller; 3.4 starts them; 3.5 debugs with the CLI; 3.6 and 3.6b use the stack in Gazebo and compare odometry. Arm lessons 3.7–3.9b are core Level 3 content but can be deferred on the mobile-base path.",
+        "courseCoverage": "3.1 motivates ros2_control; 3.2 adds the tag; 3.3 configures joint_state_broadcaster/diff_drive_controller; 3.4 starts them; 3.5 debugs with the CLI; 3.6 and 3.6b use the stack in Gazebo and compare odometry. Optional 3.12 tunes a PID loop with a step-response exercise. Arm lessons 3.7–3.9b are core Level 3 content but can be deferred on the mobile-base path.",
         "projectUse": "sentinel_control configures controller_manager/diff_drive_controller; compare /cmd_vel, /odom and wheel states with versioned gains.",
         "workByHand": "Use the previous wheel example over Δt=0.1 s at θ=0 to estimate pose change. Then treat x′=v and v′=a: from x₀=0 m, v₀=1 m/s, a=0.2 m/s² and Δt=0.1 s, use forward Euler to calculate x₁ and v₁. Repeat as two half-steps and compare. Finally, with target 5 and measured 4 rad/s, calculate error and say what P/I/D reacts to.",
         "mathTopics": [
@@ -258,7 +258,7 @@
         }
       }
     ],
-    "resume": "After the drive checkpoint, 2.20 (Inspection cart) is an optional Level 2 project. Level 2 arm lessons 2.17–2.19 and Level 3 arm lessons 3.7–3.9b are core to their level certificates but may be deferred while building the mobile base. Level 3 project 3.10 is optional.",
+    "resume": "After the drive checkpoint, 2.20 (Inspection cart) is an optional Level 2 project. Level 2 arm lessons 2.17–2.19 and Level 3 arm lessons 3.7–3.9b are core to their level certificates but may be deferred while building the mobile base. Level 3 project, review and engineer's toolkit lessons 3.10–3.15 are optional; 3.12 is useful for the drive checkpoint.",
     "resumeUrl": "https://www.ros2lab.com/zero-to-moveit2.html"
   },
   "projectAlignment": [
