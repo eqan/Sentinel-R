@@ -179,3 +179,16 @@ to save, first troubleshooting checks and a course resume point.
 
 The Jazzy container installation and initial course workspace are verified;
 the next project step is to add the first Sentinel-R package and checkpoint.
+
+## Support this project
+
+Sentinel-R is free to read, run and learn from. If it helps you and you would
+like to support more work like it, you can contribute here:
+
+- **Patreon:** [patreon.com/eqan](https://patreon.com/eqan)
+- **USDT (Tron, TRC20):** `TU9zwfEAMKYsg5LfR4FbZnBjhHmC5vmeEE`
+- **USDT / ERC-20 tokens (Ethereum):** `0x0eb2ee8ab45635cc2aea598f9968a93c550450e9`
+- **Bitcoin (BTC):** `1FkAiAAbEgb69gqrZtSr3Ew7dsnmTaUwen`
+
+Send each coin only on its own network, and copy the address carefully:
+crypto transfers cannot be reversed.
