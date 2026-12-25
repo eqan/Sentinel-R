@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="./styles.css?v=notes-layout-20261215" />
+  <link rel="stylesheet" href="./styles.css?v=support-20261225" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the book</a>
@@ -39,6 +39,7 @@
             <button class="sync-button sign-out-button" id="syncSignOut" type="button" hidden>Sign out</button>
             <span class="sync-status" id="syncStatus" aria-live="polite">Sign in to sync progress across devices.</span>
           </div>
+          <button class="support-button" id="supportButton" type="button" aria-haspopup="dialog" title="Support this project"><svg class="ui-icon ui-icon-heart" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 13.5S2.5 10.2 2.5 6.3A3 3 0 0 1 8 4.8a3 3 0 0 1 5.5 1.5C13.5 10.2 8 13.5 8 13.5Z" /></svg><span>Support</span></button>
           <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-controls="chapterSidebar" aria-expanded="true" title="Hide chapter sidebar">
             <span aria-hidden="true"><svg class="ui-icon ui-icon-menu" viewBox="0 0 16 16" focusable="false"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" /></svg></span><span data-toggle-label>Hide chapters</span>
           </button>
@@ -87,10 +88,26 @@
       </footer>
     </main>
   </div>
+  <dialog class="support-dialog" id="supportDialog" aria-labelledby="supportTitle">
+    <form method="dialog" class="support-close-row"><button class="support-close" aria-label="Close support dialog">&times;</button></form>
+    <p class="kicker">Support Sentinel-R</p>
+    <h2 id="supportTitle">Help keep this guide growing</h2>
+    <p class="support-lede">Sentinel-R is free to read, run and learn from. If it helps you, you can contribute to my work with a membership or a crypto donation. Thank you.</p>
+    <a class="button primary support-patreon" href="https://patreon.com/eqan" target="_blank" rel="noopener noreferrer">Support on Patreon <svg class="ui-icon ui-icon-right" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h9M8 4l4 4-4 4" /></svg></a>
+    <ul class="support-wallets">
+      <li><div class="wallet-head"><strong>USDT</strong><span>Tron network (TRC20)</span></div>
+        <div class="wallet-row"><code>TU9zwfEAMKYsg5LfR4FbZnBjhHmC5vmeEE</code><button type="button" class="copy-button" data-copy="TU9zwfEAMKYsg5LfR4FbZnBjhHmC5vmeEE">Copy</button></div></li>
+      <li><div class="wallet-head"><strong>USDT / ERC-20 tokens</strong><span>Ethereum network</span></div>
+        <div class="wallet-row"><code>0x0eb2ee8ab45635cc2aea598f9968a93c550450e9</code><button type="button" class="copy-button" data-copy="0x0eb2ee8ab45635cc2aea598f9968a93c550450e9">Copy</button></div></li>
+      <li><div class="wallet-head"><strong>Bitcoin</strong><span>BTC network</span></div>
+        <div class="wallet-row"><code>1FkAiAAbEgb69gqrZtSr3Ew7dsnmTaUwen</code><button type="button" class="copy-button" data-copy="1FkAiAAbEgb69gqrZtSr3Ew7dsnmTaUwen">Copy</button></div></li>
+    </ul>
+    <p class="support-warning">Send each coin only on its own network and check the address after pasting. Crypto transfers cannot be reversed.</p>
+  </dialog>
   <noscript>This learning guide needs JavaScript enabled to load its chapter and diagram data.</noscript>
   <script async src="https://unpkg.com/three@0.160.0/build/three.min.js" onload="window.dispatchEvent(new Event('sentinel-three-ready'))"></script>
   <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('sentinel-supabase-ready'))"></script>
   <script src="./sync-config.js"></script>
-  <script src="./app.js?v=notes-layout-20261217"></script>
+  <script src="./app.js?v=support-20261225"></script>
 </body>
 </html>

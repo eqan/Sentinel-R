@@ -1275,3 +1275,37 @@ async function startBook() {
 }
 
 startBook();
+
+// Support dialog: independent of the chapter data so it always works.
+(function setupSupportDialog() {
+  const dialog = $('#supportDialog');
+  const opener = $('#supportButton');
+  if (!dialog || !opener) return;
+  opener.addEventListener('click', () => {
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  });
+  // Clicking the dimmed backdrop (outside the dialog box) closes it.
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const text = button.dataset.copy;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (error) {
+        // Fallback for browsers or contexts without clipboard access.
+        const range = document.createRange();
+        range.selectNodeContents(button.previousElementSibling);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        document.execCommand('copy');
+      }
+      button.textContent = 'Copied';
+      button.classList.add('copied');
+      setTimeout(() => { button.textContent = 'Copy'; button.classList.remove('copied'); }, 1600);
+    });
+  });
+})();
