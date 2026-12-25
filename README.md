@@ -80,7 +80,7 @@ sequence, deliverables and evidence.
 | Chapter 08 · Move to improve the observation | 0/55 (0%) | ◯ Not started |
 | Chapter 09 · Prove what the robot can do | 0/34 (0%) | ◯ Not started |
 
-Progress synced from the field-guide GitHub account `@eqan` · 2026-12-24 UTC.
+Progress synced from the field-guide GitHub account `@eqan` · 2026-12-25 UTC.
 Chapter counts include saved study, course, build and evidence checkboxes. Individual checkmarks and quiz answers are not published.
 <!-- README_PROGRESS_END -->
 
