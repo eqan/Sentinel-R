@@ -39,6 +39,18 @@
       "pdf": "notes/ch01-stream-simulated-range-data-through-a-ros-graph.pdf"
     },
     {
+      "id": "ch01-s02-q01-second-pass-answer",
+      "title": "Module 1 · Part 2 · Question 1: My second-pass answer",
+      "owner": "eqan",
+      "exerciseId": "ch01-s02-message-patterns",
+      "chapter": "01",
+      "pass": "second-pass",
+      "kind": "Second pass",
+      "created": "2026-12-29",
+      "path": "notes/ch01-final-cycle-revision.md",
+      "pdf": "notes/ch01-final-cycle-revision.pdf"
+    },
+    {
       "id": "ch01-s02-q01-second-pass-review",
       "title": "Module 1 · Part 2 · Question 1: Second-pass review",
       "owner": "eqan",

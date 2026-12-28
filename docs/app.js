@@ -143,9 +143,11 @@ function linkMarkup(resources, chapterIndex) {
   ).join('');
 }
 
-function exerciseNoteSlot(exerciseId) {
+// passGroup 'earlier' or 'second' splits one exercise's notes between its two boxes.
+function exerciseNoteSlot(exerciseId, passGroup) {
   return exerciseId
-    ? '<div class="exercise-note-slot" data-exercise-id="' + escapeHTML(exerciseId) + '"></div>'
+    ? '<div class="exercise-note-slot" data-exercise-id="' + escapeHTML(exerciseId) + '"' +
+      (passGroup ? ' data-pass-group="' + passGroup + '"' : '') + '></div>'
     : '';
 }
 
@@ -203,7 +205,7 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     escapeHTML(item.firstPass) + '</p><p class="exercise-guidance">If you get stuck, use these questions to explore different angles. They are prompts, not expected answers.</p><ul class="first-pass-questions">' +
     firstPassQuestions + '</ul><p class="exercise-guidance">Mark your guesses and unknowns, then note questions to investigate in the study material below.</p>' +
     progressTask('c' + chapterIndex + '-s' + itemIndex + '-first', 'I made a rough first pass and noted my questions') +
-    exerciseNoteSlot(item.firstPassExerciseId) + '</aside>' +
+    exerciseNoteSlot(item.firstPassExerciseId, 'earlier') + '</aside>' +
     '<section class="prep-detail"><span class="prep-detail-title">Why learn this now?</span><p>' +
     escapeHTML(item.why) + '</p></section>' +
     '<section class="prep-detail"><span class="prep-detail-title">Build the concept first</span><p>' +
@@ -221,7 +223,8 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     escapeHTML(item.projectUse) + '</p>' + progressTask('c' + chapterIndex + '-s' + itemIndex + '-understood',
     'I can explain this concept and where it is used in Sentinel-R') + '</section>' +
     '<aside class="prep-exercise refined-pass"><span class="prep-detail-title">Second pass · return after studying</span><p class="exercise-guidance">Redo the exercise below or revise your first sketch. Use the concepts, math, and ROS lesson to resolve your questions; label any assumptions that remain.</p><p>' +
-    escapeHTML(item.workByHand) + '</p>' + progressTask('c' + chapterIndex + '-s' + itemIndex + '-hand', 'I revisited and completed this exercise after studying') + '</aside>' + workedCheck +
+    escapeHTML(item.workByHand) + '</p>' + progressTask('c' + chapterIndex + '-s' + itemIndex + '-hand', 'I revisited and completed this exercise after studying') +
+    exerciseNoteSlot(item.firstPassExerciseId, 'second') + '</aside>' + workedCheck +
     (implementationReferences ? '<div class="prep-implementation"><span class="prep-detail-title">Implementation references · use after the model makes sense</span>' +
       implementationNote + '<div class="prep-links">' + implementationReferences + '</div></div>' : '') +
     '</div></li>';
@@ -755,7 +758,8 @@ function renderExerciseNotes() {
   const passOrder = { reference: 0, 'first-pass': 1, review: 2, 'second-pass': 3 };
   $$('.exercise-note-slot').forEach((slot) => {
     const notes = (noteIndex.notes || []).filter((note) =>
-      note.exerciseId === slot.dataset.exerciseId && String(note.owner || '').toLowerCase() === 'eqan'
+      note.exerciseId === slot.dataset.exerciseId && String(note.owner || '').toLowerCase() === 'eqan' &&
+      (!slot.dataset.passGroup || (note.pass === 'second-pass') === (slot.dataset.passGroup === 'second'))
     ).sort((a, b) => {
       const dateOrder = String(b.createdAt || b.created || '').localeCompare(String(a.createdAt || a.created || ''));
       if (dateOrder) return dateOrder;
