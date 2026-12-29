@@ -3,7 +3,7 @@
   "id": "ch01-qos-settings-summary",
   "title": "Module 1 · Reference: ROS 2 QoS settings",
   "owner": "eqan",
-  "exerciseId": "ch01-s02-qos-reference",
+  "exerciseId": "ch01-s02-implementation-references",
   "chapter": "01",
   "pass": "reference",
   "kind": "reference",

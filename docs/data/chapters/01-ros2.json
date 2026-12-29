@@ -135,7 +135,7 @@
         "concept": "Topics are asynchronous streams; services are bounded request/response; actions are long tasks with progress/cancel; parameters configure a node. Launch assembles these responsibilities.",
         "courseCoverage": "1.4.1–1.4.3 cover publishers, subscribers, remapping and closed-loop turtlesim; 1.5.1 builds a service server/client; 1.6.1 defines a message; 1.7.1 covers parameters/YAML; 1.8.1 launches the application. Optional Level 2 lesson 2.G1 diagnoses a QoS mismatch when a topic exists but a subscriber receives nothing. Compare each communication contract with the robot task.",
         "projectUse": "Use topics for /scan, /odom and detections; services for bounded setup; actions for Nav2/inspection goals; parameters for thresholds and frame names.",
-        "referenceNotes": { "exerciseId": "ch01-s02-qos-reference" },
+        "referenceNotes": { "exerciseId": "ch01-s02-implementation-references" },
         "workByHand": "Classify /scan, save-map, navigate-to-pose and detector confidence by repetition, response, feedback/cancel and ownership.",
         "mathTopics": [
           {
