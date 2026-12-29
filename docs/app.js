@@ -226,7 +226,8 @@ function preparationStepMarkup(item, chapterIndex, itemIndex) {
     escapeHTML(item.workByHand) + '</p>' + progressTask('c' + chapterIndex + '-s' + itemIndex + '-hand', 'I revisited and completed this exercise after studying') +
     exerciseNoteSlot(item.firstPassExerciseId, 'second') + '</aside>' + workedCheck +
     (implementationReferences ? '<div class="prep-implementation"><span class="prep-detail-title">Implementation references · use after the model makes sense</span>' +
-      implementationNote + '<div class="prep-links">' + implementationReferences + '</div></div>' : '') +
+      implementationNote + '<div class="prep-links">' + implementationReferences + '</div>' +
+      exerciseNoteSlot(item.referenceNotes?.exerciseId) + '</div>' : '') +
     '</div></li>';
 }
 

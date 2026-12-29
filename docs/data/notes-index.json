@@ -75,6 +75,18 @@
       "pdf": "notes/module-01-part-02-question-01-first-pass.pdf"
     },
     {
+      "id": "ch01-qos-settings-summary",
+      "title": "Module 1 · Reference: ROS 2 QoS settings",
+      "owner": "eqan",
+      "exerciseId": "ch01-s02-qos-reference",
+      "chapter": "01",
+      "pass": "reference",
+      "kind": "Reference",
+      "created": "2026-12-29",
+      "path": "notes/ch01-qos-settings-summary.md",
+      "pdf": "notes/ch01-qos-settings-summary.pdf"
+    },
+    {
       "id": "ch01-build-a-configurable-target-alarm",
       "title": "Build a configurable target alarm",
       "owner": "eqan",
