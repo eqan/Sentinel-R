@@ -356,7 +356,7 @@ scenarios, baselines, precision/recall, navigation success, localization error,
 inspection time and honest reporting of failures.
 
 **Watch:** Revisit only the videos relevant to a failed subsystem. Use the
-official Jazzy [rosbag tutorial](https://docs.ros.org/en/jazzy/Tutorials/Beginner/CLI-Tools/Recording-And-Playing-Back-Data.html)
+official Jazzy [rosbag tutorial](https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data/Recording-And-Playing-Back-Data.html)
 and Nav2 metrics/configuration docs as needed.
 
 **Build:** Add one integrated simulation launch/configuration preset in

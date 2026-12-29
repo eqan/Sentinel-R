@@ -198,7 +198,7 @@
           ],
           [
             "ROS 2 Lyrical · Executors and callback scheduling",
-            "https://docs.ros.org/en/lyrical/ROS-Framework/Executors.html"
+            "https://docs.ros.org/en/lyrical/ROS-Framework/client-libraries/About-Executors/About-Executors.html"
           ]
         ],
         "implementationNote": "Current docs: ROS 2 Lyrical. Sentinel-R's Distrobox and Robots in Motion v2 course use Jazzy; follow Jazzy instructions for project commands.",
